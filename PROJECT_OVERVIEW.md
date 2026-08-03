@@ -71,6 +71,67 @@
 | Drug normalization | **RxNorm API** (free, active) | NOT the NLM interaction API — discontinued Jan 2024 |
 | Drug interactions | **DDInter 2.0** (free download) + ONC high-priority list | Label as "basic checks only"; DrugBank needs a license — avoid |
 | Embeddings (if RAG) | **sentence-transformers / BGE, local** | Never pay for embeddings |
+| Text-only LLM offload | **Groq free tier (Llama 3.x)** | Explanation-assembly and alias-suggestion calls go here, saving Gemini quota for vision |
+
+### 4a. Document Ingestion — how scanned PDFs are actually handled
+
+"PDF" hides three very different inputs. The pipeline detects which one it has **per page**, not per file (real reports mix digital pages with scanned stamps/annexures):
+
+1. **Detection (free, instant):** open with **PyMuPDF** (`fitz`) → `page.get_text()`. If a page yields < ~50 chars of text, it has no text layer → treat as scanned. (PyMuPDF over pdf2image because pdf2image needs Poppler installed separately on Windows.)
+2. **Digital page** → pdfplumber table/text extraction. No LLM call at all. ₹0, exact.
+3. **Scanned page / photo** → render page to image with PyMuPDF at ~150–200 DPI, then preprocess with **OpenCV/Pillow**: grayscale, auto-rotate/deskew, contrast normalize, downscale so the longest side ≈ 1288px (Gemini bills vision by 258-token tiles — a full-res 300 DPI scan wastes 5–10× tokens for zero accuracy gain).
+4. **One page = one Gemini vision request** with a strict JSON `response_schema` (structured output). Never send a whole multi-page PDF in one call — it burns TPM, and a mid-response error loses everything instead of one page.
+5. **Local fallback chain:** if quota is exhausted or the user opts out of cloud → **Qwen2.5-VL via Ollama** (slower, runs overnight); pure-text scans can also go through **PaddleOCR/Tesseract** (free, local, no rate limit) with lower table-structure accuracy — this is a measured comparison in the eval chapter, not just a fallback.
+
+### 4a.1 Handwritten content — the "nothing missed, nothing added" pipeline
+
+Scope: lab reports are almost always printed; handwriting enters via **prescriptions** and margin notes. Fully handwritten lab reports = out of scope (stated limitation). For the handwritten path, naive image chunk-and-stitch is rejected — blind tiles slice words and lose line context. Instead, four gates:
+
+| Gate | Mechanism |
+|---|---|
+| **Evidence** | Every extraction call must return per-item **bounding box + confidence** (Gemini supports box output). No box → item rejected. Invented items have no pixels to point at. |
+| **Chunking (only when needed)** | Full page first; if dense/low-confidence → split by **detected text lines** (OpenCV projection profile), ~15–20% overlap. Stitch = merge by box coordinates, dedupe overlap by position + fuzzy text match. |
+| **Completeness audit** (nothing missed) | (a) Independent counting pass ("how many line items on this page?") vs items extracted; (b) local OCR (PaddleOCR/Tesseract) as text *detector* — any text region with no overlapping extracted item → flagged "possibly missed area", crop shown to user. |
+| **Hallucination audit** (nothing added) | Crop must contain ink (pixel check); printed text cross-checked against local OCR; handwritten drug names **never accepted as free text** — fuzzy-matched against RxNorm + Indian brand list, user picks from top-3 candidates. |
+
+Final gate: the **verify screen shows each field side-by-side with its cropped image region** — the user confirms against the actual pixels, not from memory. (This evidence-based verify UI is itself a contribution; write it up.)
+
+**Whisper licensing note:** Whisper is open-source (**MIT license**) — local weights, zero cost forever. Use the **faster-whisper** runtime; `small`/`medium` run on laptop CPU for short voice notes (`medium` is better for Hindi). Do NOT confuse with OpenAI's hosted Whisper API ($0.006/min) — never used. Bhashini remains the free comparison/backup for Indic ASR.
+
+### 4b. Gemini Free-Tier Survival Plan (rate limits + context)
+
+Known limits (verify at build time — Google changes these): free tier is **Flash/Flash-Lite only** now (Pro moved behind billing, May 2026). Flash ≈ **10–15 RPM / 250K–1M TPM / ~1,000–1,500 requests/day**; daily quota resets midnight Pacific.
+
+| Threat | Design answer |
+|---|---|
+| RPM (burst) | Single-worker queue with a **token bucket pinned below the limit (e.g. 8 RPM)**; jobs get a status row in Postgres; UI shows "processing, ~N min" instead of spinning. On 429 → exponential backoff honoring `retry-after`. |
+| RPD (daily cap) | A 10-page scanned report = 10 requests → even 1,000 RPD supports ~100 reports/day, far beyond capstone scale. Track daily usage in DB; at ~80% quota, new jobs auto-route to the Ollama overnight path instead of failing. |
+| Wasted repeat calls | **Cache by file hash (SHA-256) per page** — re-uploading the same report costs 0 requests. Extraction results are stored, never recomputed. |
+| Explanation calls eating quota | Explanations for the **top ~30 tests are pre-generated once** from the vetted glossary and stored (per language) — the per-report LLM call only assembles/personalizes, and it goes to **Groq (text-only, separate free quota)**, not Gemini. Gemini quota is reserved for vision. |
+| TPM / context exhaustion | Stateless single-turn calls only — **no chat-history accumulation**; page-by-page images (never the full document); RAG sends the 2–3 relevant glossary entries, never the whole glossary; `response_schema` keeps outputs compact. A preprocessed page ≈ 1–2K tokens in, so 250K TPM is never the binding constraint — RPM is. |
+| Demo day | Pre-run and cache every demo report the night before; live upload demo uses a 1–2 page report (well under any limit); Ollama laptop fallback if the venue network/quota fails. |
+
+**What we do NOT do:** rotate multiple API keys (ToS violation — an examiner asking "how did you handle rate limits" should hear *queue + cache + local fallback*, which is an architecture answer, not a hack).
+
+### 4c. Token Budget (estimated per operation)
+
+Gemini bills images at **258 tokens per 768×768 tile** (≤384px both dims = flat 258). Our ~1288px preprocessed page ≈ 2×2 tiles ≈ **1,032 tokens**.
+
+| Operation | Input tokens | Output tokens | Requests | Notes |
+|---|---|---|---|---|
+| Digital PDF page (pdfplumber) | 0 | 0 | 0 | No LLM at all |
+| Scanned page vision extraction | ~1,400–1,600 (1,032 image + 300–500 prompt/schema) | ~400–800 (JSON, ~20 tests) | 1 | ≈ **2K total/page** |
+| 10-page scanned report | ~15K | ~6K | 10 | ≈ 20K tokens; cached forever after |
+| Prescription photo | ~1,300 | ~200–400 | 1 | Fewer fields than lab page |
+| Explanation assembly | ~1,000 (2–3 glossary entries + values + template) | ~500 | 1 | **Routed to Groq, not Gemini**; top-30 pre-generated = 0 |
+| Voice log parse ("aaj sugar 140 tha") | ~100 | ~50 | 1 | Whisper ASR itself is local = 0; parse can also be regex-first |
+| Doctor-ready PDF | ~0 | ~0 | 0 | Assembled from DB + template, no LLM needed |
+| LOINC alias suggestion (rare, Month 3) | ~300 | ~100 | 1 | Only for unseen test names; result cached to alias table |
+
+**How the quota actually works — it is NOT a token pool that refills:**
+- **RPM/TPM** = rolling per-minute windows. Hit it → wait ≤60s. TPM 250K vs our ~2K/call means RPM (10–15) is always the binding limit, never tokens.
+- **RPD** (~1,000–1,500 requests/day, Flash) = the real daily ceiling. Resets **at midnight Pacific = 12:30 PM IST** (1:30 PM IST Nov–Mar). Nothing comes back gradually — blow it at 11 AM IST and you wait ~1.5 hrs; blow it at 2 PM IST and you wait till next afternoon.
+- **Effective daily capacity:** 1,000 req × ~2K tokens ≈ 2M tokens/day ≈ **~100 ten-page scanned reports/day** — capstone-scale headroom is ~50×.
 
 ### Infra (all free tiers)
 - **Vercel** — frontend hosting
@@ -82,9 +143,9 @@
 
 ```mermaid
 flowchart TD
-    A[User uploads lab report<br/>PDF or photo] --> B{Digital PDF?}
+    A[User uploads lab report<br/>PDF or photo] --> B{Text layer?<br/>checked per page}
     B -- yes --> C[pdfplumber extraction]
-    B -- no/scan --> D[Gemini Flash vision extraction]
+    B -- no/scan --> D2[Preprocess: deskew,<br/>downscale ~1288px] --> D[Gemini Flash vision<br/>1 page = 1 queued request]
     C --> E[Structured values:<br/>test, value, unit, ref range]
     D --> E
     E --> F[Unit sanity checks +<br/>confidence scoring]
@@ -114,7 +175,7 @@ Key flow principles:
 | 3 | **Handwritten prescriptions** (SOTA ~81% exact-match; wrong drug name = safety hazard) | Scope: printed/digital prescriptions supported; handwritten = best-effort + mandatory fuzzy-match confirmation against drug list. Stated limitation, not hidden |
 | 4 | **LLM hallucination on medical content** | Glossary grounding, refusal on low confidence, measured error rate in evaluation (cite JMIR 2024: even GPT-4 errs) |
 | 5 | **Privacy / DPDP Act** (health data is sensitive; Gemini free tier may train on inputs) | **Anonymization step in the pipeline before any API call** (strip names/IDs — it's a feature); demo with anonymized + synthetic reports; consent screen; local-model fallback documented |
-| 6 | **Free-tier rate limits** | Request queue + retry/backoff; batch jobs run overnight; pre-cache demo-day examples |
+| 6 | **Free-tier rate limits / quota exhaustion** | Full plan in §4b: token-bucket queue below RPM limit, per-page hash caching, pre-generated explanations, Groq offload for text, auto-route to Ollama at 80% daily quota, pre-cached demo |
 | 7 | **Scope creep** | NO symptom checker, NO diet plans, NO doctor booking. The verify loop + normalization + trends IS the project |
 | 8 | **Cross-lab normalization is hard** | Start with top ~30 common tests (CBC, lipid, HbA1c, LFT, KFT, thyroid); LOINC + curated alias table + LLM fallback with manual review |
 
@@ -175,6 +236,9 @@ Key flow principles:
 | 2026-08-03 | Merged voice-logging differentiator from "VaidyaSetu" idea | Verification showed chronic-care apps exist (BeatO, Fitterfly) but none do voice-first low-literacy logging + doctor summary |
 | 2026-08-03 | Gemini free tier + open weights, ₹0 AI budget | Budget constraint; free tier suffices at demo scale; adds privacy-first/vendor-independent narrative |
 | 2026-08-03 | Handwritten Rx scoped to best-effort + confirmation | SOTA ~81% exact match; wrong drug name is a safety hazard |
+| 2026-08-03 | Per-page text-layer detection (PyMuPDF) + page-by-page vision calls | Real reports mix digital and scanned pages; per-page calls survive rate limits and partial failures |
+| 2026-08-03 | Quota strategy: queue below RPM + hash cache + Groq text offload + Ollama fallback at 80% RPD | Gemini free tier is now Flash-only (~10–15 RPM, ~1,000–1,500 req/day); no API-key rotation (ToS) |
+| 2026-08-03 | Handwritten path: box-grounded extraction + line-aware chunking + dual audits + crop-vs-value verify UI (§4a.1) | Blind tile chunk-and-stitch slices words and invites seam duplicates; bounding-box evidence is what actually guarantees "nothing missed, nothing added" |
 | | *(add decisions as we go)* | |
 
 ## 11. Open Questions / TODO
