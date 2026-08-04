@@ -21,12 +21,17 @@
 - **Auth: Clerk** (free tier is 10k MAU — plenty). If it ever doesn't fit → free alternative (Auth.js / Supabase Auth).
 - **Admin panel (GOD mode):** owner-only, role-gated route group, fully separated from the user surface — manage users, view extraction jobs/quota usage, moderate glossary content, feature flags.
 
-## 3. Backend
+## 3. Backend & Database
 
-- **Python / FastAPI**, **PostgreSQL (local for now)**
-- **Docker from day one** — `docker-compose` (api + postgres + worker); containerization is a must.
+- **Python / FastAPI**; **Docker from day one** — `docker-compose` (api + postgres + worker); containerization is a must.
+- **Database: PostgreSQL — local (Docker) for dev, [Neon](https://neon.tech) free tier for prod/demo** (decided). Why Neon: scale-to-zero resumes in ~1s (Supabase free pauses after 1 week idle), pgvector support, free DB branching (dev branch vs prod).
+- **Migrations: Alembic** — the DB is never "deployed from the repo"; migrations run against it:
+  - Migration files live in `backend/` (they version together with the code that needs them — atomic commits).
+  - `alembic upgrade head` runs on every deploy/startup → Alembic's `alembic_version` table guarantees the DB is always at the migration matching the deployed code.
+  - `DATABASE_URL` and all secrets via env vars only (`.env` local, dashboard env on prod — never committed).
+- **Pinned everything:** dependencies pinned in `pyproject.toml` + lockfile (uv/pip-tools); bump the project version in `pyproject.toml` alongside schema/dependency changes so any DB state maps to an exact code version.
 - **Dev/prod parity as a rule:** same containers, config via env vars only, no "works on my machine" drift.
-- Free prod targets: Vercel (frontend) + Railway/Render (API + Postgres). Decide at deploy time.
+- Free prod targets: Vercel (frontend) + Railway/Render (API) + Neon (DB). Report files (PDFs) go to free object storage (Cloudflare R2 10 GB / Supabase Storage), not into Postgres.
 
 ## 4. AI Setup
 
@@ -36,13 +41,18 @@
 
 ## 5. Project Structure
 
-- Repo layout: two top-level folders — **`frontend/`** and **`backend/`** (first setup step).
+- **One monorepo** (decided — can split later if ever needed; splitting is easy, merging back is not), four top-level folders:
+  - **`frontend/`** — Next.js PWA → deploys to Vercel
+  - **`backend/`** — FastAPI + Alembic migrations → deploys to Railway/Render
+  - **`database/`** — schema docs, seed/anonymized sample data, backup scripts (NOT migrations — those live with backend). No deployment; Neon instance is created once.
+  - **`vlm/`** — open-weight VLM serving setup (Ollama/Qwen2.5-VL) → owner's PC first, free hosting later. The one piece that could justify its own repo someday.
+- 3 real deployments (frontend, backend, VLM) — all platforms support monorepo subdirectory deploys via root-directory setting.
 - Industry-standard structure inside each: **feature-driven architecture** (or DDD-lite for backend) — final call when we scaffold, but no dumping-ground `utils/` folders, no God files. Structure so scaling never forces a rewrite.
 
 ## 6. Order of Work (when we start)
 
-1. Create `frontend/` + `backend/` skeletons (Next.js TS + FastAPI), Docker compose up, hello-world both ends talking
-2. Postgres schema v1 (users, reports, extracted_values, vitals_logs, medications)
+1. Create the four folders; scaffold `frontend/` (Next.js TS) + `backend/` (FastAPI + Alembic init), Docker compose up, hello-world both ends talking
+2. Postgres schema v1 as Alembic migration 001 (users, reports, extracted_values, vitals_logs, medications); create Neon project + run same migration there
 3. Clerk auth wired, role model (user / admin)
 4. Month 1 of the build plan (extraction pipeline) — see `PROJECT_OVERVIEW.md` §7
 5. README — pending (tomorrow)
@@ -53,3 +63,4 @@
 - [ ] Final call: feature-driven vs DDD structure (at scaffold time)
 - [ ] Verify Clerk free tier at signup; else pick alternative
 - [ ] Free VLM hosting research (later, after pipeline works locally)
+- [ ] Pick object storage for report files (Cloudflare R2 vs Supabase Storage) at build time
