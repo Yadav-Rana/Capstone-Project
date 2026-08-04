@@ -70,7 +70,24 @@ vlm/
 5. **ZeroGPU Space** — Gradio app with 7B, same prompt/contract; re-run benchmark → 3B vs 7B vs Gemini comparison table (this table goes straight into the thesis)
 6. **Adapter parity test** — same image through all three engines → schema-valid, comparable output
 
-## 6. Open questions (settle during steps 1–2)
+## 6. Test data — where it comes from (goes into `eval/`)
+
+Three layers, in order of value:
+
+1. **Real Indian lab reports (primary benchmark)**
+   - [Kaggle: Medical Lab Report Dataset ("bajaj")](https://www.kaggle.com/datasets/dikshaasinghhh/bajaj) — images of real-world lab reports from the Bajaj Finserv HackRx hackathon (their health app operates in India → Indian lab formats, which is exactly the thesis core). ~426 report images. Needs a Kaggle account + API token to download (`kaggle datasets download dikshaasinghhh/bajaj`).
+   - [Kaggle: HackRx 2.0 Bajaj FinServ](https://www.kaggle.com/datasets/shreyjain1107/hackrx-20-bajaj-fin-serv) — sibling hackathon dataset, same origin; check overlap before counting it as extra coverage.
+   - Owner's own 3–5 anonymized real reports — still collected; these stay the gold-label fixtures because we control ground truth.
+2. **Handwriting stress set (for the §4a.1 gates)**
+   - [HF: naazimsnh02/medocr-vision-dataset](https://huggingface.co/datasets/naazimsnh02/medocr-vision-dataset) — MIT-licensed, 2,462 samples: 1,000 handwritten prescriptions + the same 426 Kaggle lab reports + OMR forms, already paired with extracted text. `load_dataset("naazimsnh02/medocr-vision-dataset")` — no account needed.
+   - [Kaggle: Illegible Medical Prescription Images](https://www.kaggle.com/datasets/mehaksingal/illegible-medical-prescription-images-dataset) — worst-case handwriting for the hallucination-audit test.
+3. **Synthetic reports (volume + free ground truth)** — generate Indian-style lab reports ourselves (HTML template per lab layout → render to PDF/PNG, then print-scan/photograph a few for realism). Values are known at generation time → precision/recall labels come free. This is how the 10–20-page mini-benchmark scales without hand-labeling everything.
+
+Rejected: `davanstrien/india-medical-ocr-test` (1878 archival documents, not lab reports); RJUA-MedDQA (real patient-photographed reports but Chinese-language — wrong format universe).
+
+Privacy rule: public datasets are already published, but anything from the owner's own reports gets anonymized (names/IDs cropped or masked) before entering `eval/` or leaving the machine.
+
+## 7. Open questions (settle during steps 1–2)
 
 - [ ] 3B local: Ollama vs llama.cpp direct? (Ollama first — simpler; revisit only if RAM pressure demands)
 - [ ] Does Qwen2.5-VL reliably emit bounding boxes at 3B, or is box output a 7B/Gemini-only feature in practice? (test in step 3 — if 3B boxes are junk, 3B validates plumbing only and quality claims move to 7B)
