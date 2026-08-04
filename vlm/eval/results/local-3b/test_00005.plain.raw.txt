@@ -1,0 +1,35 @@
+```json
+{
+  "contract_version": "1.0",
+  "page": {
+    "index": 5,
+    "source": "scan",
+    "lab_name": "Sugam Hospitals",
+    "report_date": null
+  },
+  "items": [
+    {
+      "kind": "medication",
+      "name": "BASOPES",
+      "value": "0.2",
+      "unit": "",
+      "ref_low": null,
+      "ref_high": null,
+      "box": [317, 456, 980, 480],
+      "confidence": 0.8,
+      "raw_text": "BASOPES / 0.2"
+    }
+  ],
+  "item_count_claimed": 1,
+  "warnings": [
+    {
+      "text": "LOW_IMAGE_QUALITY",
+      "bbox_2d": [317, 456, 980, 480]
+    },
+    {
+      "text": "PARTIAL_TABLE",
+      "bbox_2d": [317, 456, 980, 480]
+    }
+  ]
+}
+```

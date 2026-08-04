@@ -1,0 +1,289 @@
+```json
+{
+  "contract_version": "1.0",
+  "page": {
+    "index": 1,
+    "source": "scan",
+    "lab_name": "SHREE DIAGNOSTIC CENTRE",
+    "report_date": null
+  },
+  "items": [
+    {
+      "kind": "lab_test",
+      "name": "Haemoglobin",
+      "value": "9.10[L]",
+      "unit": "gm/dl",
+      "ref_low": "13.0-17.0 gm/dl",
+      "ref_high": null,
+      "box": [82, 645, 516, 666],
+      "confidence": 0.9,
+      "raw_text": "Haemoglobin : 9.10[L] gmdl 13.0-17.0 gm/dl"
+    },
+    {
+      "kind": "lab_test",
+      "name": "Total R.B.C. Count",
+      "value": "3.19[L]",
+      "unit": "mill/cmm",
+      "ref_low": "4.5-5.5 mill/cmm",
+      "ref_high": null,
+      "box": [82, 670, 516, 691],
+      "confidence": 0.9,
+      "raw_text": "Total R.B.C. Count : 3.19[L] mill/cmm 4.5-5.5 mill/cmm"
+    },
+    {
+      "kind": "lab_test",
+      "name": "Haematocrit (PCV/HCT)",
+      "value": "27.20[L]",
+      "unit": "%",
+      "ref_low": "40.0-50.0%",
+      "ref_high": null,
+      "box": [82, 695, 516, 716],
+      "confidence": 0.9,
+      "raw_text": "Haematocrit (PCV/HCT) : 27.20[L] % 40.0-50.0%"
+    },
+    {
+      "kind": "lab_test",
+      "name": "Mean Corpuscular Volume (M.C.V.)",
+      "value": "85.30",
+      "unit": "fl",
+      "ref_low": "83.0-95.0 fl",
+      "ref_high": null,
+      "box": [82, 719, 516, 740],
+      "confidence": 0.9,
+      "raw_text": "Mean Corpuscular Volume (M.C.V.) : 85.30 fl 83.0-95.0 fl"
+    },
+    {
+      "kind": "lab_test",
+      "name": "MeanCorpuscular Hb(M.C.H.)",
+      "value": "28.50",
+      "unit": "Pg",
+      "ref_low": "27.0-32.0 Pg",
+      "ref_high": null,
+      "box": [82, 744, 516, 765],
+      "confidence": 0.9,
+      "raw_text": "MeanCorpuscular Hb(M.C.H.) : 28.50 Pg 27.0-32.0 Pg"
+    },
+    {
+      "kind": "lab_test",
+      "name": "Mean-Corpuscular Hb Conc (M.C.H.C.)",
+      "value": "33.50",
+      "unit": "g/dl",
+      "ref_low": "31.5-34.5 g/dl",
+      "ref_high": null,
+      "box": [82, 769, 516, 790],
+      "confidence": 0.9,
+      "raw_text": "Mean-Corpuscular Hb Conc (M.C.H.C.) : 33.50 g/dl 31.5-34.5 g/dl"
+    },
+    {
+      "kind": "lab_test",
+      "name": "{ # } Red cell Distribution Width (R.D.W.-)",
+      "value": "16.5[H]",
+      "unit": "%",
+      "ref_low": "11.6-14.6%",
+      "ref_high": null,
+      "box": [82, 795, 516, 816],
+      "confidence": 0.9,
+      "raw_text": "{ # } Red cell Distribution Width (R.D.W.-) : 16.5[H] % 11.6-14.6%"
+    },
+    {
+      "kind": "lab_test",
+      "name": "CV",
+      "value": null,
+      "unit": "/ul",
+      "ref_low": null,
+      "ref_high": null,
+      "box": [82, 830, 516, 851],
+      "confidence": 0.9,
+      "raw_text": "CV : 10560[H] /ul"
+    },
+    {
+      "kind": "lab_test",
+      "name": "Total W.B.C. Count",
+      "value": null,
+      "unit": "/ul",
+      "ref_low": null,
+      "ref_high": null,
+      "box": [82, 865, 516, 886],
+      "confidence": 0.9,
+      "raw_text": "Total W.B.C. Count : 10560[H] /ul"
+    },
+    {
+      "kind": "lab_test",
+      "name": "DIFFERENTIAL COUNT:",
+      "value": null,
+      "unit": "%",
+      "ref_low": null,
+      "ref_high": null,
+      "box": [82, 930, 516, 951],
+      "confidence": 0.9,
+      "raw_text": "DIFFERENTIAL COUNT : "
+    },
+    {
+      "kind": "lab_test",
+      "name": "Neutrophils",
+      "value": "87.7[H]",
+      "unit": "%",
+      "ref_low": null,
+      "ref_high": null,
+      "box": [82, 965, 516, 986],
+      "confidence": 0.9,
+      "raw_text": "Neutrophils : 87.7[H] %"
+    },
+    {
+      "kind": "lab_test",
+      "name": "Lymphocytes",
+      "value": "5.9[L]",
+      "unit": "%",
+      "ref_low": null,
+      "ref_high": null,
+      "box": [82, 990, 516, 1011],
+      "confidence": 0.9,
+      "raw_text": "Lymphocytes : 5.9[L] %"
+    },
+    {
+      "kind": "lab_test",
+      "name": "Eosinophils",
+      "value": "0.7[L]",
+      "unit": "%",
+      "ref_low": null,
+      "ref_high": null,
+      "box": [82, 1005, 516, 1026],
+      "confidence": 0.9,
+      "raw_text": "Eosinophils : 0.7[L] %"
+    },
+    {
+      "kind": "lab_test",
+      "name": "Monocytes",
+      "value": "5.5",
+      "unit": "%",
+      "ref_low": null,
+      "ref_high": null,
+      "box": [82, 1030, 516, 1051],
+      "confidence": 0.9,
+      "raw_text": "Monocytes : 5.5 %"
+    },
+    {
+      "kind": "lab_test",
+      "name": "Basophils",
+      "value": "0.2",
+      "unit": "%",
+      "ref_low": null,
+      "ref_high": null,
+      "box": [82, 1045, 516, 1066],
+      "confidence": 0.9,
+      "raw_text": "Basophils : 0.2 %"
+    },
+    {
+      "kind": "lab_test",
+      "name": "PLATELETS",
+      "value": null,
+      "unit": "/uL",
+      "ref_low": null,
+      "ref_high": null,
+      "box": [82, 1095, 516, 1116],
+      "confidence": 0.9,
+      "raw_text": "PLATELETS : "
+    },
+    {
+      "kind": "lab_test",
+      "name": "Platelet Count",
+      "value": "370",
+      "unit": "/uL",
+      "ref_low": null,
+      "ref_high": null,
+      "box": [82, 1120, 516, 1141],
+      "confidence": 0.9,
+      "raw_text": "Platelet Count : 370 /uL"
+    },
+    {
+      "kind": "lab_test",
+      "name": "{ # } MPV",
+      "value": "9.4",
+      "unit": "fL",
+      "ref_low": null,
+      "ref_high": null,
+      "box": [82, 1156, 516, 1177],
+      "confidence": 0.9,
+      "raw_text": "{ # } MPV : 9.4 fL"
+    },
+    {
+      "kind": "lab_test",
+      "name": "{ # } IMMATURE PLATELET FRACTION",
+      "value": "2.90",
+      "unit": "%",
+      "ref_low": null,
+      "ref_high": null,
+      "box": [82, 1171, 516, 1192],
+      "confidence": 0.9,
+      "raw_text": "{ # } IMMATURE PLATELET FRACTION : 2.90 %"
+    },
+    {
+      "kind": "lab_test",
+      "name": "ABSOLUTE COUNTS",
+      "value": null,
+      "unit": "/uL",
+      "ref_low": null,
+      "ref_high": null,
+      "box": [82, 1230, 516, 1251],
+      "confidence": 0.9,
+      "raw_text": "ABSOLUTE COUNTS : "
+    },
+    {
+      "kind": "lab_test",
+      "name": "Neutrophils (abs)",
+      "value": "9261.12[H]",
+      "unit": "/uL",
+      "ref_low": null,
+      "ref_high": null,
+      "box": [82, 1265, 516, 1286],
+      "confidence": 0.9,
+      "raw_text": "Neutrophils (abs) : 9261.12[H] /uL"
+    },
+    {
+      "kind": "lab_test",
+      "name": "Lymphocytes (abs)",
+      "value": "623.04[L]",
+      "unit": "/uL",
+      "ref_low": null,
+      "ref_high": null,
+      "box": [82, 1290, 516, 1311],
+      "confidence": 0.9,
+      "raw_text": "Lymphocytes (abs) : 623.04[L] /uL"
+    },
+    {
+      "kind": "lab_test",
+      "name": "Eosinophils (abs)",
+      "value": "73.92",
+      "unit": "/uL",
+      "ref_low": null,
+      "ref_high": null,
+      "box": [82, 1305, 516, 1326],
+      "confidence": 0.9,
+      "raw_text": "Eosinophils (abs) : 73.92 /uL"
+    },
+    {
+      "kind": "lab_test",
+      "name": "Monocytes (abs)",
+      "value": "580.80",
+      "unit": "/uL",
+      "ref_low": null,
+      "ref_high": null,
+      "box": [82, 1330, 516, 1351],
+      "confidence": 0.9,
+      "raw_text": "Monocytes (abs) : 580.80 /uL"
+    },
+    {
+      "kind": "lab_test",
+      "name": "Basophils (abs)",
+      "value": "21.12",
+      "unit": "/uL",
+      "ref_low": null,
+      "ref_high": null,
+      "box": [82, 1345, 516, 1366],
+      "confidence": 0.9,
+      "raw_text": "Basophils (abs) : 21.12 /uL"
+    }
+  ],
+  "item_count_claimed": 28
+}
+```

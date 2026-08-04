@@ -67,7 +67,7 @@ vlm/
 
 1. **Contract v1** — ✅ done (2026-08-04): `contract/schema.json` (JSON Schema 2020-12, strict) + `contract/validate.py` (schema + semantic gates) + 2 valid fixtures hand-labeled from real pages (printed Shree CBC, handwritten Sugam grid) + 4 invalid fixtures each breaking one rule — all passing/failing as intended. Box convention decided: `[x0,y0,x1,y1]` ints normalized 0–1000, adapters convert per engine.
 2. **Prompt v1** — ✅ done (2026-08-04): `prompts/extract_v1.md`, sent verbatim by all engines (parity requires identical prompts). Two-pass count-then-extract, box-mandatory ("no box, no item"), transcribe-never-normalize, never-guess-a-value, handwriting → low confidence + warning. Versioning rule in `prompts/README.md`: shipped prompts are frozen once benchmarked — changes go to v2.
-3. **Local 3B up** — install Ollama, pull `qwen2.5vl:3b`, run prompt on 3–5 real sample pages, validate output against schema
+3. **Local 3B up** — ✅ done (2026-08-04): Ollama 0.32.5 at `D:\apps\Ollama`, models at `D:\ai-models\ollama` (`OLLAMA_MODELS`), `qwen2.5vl:3b` pulled. Runner: `local/run_extract.py` (plain/json/schema modes, `num_ctx: 8192` — default 4k overflows). Findings on the 2 fixture pages: printed text transcribed with zero digit errors (all 7 hand-labeled values exact); handwritten grid = near-total failure (1/9 items, as expected → 7B/Gemini territory); boxes come back in **pixel space, not 0–1000** — coarse row pointers, fine for the hallucination gate, adapter must normalize (schema-grammar clamping mangles coords, never force it). Schema mode fixes all structural issues; remaining failures are semantic. 9–15 min/page on CPU — correctness rig only.
 4. **Mini-benchmark** — 10–20 hand-labeled pages; field precision/recall for 3B (baseline number, however bad)
 5. **ZeroGPU Space** — Gradio app with 7B, same prompt/contract; re-run benchmark → 3B vs 7B vs Gemini comparison table (this table goes straight into the thesis)
 6. **Adapter parity test** — same image through all three engines → schema-valid, comparable output
@@ -95,7 +95,7 @@ Privacy rule: public datasets are already published, but anything from the owner
 
 ## 7. Open questions (settle during steps 1–2)
 
-- [ ] 3B local: Ollama vs llama.cpp direct? (Ollama first — simpler; revisit only if RAM pressure demands)
-- [ ] Does Qwen2.5-VL reliably emit bounding boxes at 3B, or is box output a 7B/Gemini-only feature in practice? (test in step 3 — if 3B boxes are junk, 3B validates plumbing only and quality claims move to 7B)
-- [ ] JSON enforcement locally: Ollama structured outputs (`format: json` + schema) vs post-parse + retry — test which holds up
+- [x] 3B local: Ollama vs llama.cpp direct? → Ollama works (0.32.5); no RAM pressure at 3B Q4 + 8k ctx
+- [x] Does Qwen2.5-VL reliably emit bounding boxes at 3B? → **partially**: right rows, wrong scale (pixel coords, not 0–1000) and drifting spacing — usable as hallucination-gate row pointers, not for precise UI highlighting; precision claims move to 7B/Gemini (step 5)
+- [x] JSON enforcement locally → **schema mode wins for structure** (all type/required failures gone), but never let the grammar constrain box ranges (it mangles out-of-range pixel coords) — adapter normalizes boxes from pixel space instead; semantic rules (null-value headers) still need post-validation
 - [ ] Sample pages: need 3–5 real anonymized reports before step 3 (owner to collect)

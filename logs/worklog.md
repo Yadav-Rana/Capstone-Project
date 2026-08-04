@@ -74,3 +74,57 @@
 - Step 3: install Ollama + `qwen2.5vl:3b` (~3 GB), run extract_v1 on 3–5 pages from
   `eval/data/lab-reports/`, validate against contract. Key unknown: does 3B emit
   usable bounding boxes?
+
+## 2026-08-04 (later) — step 3: local 3B engine up, first real extractions
+
+### Install (first model runtime; D-drive policy)
+- New rule: installs go to D: to save C: space. Layout: `D:\installers\` (setup
+  files), `D:\apps\Ollama\` (program, via installer `/DIR`), `D:\ai-models\ollama\`
+  (model blobs via `OLLAMA_MODELS` user env var — data separated from app so
+  upgrades never re-download models).
+- Ollama 0.32.5 (installer 1.49 GB). Gotcha: installer auto-launches the server
+  *without* the fresh env var → killed and restarted it so blobs land on D:.
+  Verified: 3.2 GB on D:, 0 bytes in `C:\...\.ollama`.
+- Pulled `qwen2.5vl:3b` (3.2 GB, ID fb90415cde1e).
+
+### Runner + first failure
+- `vlm/local/run_extract.py` — sends prompt+image to Ollama REST `/api/generate`,
+  parses, validates via `contract/validate.py`, saves raw/parsed/meta per page to
+  `eval/results/local-3b/`. Modes: plain | json | schema (Ollama structured output
+  with contract schema as grammar).
+- First run 400'd: prompt+image = 4,988 tokens > default 4,096 ctx. Fix:
+  `num_ctx: 8192`.
+
+### Results — 2 hand-labeled fixture pages, CPU-only (i5-12500H, 8 GB)
+- **test_00003 (printed CBC, easy), plain mode, 898 s:** 25 items. All 7
+  hand-labeled values transcribed exactly (9.10 / 3.19 / 27.20 / 85.30 / 10560 /
+  87.7 / 370) — zero digit errors on printed text. Deviations: `[L]/[H]` flags
+  leaked into `value`; full ref range crammed into `ref_low`; some values null with
+  the number left in `raw_text`; section headers emitted as `lab_test` items;
+  confidence flat 0.9 (no signal). `item_count_claimed` 28 vs 25 items — the
+  completeness signal fires.
+- **Boxes (the step-3 open question):** model emits **pixel-space coords, not
+  normalized 0–1000**. Overlay (`test_00003.boxes.png`): correct rows at the top of
+  the table, but row spacing ~half of real → downward drift, and only the name
+  column is covered. Verdict: 3B boxes = coarse row pointers — good enough for the
+  hallucination gate, not for precise UI highlighting (that claim moves to
+  7B/Gemini, as planned).
+- **test_00005 (handwritten grid, hard), plain, 474 s:** near-total failure — 1
+  garbage item of 9 real rows, invented warning objects (`{text, bbox_2d}` instead
+  of strings). Did self-report LOW_IMAGE_QUALITY. Confirms: handwriting is
+  7B/Gemini + 4-gate territory; 3B is plumbing only.
+- **test_00003, schema mode, 557 s:** grammar fixes *all structural* issues (types,
+  required fields). Remaining failures are semantic only (null-value headers, one
+  scrambled box). Key insight: the 0–1000 grammar cap **mangles** pixel coords
+  (model wants y=1026, grammar forbids it → `[248, 1000, 540, 102]`). Decision:
+  **schema mode for structure + adapter normalizes boxes from pixel space** (image
+  dims are known); do NOT ask the model to normalize. `format: "json"` mode not
+  tested — schema mode strictly dominates it for our use.
+- Timing: 9–15 min/page on CPU → local 3B is a correctness rig, never a serving
+  path. Real latency numbers come from ZeroGPU 7B + Gemini.
+
+### Next
+- Prompt v2 candidates (fork, don't edit v1): flags stay out of `value`; split ref
+  ranges; headers are `note` or skipped; boxes documented as pixel-space.
+- Step 4: mini-benchmark over 10–20 pages (manifest ground truth); then step 5
+  (ZeroGPU 7B Space).

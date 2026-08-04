@@ -1,0 +1,13 @@
+{
+  "image": "test_00005.jpg",
+  "model": "qwen2.5vl:3b",
+  "mode": "plain",
+  "seconds": 473.5,
+  "eval_count": 260,
+  "parse_error": null,
+  "contract_errors": [
+    "warnings/0: {'text': 'LOW_IMAGE_QUALITY', 'bbox_2d': [317, 456, 980, 480]} is not of type 'string'",
+    "warnings/1: {'text': 'PARTIAL_TABLE', 'bbox_2d': [317, 456, 980, 480]} is not of type 'string'"
+  ],
+  "item_count": 1
+}

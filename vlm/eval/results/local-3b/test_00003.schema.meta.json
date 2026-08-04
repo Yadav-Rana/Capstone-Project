@@ -1,0 +1,16 @@
+{
+  "image": "test_00003.jpg",
+  "model": "qwen2.5vl:3b",
+  "mode": "schema",
+  "seconds": 557.3,
+  "eval_count": 2988,
+  "parse_error": null,
+  "contract_errors": [
+    "items[7]: value null but kind='lab_test' (only notes may lack a value)",
+    "items[9]: value null but kind='lab_test' (only notes may lack a value)",
+    "items[13].box not ordered (x1>x0, y1>y0): [248, 1000, 540, 102]",
+    "items[15]: value null but kind='lab_test' (only notes may lack a value)",
+    "items[19]: value null but kind='lab_test' (only notes may lack a value)"
+  ],
+  "item_count": 25
+}

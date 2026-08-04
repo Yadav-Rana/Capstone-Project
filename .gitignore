@@ -1,5 +1,6 @@
 # datasets & local artifacts — never in git (tracked by docs, not the repo)
 vlm/eval/data/
+vlm/eval/results/**/*.png
 
 # env & secrets
 .env
