@@ -1,0 +1,14 @@
+[project]
+name = "sehat-sathi-vlm"
+version = "0.1.0"
+description = "VLM extraction module: contract, prompts, eval, local/space engines"
+requires-python = ">=3.12"
+dependencies = [
+    "pyarrow>=21.0",     # read the medocr-vision parquets
+    "pillow>=11.0",      # image decode/save/preprocess
+    "jsonschema>=4.23",  # validate engine output against the extraction contract
+    "requests>=2.32",    # Ollama REST + Space API calls
+]
+
+[tool.uv]
+package = false

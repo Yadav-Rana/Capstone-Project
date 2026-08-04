@@ -63,7 +63,9 @@ vlm/
 
 ## 5. Order of work (no installs until step 3)
 
-1. **Contract v1** — write `contract/schema.json` + 2–3 hand-made example fixtures from real report photos (by eye, no model)
+> Env note (2026-08-04): module venv exists — `pyproject.toml` + `uv.lock` (uv), Python 3.12, deps: pyarrow, pillow, jsonschema, requests. Run anything with `uv run python ...` from `vlm/`. This is data/eval tooling only; the no-installs rule still applies to model runtimes (Ollama etc. wait for step 3).
+
+1. **Contract v1** — write `contract/schema.json` + 2–3 hand-made example fixtures from real report photos (by eye, no model) — sample pages now available in `eval/data/lab-reports/`
 2. **Prompt v1** — extraction prompt targeting the contract; includes the "count your items" instruction
 3. **Local 3B up** — install Ollama, pull `qwen2.5vl:3b`, run prompt on 3–5 real sample pages, validate output against schema
 4. **Mini-benchmark** — 10–20 hand-labeled pages; field precision/recall for 3B (baseline number, however bad)
@@ -75,7 +77,8 @@ vlm/
 Three layers, in order of value:
 
 1. **Real Indian lab reports (primary benchmark)**
-   - [HF: naazimsnh02/medocr-vision-dataset](https://huggingface.co/datasets/naazimsnh02/medocr-vision-dataset) — ✅ downloaded (2026-08-04) to `eval/data/raw/medocr-vision/` (3 parquet files, ~511 MB, byte-verified). MIT-licensed, 2,462 samples: 426 real lab-report images (from the Kaggle "bajaj" HackRx dataset — Indian formats) + 1,000 handwritten prescriptions + OMR forms + general docs, each paired with extracted text. **The lab-report subset gets extracted from these parquets** (needs python+pyarrow — do it when the env is first set up in step 3).
+   - [HF: naazimsnh02/medocr-vision-dataset](https://huggingface.co/datasets/naazimsnh02/medocr-vision-dataset) — ✅ downloaded (2026-08-04) to `eval/data/raw/medocr-vision/` (3 parquet files, ~511 MB, byte-verified). MIT-licensed, 2,462 samples: 426 real lab-report images (from the Kaggle "bajaj" HackRx dataset — Indian formats) + 1,000 handwritten prescriptions + OMR forms + general docs, each paired with extracted text.
+   - ✅ Lab-report subset extracted (2026-08-04) via `eval/extract_lab_reports.py` → `eval/data/lab-reports/` — **403 images (~110 MB) + `manifest.jsonl`** pairing each image with its ground-truth text. (Parquets carry no domain labels; classified by lab vocabulary + report framing in the text — 403/426 ≈ 95%, remainder is likely hospital bills the source counted loosely.) Spot-check confirmed: real Indian reports (Shree Diagnostic Kalyan, Sugam Hospitals — one with *handwritten values on a printed grid*, ideal for the §4a.1 gates), patient info pre-anonymized with black boxes.
    - ~~Kaggle "bajaj" direct~~ — dataset went private/delisted (403 for all accounts); its images survive inside MedOCR-Vision above.
    - Owner's own 3–5 anonymized real reports — still collected; these stay the gold-label fixtures because we control ground truth.
 2. **Handwriting stress set (for the §4a.1 gates)**
