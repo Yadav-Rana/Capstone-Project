@@ -54,13 +54,15 @@
 - 3 real deployments (frontend, backend, VLM) — all platforms support monorepo subdirectory deploys via root-directory setting.
 - Industry-standard structure inside each: **feature-driven architecture** (or DDD-lite for backend) — final call when we scaffold, but no dumping-ground `utils/` folders, no God files. Structure so scaling never forces a rewrite.
 
-## 6. Order of Work (when we start)
+## 6. Order of Work (decided: VLM → DB → backend → frontend — build in risk order)
 
-1. Create the four folders; scaffold `frontend/` (Next.js TS) + `backend/` (FastAPI + Alembic init), Docker compose up, hello-world both ends talking
-2. Postgres schema v1 as Alembic migration 001 (users, reports, extracted_values, vitals_logs, medications); create Neon project + run same migration there
-3. Clerk auth wired, role model (user / admin)
-4. Month 1 of the build plan (extraction pipeline) — see `PROJECT_OVERVIEW.md` §7
-5. README — pending (tomorrow)
+1. **`vlm/` first** — Ollama + Qwen2.5-VL running on owner's PC; hardware check (VRAM/RAM → pick 7B quant level); test extraction on real sample reports with the structured-output prompt (§4a schema). *Output of this step: proven extraction JSON shape — the DB schema derives from it.*
+2. **Storage** — pick object storage for report files (Cloudflare R2 vs Supabase Storage) and set it up
+3. **`database/`** — schema v1 designed from the real extraction output (users, reports, extracted_values, vitals_logs, medications); create Neon project; draft schema docs/seed data in `database/`, formalized as Alembic migration 001 the moment backend scaffolds
+4. **`backend/`** — FastAPI + Alembic init (migration 001 = schema v1), Docker compose up, Clerk auth + role model (user/admin)
+5. **`frontend/`** — Next.js TS PWA scaffold, talking to backend
+6. README — pending
+- HF account: ✅ created & verified (30-day ZeroGPU clock running since 2026-08-04)
 
 ## Open items
 
