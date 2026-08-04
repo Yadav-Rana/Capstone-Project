@@ -56,7 +56,8 @@
 
 ## 6. Order of Work (decided: VLM → DB → backend → frontend — build in risk order)
 
-1. **`vlm/` first** — Ollama + Qwen2.5-VL running on owner's PC; hardware check (VRAM/RAM → pick 7B quant level); test extraction on real sample reports with the structured-output prompt (§4a schema). *Output of this step: proven extraction JSON shape — the DB schema derives from it.*
+1. **`vlm/` first** — Ollama running on owner's PC; test extraction on real sample reports with the structured-output prompt (§4a schema). *Output of this step: proven extraction JSON shape — the DB schema derives from it.*
+   - **Hardware check done (2026-08-04):** i5-12500H, 8 GB RAM, Intel Iris Xe (integrated — no CUDA). **7B is out of reach locally** (Q4 needs ~6 GB + OS overhead → OOM/swap risk, CPU-only = minutes per image). Local plan: **Qwen2.5-VL 3B @ Q4 (~3 GB)** to prove the pipeline plumbing; quality/eval runs of the 7B happen on **Colab/Kaggle free GPU** (Kaggle: 30 h/week); the **ZeroGPU Space (eligible from ~2026-09-03) becomes the real 7B host**, earlier in priority than originally planned.
 2. **Storage** — pick object storage for report files (Cloudflare R2 vs Supabase Storage) and set it up
 3. **`database/`** — schema v1 designed from the real extraction output (users, reports, extracted_values, vitals_logs, medications); create Neon project; draft schema docs/seed data in `database/`, formalized as Alembic migration 001 the moment backend scaffolds
 4. **`backend/`** — FastAPI + Alembic init (migration 001 = schema v1), Docker compose up, Clerk auth + role model (user/admin)
