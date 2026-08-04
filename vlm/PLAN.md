@@ -1,0 +1,78 @@
+# VLM Module Plan
+
+> Role in the system: the **open-weight extraction engine** — privacy-first fallback and quota overflow for the Gemini hot path (see root `PROJECT_OVERVIEW.md` §4). Nothing here is installed until this plan is settled.
+
+## 1. What this module must produce
+
+Three deliverables, in order of importance:
+
+1. **The extraction contract** — one versioned JSON Schema that *every* extraction engine (Gemini, local 3B, ZeroGPU 7B) must return. The backend and DB schema are built against this contract, never against a specific model. This is the most important artifact in the module.
+2. **Local dev engine** — Qwen2.5-VL **3B @ Q4** via Ollama on the owner's PC (8 GB RAM, no CUDA → 3B is the ceiling). Purpose: prove plumbing, prompts, and contract cheaply and offline.
+3. **Cloud engine** — Qwen2.5-VL **7B on a HF ZeroGPU Space** (eligibility confirmed). Purpose: real quality at ₹0. Note: ZeroGPU Spaces run **transformers, not Ollama** — Ollama is only the local runtime. Same contract, same prompts.
+
+## 2. The extraction contract (v1 sketch — finalize before any install)
+
+```jsonc
+{
+  "contract_version": "1.0",
+  "page": { "index": 1, "source": "scan|photo|digital", "lab_name": null, "report_date": null },
+  "items": [
+    {
+      "kind": "lab_test",             // lab_test | medication | vital | note
+      "name": "Hemoglobin",
+      "value": "13.2",
+      "unit": "g/dL",
+      "ref_low": "13.0",
+      "ref_high": "17.0",
+      "box": [x0, y0, x1, y1],        // REQUIRED — no box, no item (hallucination gate)
+      "confidence": 0.0-1.0,
+      "raw_text": "Hb 13.2 g/dl (13-17)"
+    }
+  ],
+  "item_count_claimed": 12,           // model's own count — completeness audit input
+  "warnings": ["low_image_quality", "possible_handwriting"]
+}
+```
+
+Rules baked into the contract: values are strings (preserve exactly what's printed — "13.2", not 13.2); every item needs a box; `raw_text` keeps the evidence; counts enable the §4a.1 completeness audit.
+
+## 3. Serving architecture — one adapter, three engines
+
+```
+backend ──> VLMClient (single interface)
+              ├── GeminiEngine      (hot path, free tier)
+              ├── LocalEngine       → Ollama REST :11434, qwen2.5vl:3b
+              └── SpaceEngine       → Gradio API on ZeroGPU Space, Qwen2.5-VL-7B
+```
+
+- Identical request (preprocessed page image + prompt) and identical response (contract JSON) across engines → routing logic (quota, privacy opt-out, overnight batch) lives in the backend, not here.
+- **Space security:** the Space stays **private**; backend authenticates with an HF token. Only anonymized images are ever sent (same rule as Gemini).
+- ZeroGPU realities to design around: `@spaces.GPU` decorated inference fn, daily GPU-seconds quota, cold starts (first call after idle is slow) → Space is for fallback/batch, never the interactive hot path.
+
+## 4. Folder structure (inside `vlm/`)
+
+```
+vlm/
+  PLAN.md            ← this file
+  contract/          ← schema.json + valid/invalid example fixtures
+  prompts/           ← extraction prompt(s), versioned, shared by all engines
+  local/             ← Ollama setup notes, model config
+  space/             ← the Gradio app deployed to ZeroGPU (app.py, requirements.txt)
+  eval/              ← mini-benchmark scripts + anonymized sample pages + results
+```
+
+## 5. Order of work (no installs until step 3)
+
+1. **Contract v1** — write `contract/schema.json` + 2–3 hand-made example fixtures from real report photos (by eye, no model)
+2. **Prompt v1** — extraction prompt targeting the contract; includes the "count your items" instruction
+3. **Local 3B up** — install Ollama, pull `qwen2.5vl:3b`, run prompt on 3–5 real sample pages, validate output against schema
+4. **Mini-benchmark** — 10–20 hand-labeled pages; field precision/recall for 3B (baseline number, however bad)
+5. **ZeroGPU Space** — Gradio app with 7B, same prompt/contract; re-run benchmark → 3B vs 7B vs Gemini comparison table (this table goes straight into the thesis)
+6. **Adapter parity test** — same image through all three engines → schema-valid, comparable output
+
+## 6. Open questions (settle during steps 1–2)
+
+- [ ] 3B local: Ollama vs llama.cpp direct? (Ollama first — simpler; revisit only if RAM pressure demands)
+- [ ] Does Qwen2.5-VL reliably emit bounding boxes at 3B, or is box output a 7B/Gemini-only feature in practice? (test in step 3 — if 3B boxes are junk, 3B validates plumbing only and quality claims move to 7B)
+- [ ] JSON enforcement locally: Ollama structured outputs (`format: json` + schema) vs post-parse + retry — test which holds up
+- [ ] Sample pages: need 3–5 real anonymized reports before step 3 (owner to collect)
