@@ -63,7 +63,7 @@
 4. **`backend/`** — FastAPI + Alembic init (migration 001 = schema v1), Docker compose up, Clerk auth + role model (user/admin)
 5. **`frontend/`** — Next.js TS PWA scaffold, talking to backend
 6. README — pending
-- HF account: ✅ pre-existing account (30-day age likely already met — ZeroGPU may be usable now; owner confirming within a week)
+- HF account: ✅ ZeroGPU eligibility confirmed (2026-08-04) — VLM host is available from day one
 
 ## Open items
 
