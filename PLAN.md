@@ -36,7 +36,12 @@
 ## 4. AI Setup
 
 - Per `PROJECT_OVERVIEW.md` §4: Gemini Flash free tier (vision) + Groq (text) + local fallbacks.
-- **Open-weight VLM (Qwen2.5-VL via Ollama): runs on owner's PC first.** Once the pipeline is stable, move it off to a free deployment if one exists (HF Spaces / Colab tunnel / etc.) to save local CPU; if not, PC stays the fallback host.
+- **Open-weight VLM (Qwen2.5-VL via Ollama): runs on owner's PC first.** Deployment ladder once the pipeline is stable:
+  1. **HF Spaces ZeroGPU (primary target)** — free accounts (30+ days, verified email) can host **2 ZeroGPU Spaces free** on shared H200 slices; GPU allocated only during inference. Wrap Qwen2.5-VL in a Gradio app → call it as an API from the backend. Caveats: daily GPU-seconds quota + cold starts → it's the fallback path, not the hot path (Gemini stays primary).
+  2. **Open-weight-via-free-API (zero hosting)** — same weights, someone else's GPU: OpenRouter `:free` Qwen2.5-VL variants (~50 req/day), Groq free tier Llama 4 Scout (vision), Gemma 3 27B (open weights) via Google AI Studio API. Counts as the open-weight fallback without running anything.
+  3. **Colab/Kaggle free GPU sessions** — overnight batch jobs only (sessions die; not an always-on endpoint).
+  4. Modal ($30/month recurring free credits, serverless GPU) — best real serverless option but requires a credit card; keep as last resort.
+  - **Google AI Studio clarification:** it is a playground for Google's models (Gemini/Gemma) — you cannot build or host a custom/open-weight model there. Its use for us = free Gemma 3 API quota (a separate quota pool from Gemini), nothing more.
 - **Free-first principle:** for every need, find the free tier or a workaround before anything paid. Paid = last resort, and there is no paid budget.
 
 ## 5. Project Structure
@@ -62,5 +67,5 @@
 - [ ] README.md
 - [ ] Final call: feature-driven vs DDD structure (at scaffold time)
 - [ ] Verify Clerk free tier at signup; else pick alternative
-- [ ] Free VLM hosting research (later, after pipeline works locally)
+- [ ] VLM deploy: build the ZeroGPU Space once local pipeline is stable (HF account must be 30+ days old — create/verify the account NOW so the clock runs)
 - [ ] Pick object storage for report files (Cloudflare R2 vs Supabase Storage) at build time
