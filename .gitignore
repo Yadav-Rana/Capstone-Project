@@ -1,0 +1,18 @@
+# datasets & local artifacts — never in git (tracked by docs, not the repo)
+vlm/eval/data/
+
+# env & secrets
+.env
+.env.*
+kaggle.json
+
+# python
+__pycache__/
+.venv/
+
+# node
+node_modules/
+
+# OS noise
+Thumbs.db
+.DS_Store
