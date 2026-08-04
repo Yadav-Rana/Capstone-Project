@@ -65,7 +65,7 @@ vlm/
 
 > Env note (2026-08-04): module venv exists — `pyproject.toml` + `uv.lock` (uv), Python 3.12, deps: pyarrow, pillow, jsonschema, requests. Run anything with `uv run python ...` from `vlm/`. This is data/eval tooling only; the no-installs rule still applies to model runtimes (Ollama etc. wait for step 3).
 
-1. **Contract v1** — write `contract/schema.json` + 2–3 hand-made example fixtures from real report photos (by eye, no model) — sample pages now available in `eval/data/lab-reports/`
+1. **Contract v1** — ✅ done (2026-08-04): `contract/schema.json` (JSON Schema 2020-12, strict) + `contract/validate.py` (schema + semantic gates) + 2 valid fixtures hand-labeled from real pages (printed Shree CBC, handwritten Sugam grid) + 4 invalid fixtures each breaking one rule — all passing/failing as intended. Box convention decided: `[x0,y0,x1,y1]` ints normalized 0–1000, adapters convert per engine.
 2. **Prompt v1** — extraction prompt targeting the contract; includes the "count your items" instruction
 3. **Local 3B up** — install Ollama, pull `qwen2.5vl:3b`, run prompt on 3–5 real sample pages, validate output against schema
 4. **Mini-benchmark** — 10–20 hand-labeled pages; field precision/recall for 3B (baseline number, however bad)

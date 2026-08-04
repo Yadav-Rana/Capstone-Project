@@ -1,0 +1,24 @@
+{
+  "contract_version": "1.0",
+  "page": {
+    "index": 1,
+    "source": "scan",
+    "lab_name": "Shree Diagnostic Centre",
+    "report_date": null
+  },
+  "items": [
+    {
+      "kind": "lab_test",
+      "name": "Haemoglobin",
+      "value": 9.1,
+      "unit": "gm/dl",
+      "ref_low": "13.0",
+      "ref_high": "17.0",
+      "box": [70, 325, 895, 348],
+      "confidence": 0.98,
+      "raw_text": "Haemoglobin : 9.10 [L] gm/dl 13.0-17.0 gm/dl"
+    }
+  ],
+  "item_count_claimed": 1,
+  "warnings": []
+}

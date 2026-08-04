@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sehat-sathi/vlm/contract/1.0",
+  "title": "VLM Extraction Contract v1",
+  "description": "The one shape every extraction engine (Gemini, local 3B, ZeroGPU 7B) must return for a single page. Rules: values are strings preserving exactly what is printed (never parsed numbers); every item carries a bounding box (no box, no item - hallucination gate); raw_text keeps the printed evidence; item_count_claimed is the model's own count and feeds the completeness audit (a mismatch with items.length is a signal, not a schema violation). Names are as printed - cross-lab normalization is the backend's job, never the engine's.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract_version", "page", "items", "item_count_claimed", "warnings"],
+  "properties": {
+    "contract_version": {
+      "const": "1.0"
+    },
+    "page": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["index", "source", "lab_name", "report_date"],
+      "properties": {
+        "index": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "1-based page number within the uploaded document."
+        },
+        "source": {
+          "enum": ["scan", "photo", "digital"],
+          "description": "How the page image was produced, as judged by the engine."
+        },
+        "lab_name": {
+          "type": ["string", "null"],
+          "description": "Lab/hospital name as printed in the page header, or null if absent/illegible."
+        },
+        "report_date": {
+          "type": ["string", "null"],
+          "description": "Report date exactly as printed (e.g. '04/08/2026', '4-Aug-26'). Never reformatted; null if absent/redacted."
+        }
+      }
+    },
+    "items": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/item" }
+    },
+    "item_count_claimed": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "The engine's own independent count of extractable items it sees on the page (counting pass). Compared against items.length by the completeness audit."
+    },
+    "warnings": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Free-form quality flags. Known values: low_image_quality, possible_handwriting, blur, cropped_page, partial_table, skewed."
+    }
+  },
+  "$defs": {
+    "box": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": { "type": "integer", "minimum": 0, "maximum": 1000 },
+      "description": "[x0, y0, x1, y1] normalized to 0-1000 of page width/height, origin top-left. Encloses the full printed evidence for the item (name through ref range). Engine adapters convert from native coords. x1>x0 and y1>y0 (enforced by validate.py, not expressible here)."
+    },
+    "item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "name", "value", "unit", "ref_low", "ref_high", "box", "confidence", "raw_text"],
+      "properties": {
+        "kind": {
+          "enum": ["lab_test", "medication", "vital", "note"]
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Test/medication/vital name exactly as printed (e.g. 'Total R.B.C. Count', not 'RBC')."
+        },
+        "value": {
+          "type": ["string", "null"],
+          "description": "Result exactly as printed, as a string ('9.10', not 9.1). Flags like [L]/[H] belong in raw_text, not here. null only for kind=note; a result row with no value should not be emitted."
+        },
+        "unit": {
+          "type": ["string", "null"],
+          "description": "Unit exactly as printed ('gm/dl', '/cumm'), null if none printed."
+        },
+        "ref_low": {
+          "type": ["string", "null"],
+          "description": "Lower bound of the printed reference range, as a string. null if not printed."
+        },
+        "ref_high": {
+          "type": ["string", "null"],
+          "description": "Upper bound of the printed reference range, as a string. null if not printed."
+        },
+        "box": { "$ref": "#/$defs/box" },
+        "confidence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Engine's self-estimated reading confidence. Handwriting should score low; the verify UI sorts ascending by this."
+        },
+        "raw_text": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The evidence: full printed line(s) for this item as read, including flags and annotations."
+        }
+      }
+    }
+  }
+}

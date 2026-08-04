@@ -1,0 +1,112 @@
+{
+  "contract_version": "1.0",
+  "page": {
+    "index": 1,
+    "source": "scan",
+    "lab_name": "Sugam Hospitals",
+    "report_date": null
+  },
+  "items": [
+    {
+      "kind": "lab_test",
+      "name": "HAEMATOLOGY - Hb",
+      "value": "13.9",
+      "unit": null,
+      "ref_low": null,
+      "ref_high": null,
+      "box": [95, 150, 700, 175],
+      "confidence": 0.75,
+      "raw_text": "HAEMATOLOGY - Hb 13.9"
+    },
+    {
+      "kind": "lab_test",
+      "name": "PCV",
+      "value": "45.6",
+      "unit": null,
+      "ref_low": null,
+      "ref_high": null,
+      "box": [95, 170, 700, 195],
+      "confidence": 0.7,
+      "raw_text": "PCV 45.6 44.0"
+    },
+    {
+      "kind": "lab_test",
+      "name": "TOTAL WBC COUNT",
+      "value": "8510",
+      "unit": null,
+      "ref_low": null,
+      "ref_high": null,
+      "box": [95, 190, 700, 215],
+      "confidence": 0.5,
+      "raw_text": "TOTAL WBC COUNT 8510 6660 11900 9620"
+    },
+    {
+      "kind": "lab_test",
+      "name": "PLATELET COUNT",
+      "value": "2.85",
+      "unit": null,
+      "ref_low": null,
+      "ref_high": null,
+      "box": [95, 210, 700, 235],
+      "confidence": 0.55,
+      "raw_text": "PLATELET COUNT 2.85 2.80 2.18"
+    },
+    {
+      "kind": "lab_test",
+      "name": "GLUCOSE PROFILE - RBS",
+      "value": "345",
+      "unit": null,
+      "ref_low": null,
+      "ref_high": null,
+      "box": [95, 320, 700, 345],
+      "confidence": 0.8,
+      "raw_text": "GLUCOSE PROFILE - RBS 345 (written in red ink)"
+    },
+    {
+      "kind": "lab_test",
+      "name": "HBA1C",
+      "value": "9.5",
+      "unit": null,
+      "ref_low": null,
+      "ref_high": null,
+      "box": [95, 375, 700, 400],
+      "confidence": 0.65,
+      "raw_text": "HBA1C 9.5"
+    },
+    {
+      "kind": "lab_test",
+      "name": "THYROID PROFILE - FREE T3",
+      "value": "2.18",
+      "unit": null,
+      "ref_low": "2.0",
+      "ref_high": "4.4",
+      "box": [95, 590, 700, 615],
+      "confidence": 0.7,
+      "raw_text": "THYROID PROFILE - FREE T3 2.18 (2.0-4.4)"
+    },
+    {
+      "kind": "lab_test",
+      "name": "TSH",
+      "value": "1.137",
+      "unit": null,
+      "ref_low": "0.35",
+      "ref_high": "5.50",
+      "box": [95, 630, 700, 655],
+      "confidence": 0.7,
+      "raw_text": "TSH 1.137 (0.35-5.50)"
+    },
+    {
+      "kind": "note",
+      "name": "margin annotation",
+      "value": null,
+      "unit": null,
+      "ref_low": null,
+      "ref_high": null,
+      "box": [280, 680, 420, 740],
+      "confidence": 0.3,
+      "raw_text": "red-ink handwritten note near LFT rows, partially legible: 'already out side ...'"
+    }
+  ],
+  "item_count_claimed": 9,
+  "warnings": ["possible_handwriting", "low_image_quality"]
+}

@@ -1,0 +1,90 @@
+{
+  "contract_version": "1.0",
+  "page": {
+    "index": 1,
+    "source": "scan",
+    "lab_name": "Shree Diagnostic Centre",
+    "report_date": null
+  },
+  "items": [
+    {
+      "kind": "lab_test",
+      "name": "Haemoglobin",
+      "value": "9.10",
+      "unit": "gm/dl",
+      "ref_low": "13.0",
+      "ref_high": "17.0",
+      "box": [70, 325, 895, 348],
+      "confidence": 0.98,
+      "raw_text": "Haemoglobin : 9.10 [L] gm/dl 13.0-17.0 gm/dl"
+    },
+    {
+      "kind": "lab_test",
+      "name": "Total R.B.C. Count",
+      "value": "3.19",
+      "unit": "mill/cmm",
+      "ref_low": "4.5",
+      "ref_high": "5.5",
+      "box": [70, 345, 895, 368],
+      "confidence": 0.97,
+      "raw_text": "Total R.B.C. Count : 3.19 [L] mill/cmm 4.5-5.5 mill/cmm"
+    },
+    {
+      "kind": "lab_test",
+      "name": "Haematocrit (PCV/HCT)",
+      "value": "27.20",
+      "unit": "%",
+      "ref_low": "40.0",
+      "ref_high": "50.0",
+      "box": [70, 364, 895, 387],
+      "confidence": 0.97,
+      "raw_text": "Haematocrit (PCV/HCT) : 27.20 [L] % 40.0-50.0 %"
+    },
+    {
+      "kind": "lab_test",
+      "name": "Mean Corpuscular Volume (M.C.V.)",
+      "value": "85.30",
+      "unit": "fl",
+      "ref_low": "83.0",
+      "ref_high": "95.0",
+      "box": [70, 383, 895, 406],
+      "confidence": 0.98,
+      "raw_text": "Mean Corpuscular Volume (M.C.V.) : 85.30 fl 83.0-95.0 fl"
+    },
+    {
+      "kind": "lab_test",
+      "name": "Total W.B.C. Count",
+      "value": "10560",
+      "unit": "/ul",
+      "ref_low": "4000",
+      "ref_high": "10000",
+      "box": [70, 460, 895, 483],
+      "confidence": 0.98,
+      "raw_text": "Total W.B.C. Count : 10560 [H] /ul 4000-10000 /ul"
+    },
+    {
+      "kind": "lab_test",
+      "name": "Neutrophils",
+      "value": "87.7",
+      "unit": "%",
+      "ref_low": "40",
+      "ref_high": "70",
+      "box": [70, 515, 895, 538],
+      "confidence": 0.97,
+      "raw_text": "Neutrophils : 87.7 [H] % 40-70 %"
+    },
+    {
+      "kind": "lab_test",
+      "name": "Platelet Count",
+      "value": "370",
+      "unit": "/uL",
+      "ref_low": "150",
+      "ref_high": "450",
+      "box": [70, 615, 895, 638],
+      "confidence": 0.98,
+      "raw_text": "Platelet Count : 370 /uL 150-450 /uL"
+    }
+  ],
+  "item_count_claimed": 7,
+  "warnings": []
+}
