@@ -1,6 +1,7 @@
 # Development Kickoff Plan
 
 > Companion to `PROJECT_OVERVIEW.md` (the what/why). This is the how-we-build. Brief on purpose — iterate as we go.
+> Process record: every work session appends a dated entry to `logs/worklog.md` (append-only — decisions, numbers, commit hashes; fuel for fine-tuning and the thesis).
 
 ## 1. Design Direction
 
