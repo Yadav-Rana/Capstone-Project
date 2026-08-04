@@ -5,7 +5,7 @@
 ## 1. Design Direction
 
 - **Mobile-first PWA**, but desktop is a first-class citizen — web layout is the *expanded* version of mobile (multi-column dashboard), not a stretched phone screen.
-- **Visual reference:** Dribbble health-dashboard concept (saved: soft sage-green + cream/warm-neutral palette, rounded cards, pill-shaped metric rows with icon + value + sparkline, calendar strip for history). Keep the palette and card structure; alter freely as we go.
+- **Visual reference:** [Dribbble health-dashboard concept](https://cdn.dribbble.com/userupload/45620195/file/372504ac7a9c68e2ffe580a5c292b8eb.png?resize=2048x1536&vertical=center) — soft sage-green + cream/warm-neutral palette, rounded cards, pill-shaped metric rows with icon + value + sparkline, calendar strip for history. Keep the palette and card structure; alter freely as we go.
 - **Deviations from the reference (deliberate, for our audience & safety):**
   - No "health score" / "disease risk" style framing — that reference pattern implies diagnosis; we never do that.
   - Fewer items per screen, larger touch targets, icon + audio support everywhere (low-literacy users).
