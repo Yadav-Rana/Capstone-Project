@@ -172,3 +172,44 @@
 
 ### Next
 - Unchanged: restart Ollama server, then step 4 (mini-benchmark), then step 5.
+
+## 2026-08-08 (later) — Ollama server restored; box overlays made repeatable
+
+### Ollama fixed
+- Killed the stale `ollama app` tray process (PID 19532), started `ollama serve`
+  directly (background) with `OLLAMA_MODELS=D:\ai-models\ollama`. `/api/tags` now
+  answers and lists `qwen2.5vl:3b` — which itself proves the server is reading the
+  D: blob store (a server on the default C: dir would list nothing). No re-download.
+
+### The missing test_00005 boxes image — explained, then fixed
+- Not intentional, but not a bug either: **overlay generation was never part of the
+  pipeline.** `run_extract.py` doesn't draw boxes; `test_00003.boxes.png` was a
+  one-off snippet in the 08-04 session (and was never committed). 00005 got no
+  overlay because its extraction was a near-total failure (1 item) and the box-drift
+  question had already been answered on 00003.
+- Fix: `vlm/eval/overlay_boxes.py` — reusable overlay tool. Finds the source image
+  by stem, draws item boxes in pixel space, clamps to the image, and paints any
+  clamped/degenerate box **red** with a console warning (so scrambled coords are
+  visible, not silently cropped). Regenerated overlays for all three results as
+  `<stem>.<mode>.boxes.png`; the script flagged the known scrambled Monocytes box
+  in schema mode on its own.
+- **test_00005 overlay verdict:** the single item (`BASOPES / 0.2`) transcribes real
+  text — "Basopis 0.2" is handwritten at the very *bottom* of the page — but its box
+  [317, 456, 980, 480] lands on the HAEMATOLOGY-Hb row near the *top*. So on
+  handwriting the 3B box is not even a coarse pointer; it's wrong. (`kind:
+  "medication"` is also wrong — it's a differential-count row.) Reinforces the
+  step-3 verdict: 3B on handwriting fails on content *and* localization; the
+  no-box-no-item gate only helps if the box is at least roughly honest, which here
+  it isn't.
+
+### Next
+- Step 4 mini-benchmark (name+value scoring vs `manifest.jsonl`) — server is now up,
+  nothing blocking.
+
+### Also: vlm/README.md (getting-started)
+- Fresh-machine path through steps 1–3: uv env, Ollama D-drive install + the
+  tray-vs-server gotcha, benchmark data rebuild (data is gitignored — newcomers
+  re-download the MedOCR parquets and run `extract_lab_reports.py`), extraction
+  modes, box overlays, fixture suite. Deep rationale stays in PLAN.md/worklog;
+  README is only the "make it run" path. Commands verified before documenting
+  (caught one: `validate.py` runs the whole fixture suite, takes no file args).
