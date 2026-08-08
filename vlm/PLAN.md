@@ -1,6 +1,8 @@
 # VLM Module Plan
 
-> Role in the system: the **open-weight extraction engine** — privacy-first fallback and quota overflow for the Gemini hot path (see root `PROJECT_OVERVIEW.md` §4). Nothing here is installed until this plan is settled.
+> Role in the system: the **open-weight extraction engine** — privacy-first fallback and quota overflow for the Gemini hot path (see root `PROJECT_OVERVIEW.md` §4).
+>
+> Status (2026-08-08): steps 1–3 done — contract v1, prompt v1, and the local 3B rig are working end to end on real pages. Step 4 (mini-benchmark) is next. Process record: `../logs/worklog.md`.
 
 ## 1. What this module must produce
 
@@ -36,6 +38,8 @@ Three deliverables, in order of importance:
 
 Rules baked into the contract: values are strings (preserve exactly what's printed — "13.2", not 13.2); every item needs a box; `raw_text` keeps the evidence; counts enable the §4a.1 completeness audit.
 
+**Box convention (confirmed against a real engine, 2026-08-04):** the contract stores `[x0,y0,x1,y1]` as integers normalized 0–1000, top-left origin — but models return whatever *they* like. Qwen2.5-VL 3B returns raw **pixel** coordinates. Normalization is therefore an **adapter** job (image dimensions are known at call time), never a model instruction: constraining boxes to 0–1000 inside a grammar makes the model emit mangled coordinates rather than scaled ones (`[248, 1000, 540, 102]` when it wanted y=1026). See §7.
+
 ## 3. Serving architecture — one adapter, three engines
 
 ```
@@ -46,6 +50,7 @@ backend ──> VLMClient (single interface)
 ```
 
 - Identical request (preprocessed page image + prompt) and identical response (contract JSON) across engines → routing logic (quota, privacy opt-out, overnight batch) lives in the backend, not here.
+- Each engine adapter owns **box normalization** into contract space (§2). LocalEngine: divide pixel coords by image width/height ×1000. Gemini/Space conventions get confirmed the same way — one page, overlay the boxes, look at it — before their adapters are trusted.
 - **Space security:** the Space stays **private**; backend authenticates with an HF token. Only anonymized images are ever sent (same rule as Gemini).
 - ZeroGPU realities to design around: `@spaces.GPU` decorated inference fn, daily GPU-seconds quota, cold starts (first call after idle is slow) → Space is for fallback/batch, never the interactive hot path.
 
@@ -61,14 +66,17 @@ vlm/
   eval/              ← mini-benchmark scripts + anonymized sample pages + results
 ```
 
-## 5. Order of work (no installs until step 3)
+## 5. Order of work
 
-> Env note (2026-08-04): module venv exists — `pyproject.toml` + `uv.lock` (uv), Python 3.12, deps: pyarrow, pillow, jsonschema, requests. Run anything with `uv run python ...` from `vlm/`. This is data/eval tooling only; the no-installs rule still applies to model runtimes (Ollama etc. wait for step 3).
+> Env note (2026-08-04): module venv exists — `pyproject.toml` + `uv.lock` (uv), Python 3.12, deps: pyarrow, pillow, jsonschema, requests. Run anything with `uv run python ...` from `vlm/`.
+>
+> Runtime note (2026-08-08): Ollama is installed per the D-drive policy (app `D:\apps\Ollama`, models `D:\ai-models\ollama` via `OLLAMA_MODELS`). The tray app can be running while the API is **not** listening — check `http://127.0.0.1:11434/api/tags` before blaming a script; if it fails, kill `ollama app` and start the server again (it must inherit `OLLAMA_MODELS`, or it will re-download blobs to C:).
 
 1. **Contract v1** — ✅ done (2026-08-04): `contract/schema.json` (JSON Schema 2020-12, strict) + `contract/validate.py` (schema + semantic gates) + 2 valid fixtures hand-labeled from real pages (printed Shree CBC, handwritten Sugam grid) + 4 invalid fixtures each breaking one rule — all passing/failing as intended. Box convention decided: `[x0,y0,x1,y1]` ints normalized 0–1000, adapters convert per engine.
 2. **Prompt v1** — ✅ done (2026-08-04): `prompts/extract_v1.md`, sent verbatim by all engines (parity requires identical prompts). Two-pass count-then-extract, box-mandatory ("no box, no item"), transcribe-never-normalize, never-guess-a-value, handwriting → low confidence + warning. Versioning rule in `prompts/README.md`: shipped prompts are frozen once benchmarked — changes go to v2.
 3. **Local 3B up** — ✅ done (2026-08-04): Ollama 0.32.5 at `D:\apps\Ollama`, models at `D:\ai-models\ollama` (`OLLAMA_MODELS`), `qwen2.5vl:3b` pulled. Runner: `local/run_extract.py` (plain/json/schema modes, `num_ctx: 8192` — default 4k overflows). Findings on the 2 fixture pages: printed text transcribed with zero digit errors (all 7 hand-labeled values exact); handwritten grid = near-total failure (1/9 items, as expected → 7B/Gemini territory); boxes come back in **pixel space, not 0–1000** — coarse row pointers, fine for the hallucination gate, adapter must normalize (schema-grammar clamping mangles coords, never force it). Schema mode fixes all structural issues; remaining failures are semantic. 9–15 min/page on CPU — correctness rig only.
-4. **Mini-benchmark** — 10–20 hand-labeled pages; field precision/recall for 3B (baseline number, however bad)
+4. **Mini-benchmark** — 10–20 pages scored against `eval/data/lab-reports/manifest.jsonl` ground-truth text; field precision/recall for 3B (baseline number, however bad). Score **name+value pairs**, not boxes — step 3 showed 3B boxes are too coarse to score, so they're audited as present/plausible only. Budget ~10–15 min/page on CPU: this runs unattended, not interactively. Carry `item_count_claimed` vs actual through as the completeness signal.
+   - Prompt v2 (fork `extract_v1.md`, never edit it) — queued from step-3 deviations: `[L]/[H]` flags stay out of `value`; split ref ranges across `ref_low`/`ref_high` instead of cramming both into `ref_low`; section headers become `note` items or are skipped, not `lab_test` with a null value; boxes documented as pixel-space. Benchmark v1 first so v2 has something to beat.
 5. **ZeroGPU Space** — Gradio app with 7B, same prompt/contract; re-run benchmark → 3B vs 7B vs Gemini comparison table (this table goes straight into the thesis)
 6. **Adapter parity test** — same image through all three engines → schema-valid, comparable output
 
@@ -93,9 +101,11 @@ Data lives under `eval/data/` which is gitignored — the repo tracks sources (t
 
 Privacy rule: public datasets are already published, but anything from the owner's own reports gets anonymized (names/IDs cropped or masked) before entering `eval/` or leaving the machine.
 
-## 7. Open questions (settle during steps 1–2)
+## 7. Open questions
 
 - [x] 3B local: Ollama vs llama.cpp direct? → Ollama works (0.32.5); no RAM pressure at 3B Q4 + 8k ctx
 - [x] Does Qwen2.5-VL reliably emit bounding boxes at 3B? → **partially**: right rows, wrong scale (pixel coords, not 0–1000) and drifting spacing — usable as hallucination-gate row pointers, not for precise UI highlighting; precision claims move to 7B/Gemini (step 5)
 - [x] JSON enforcement locally → **schema mode wins for structure** (all type/required failures gone), but never let the grammar constrain box ranges (it mangles out-of-range pixel coords) — adapter normalizes boxes from pixel space instead; semantic rules (null-value headers) still need post-validation
-- [ ] Sample pages: need 3–5 real anonymized reports before step 3 (owner to collect)
+- [x] Sample pages — resolved differently than planned: the 403-page MedOCR subset carries its own ground truth, so it (not the owner's reports) is the benchmark set, and step 3 ran without waiting. The owner's 3–5 anonymized reports stay valuable as **gold fixtures** — our own labels, our own layouts — but they no longer block anything.
+- [ ] Does the confidence field carry any signal? 3B returned a flat 0.9 on every item, so it's currently dead weight in the §4a.1 gates. Check at 7B/Gemini in step 5 — if it stays flat everywhere, the gates rely on box presence + count mismatch instead.
+- [ ] Handwriting path: 3B failed the handwritten grid outright (1 item of 9). Does 7B clear it, or does that page class need a different route entirely (human confirm step, or refuse-and-ask-for-a-better-photo)? Decide after step 5.

@@ -128,3 +128,47 @@
   ranges; headers are `note` or skipped; boxes documented as pixel-space.
 - Step 4: mini-benchmark over 10–20 pages (manifest ground truth); then step 5
   (ZeroGPU 7B Space).
+
+## 2026-08-08 — state verification + plan brought up to date (no code run)
+
+### What happened
+- Session resumed with stale notes; I claimed step 3 hadn't started. Wrong — HEAD is
+  `fc49be1` (local 3B engine, first extractions). Verified against `git log` and disk
+  before answering. **Rule for next time: after a context break, check the repo and
+  the filesystem before asserting what is or isn't done.** Same mistake caused a
+  needless 1.46 GB re-download of `OllamaSetup.exe` (installer was already in
+  `D:\installers\`) — check for an existing install *first*.
+
+### Install state (verified, not changed)
+- Ollama client 0.32.6 at `D:\apps\Ollama\ollama.exe` (0.32.5 installed 08-04, since
+  auto-updated). `OLLAMA_MODELS` = `D:\ai-models\ollama` (User env), 6 blobs / 2.98 GB
+  on D:. C: still clean of model data. D-drive layout holding as intended.
+- **Known issue:** `ollama app` (tray) is running but the API is not listening —
+  `GET 127.0.0.1:11434/api/tags` refuses the connection and `ollama list` times out.
+  Must be resolved before any step-4 run: kill `ollama app`, restart the server, and
+  confirm it inherited `OLLAMA_MODELS` (a server started without it re-downloads to
+  C:). Suspect the stale process from the 08-04 kill/restart dance.
+
+### Doc updates (`vlm/PLAN.md`)
+- Header: dead "nothing is installed yet" framing → status line (steps 1–3 done,
+  step 4 next) + pointer to this log.
+- §2: box convention written up properly — contract stores normalized 0–1000, models
+  return whatever they want (3B returns pixels), so **normalization is an adapter job,
+  never a model instruction**; a grammar that caps boxes at 1000 mangles coordinates
+  instead of scaling them.
+- §3: added that every engine adapter owns box normalization, and that each new
+  engine's convention gets confirmed the same cheap way — one page, overlay, look.
+- §5: dropped the obsolete no-installs rule; added the Ollama tray-vs-server gotcha.
+  Step 4 made concrete: score name+value pairs against `manifest.jsonl`, **not** boxes
+  (3B boxes are too coarse to score — audited as present/plausible only), carry the
+  count-mismatch signal, expect an unattended multi-hour run. Prompt v2 queued *after*
+  the v1 baseline so there's something to beat.
+- §7: closed the sample-pages question — the 403-page MedOCR subset ships its own
+  ground truth, so it became the benchmark set and step 3 didn't wait on the owner's
+  reports (those stay gold fixtures, no longer a blocker). Two new questions opened by
+  step-3 results: is `confidence` signal or noise (3B returned flat 0.9 on every item
+  — currently dead weight in the §4a.1 gates), and does handwriting clear at 7B or
+  need a different route entirely (human confirm / ask for a better photo).
+
+### Next
+- Unchanged: restart Ollama server, then step 4 (mini-benchmark), then step 5.
