@@ -1,0 +1,18 @@
+{
+  "file": "train_00602.jpg",
+  "model": "qwen2.5vl:3b",
+  "seconds": 428.1,
+  "eval_count": 959,
+  "image_size": [
+    1700,
+    2200
+  ],
+  "parse_error": null,
+  "box_audit": {
+    "boxes": 7,
+    "out_of_range": 0,
+    "unordered": 0
+  },
+  "contract_errors": [],
+  "item_count": 7
+}

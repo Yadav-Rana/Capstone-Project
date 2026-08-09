@@ -1,0 +1,432 @@
+{
+  "contract_version": "1.0",
+  "page": {
+    "index": 1,
+    "source": "scan",
+    "lab_name": "Vishesh Jupiter Hospital",
+    "report_date": null
+  },
+  "items": [
+    {
+      "kind": "medication",
+      "name": "WHOLE BLOOD (K2 EDTA)",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [
+        90,
+        131,
+        396,
+        140
+      ],
+      "confidence": 1.0,
+      "raw_text": "WHOLE BLOOD (K2 EDTA)"
+    },
+    {
+      "kind": "medication",
+      "name": "Dr. ANIRUDDHA VYAS - Reg No. MR-8430",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [
+        92,
+        156,
+        547,
+        165
+      ],
+      "confidence": 1.0,
+      "raw_text": "Dr. ANIRUDDHA VYAS - Reg No. MR-8430"
+    },
+    {
+      "kind": "medication",
+      "name": "9th Floor - Sing",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [
+        92,
+        182,
+        471,
+        190
+      ],
+      "confidence": 1.0,
+      "raw_text": "9th Floor - Sing"
+    },
+    {
+      "kind": "medication",
+      "name": "Pre-Cath Profile",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [
+        92,
+        197,
+        471,
+        206
+      ],
+      "confidence": 0.9,
+      "raw_text": "Pre-Cath Profile"
+    },
+    {
+      "kind": "medication",
+      "name": "Complete Blood Count",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [
+        92,
+        212,
+        471,
+        221
+      ],
+      "confidence": 0.9,
+      "raw_text": "Complete Blood Count"
+    },
+    {
+      "kind": "medication",
+      "name": "Hemoglobin",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [
+        92,
+        228,
+        471,
+        236
+      ],
+      "confidence": 0.9,
+      "raw_text": "Hemoglobin"
+    },
+    {
+      "kind": "medication",
+      "name": "Red Cell Count",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [
+        92,
+        243,
+        471,
+        251
+      ],
+      "confidence": 0.9,
+      "raw_text": "Red Cell Count"
+    },
+    {
+      "kind": "medication",
+      "name": "Hematocrit",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [
+        92,
+        259,
+        471,
+        267
+      ],
+      "confidence": 0.9,
+      "raw_text": "Hematocrit"
+    },
+    {
+      "kind": "medication",
+      "name": "MCV",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [
+        92,
+        274,
+        471,
+        282
+      ],
+      "confidence": 0.9,
+      "raw_text": "MCV"
+    },
+    {
+      "kind": "medication",
+      "name": "MCH",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [
+        92,
+        289,
+        471,
+        298
+      ],
+      "confidence": 0.9,
+      "raw_text": "MCH"
+    },
+    {
+      "kind": "medication",
+      "name": "MCHC",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [
+        92,
+        305,
+        471,
+        314
+      ],
+      "confidence": 0.9,
+      "raw_text": "MCHC"
+    },
+    {
+      "kind": "medication",
+      "name": "RDW",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [
+        92,
+        321,
+        471,
+        329
+      ],
+      "confidence": 0.9,
+      "raw_text": "RDW"
+    },
+    {
+      "kind": "medication",
+      "name": "WBC Count",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [
+        92,
+        336,
+        471,
+        345
+      ],
+      "confidence": 0.9,
+      "raw_text": "WBC Count"
+    },
+    {
+      "kind": "medication",
+      "name": "Diff. WBC Count",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [
+        92,
+        352,
+        471,
+        360
+      ],
+      "confidence": 0.9,
+      "raw_text": "Diff. WBC Count"
+    },
+    {
+      "kind": "medication",
+      "name": "Neutrophils",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [
+        92,
+        368,
+        471,
+        376
+      ],
+      "confidence": 0.9,
+      "raw_text": "Neutrophils"
+    },
+    {
+      "kind": "medication",
+      "name": "Lymphocytes",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [
+        92,
+        375,
+        471,
+        383
+      ],
+      "confidence": 0.9,
+      "raw_text": "Lymphocytes"
+    },
+    {
+      "kind": "medication",
+      "name": "Monocytes",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [
+        92,
+        386,
+        471,
+        395
+      ],
+      "confidence": 0.9,
+      "raw_text": "Monocytes"
+    },
+    {
+      "kind": "medication",
+      "name": "Eosinophils",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [
+        92,
+        398,
+        471,
+        406
+      ],
+      "confidence": 0.9,
+      "raw_text": "Eosinophils"
+    },
+    {
+      "kind": "medication",
+      "name": "Basophils",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [
+        92,
+        404,
+        471,
+        413
+      ],
+      "confidence": 0.9,
+      "raw_text": "Basophils"
+    },
+    {
+      "kind": "medication",
+      "name": "Absolute Neutrophils",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [
+        92,
+        420,
+        471,
+        429
+      ],
+      "confidence": 0.9,
+      "raw_text": "Absolute Neutrophils"
+    },
+    {
+      "kind": "medication",
+      "name": "Absolute Lymphocytes",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [
+        92,
+        423,
+        471,
+        432
+      ],
+      "confidence": 0.9,
+      "raw_text": "Absolute Lymphocytes"
+    },
+    {
+      "kind": "medication",
+      "name": "Absolute Monocytes",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [
+        92,
+        435,
+        471,
+        443
+      ],
+      "confidence": 0.9,
+      "raw_text": "Absolute Monocytes"
+    },
+    {
+      "kind": "medication",
+      "name": "Absolute Eosinophils",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [
+        92,
+        442,
+        471,
+        450
+      ],
+      "confidence": 0.9,
+      "raw_text": "Absolute Eosinophils"
+    },
+    {
+      "kind": "medication",
+      "name": "Absolute Basophils",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [
+        92,
+        453,
+        471,
+        462
+      ],
+      "confidence": 0.9,
+      "raw_text": "Absolute Basophils"
+    },
+    {
+      "kind": "medication",
+      "name": "PLAT. COUNT",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [
+        92,
+        465,
+        471,
+        473
+      ],
+      "confidence": 0.9,
+      "raw_text": "PLAT. COUNT"
+    },
+    {
+      "kind": "medication",
+      "name": "Platelet Count",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [
+        92,
+        485,
+        471,
+        493
+      ],
+      "confidence": 0.9,
+      "raw_text": "Platelet Count"
+    }
+  ],
+  "item_count_claimed": 46,
+  "warnings": [
+    "low_image_quality",
+    "partial_table"
+  ]
+}

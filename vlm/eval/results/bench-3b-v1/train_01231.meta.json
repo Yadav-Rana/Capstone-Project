@@ -1,0 +1,26 @@
+{
+  "file": "train_01231.jpg",
+  "model": "qwen2.5vl:3b",
+  "seconds": 528.7,
+  "eval_count": 1826,
+  "image_size": [
+    1653,
+    2339
+  ],
+  "parse_error": null,
+  "box_audit": {
+    "boxes": 17,
+    "out_of_range": 0,
+    "unordered": 0
+  },
+  "contract_errors": [
+    "items[0]: value '' but kind='medication' (only notes may lack a value; empty string is lacking)",
+    "items[1]: value '' but kind='medication' (only notes may lack a value; empty string is lacking)",
+    "items[2]: value '' but kind='lab_test' (only notes may lack a value; empty string is lacking)",
+    "items[3]: value '' but kind='lab_test' (only notes may lack a value; empty string is lacking)",
+    "items[4]: value '' but kind='lab_test' (only notes may lack a value; empty string is lacking)",
+    "items[5]: value '' but kind='lab_test' (only notes may lack a value; empty string is lacking)",
+    "items[8]: value '' but kind='lab_test' (only notes may lack a value; empty string is lacking)"
+  ],
+  "item_count": 17
+}

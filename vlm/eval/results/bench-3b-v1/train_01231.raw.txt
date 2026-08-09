@@ -1,0 +1,203 @@
+{
+  "contract_version": "1.0",
+  "page": {
+    "index": 1,
+    "source": "scan",
+    "lab_name": "G.K. HOSPITAL & CLINICAL LAB",
+    "report_date": null
+  },
+  "items": [
+    {
+      "kind": "medication",
+      "name": "- G.K. HOSPITAL",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [109, 432, 567, 458],
+      "confidence": 0.9,
+      "raw_text": "- G.K. HOSPITAL"
+    },
+    {
+      "kind": "medication",
+      "name": "HAEMATOLOGY-REPORT",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [394, 628, 857, 661],
+      "confidence": 0.9,
+      "raw_text": "HAEMATOLOGY-REPORT"
+    },
+    {
+      "kind": "lab_test",
+      "name": "TEST",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [115, 720, 198, 743],
+      "confidence": 0.9,
+      "raw_text": "TEST"
+    },
+    {
+      "kind": "lab_test",
+      "name": "FINDING",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [413, 720, 670, 743],
+      "confidence": 0.9,
+      "raw_text": "FINDING"
+    },
+    {
+      "kind": "lab_test",
+      "name": "NORMAL RANGE",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [827, 716, 1223, 749],
+      "confidence": 0.9,
+      "raw_text": "NORMAL RANGE"
+    },
+    {
+      "kind": "lab_test",
+      "name": "RENAL FUNCTION TEST",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [115, 790, 486, 823],
+      "confidence": 0.9,
+      "raw_text": "RENAL FUNCTION TEST"
+    },
+    {
+      "kind": "lab_test",
+      "name": "Blood Urea",
+      "value": "-",
+      "unit": "mg/dl",
+      "ref_low": "20-40mg/dl",
+      "ref_high": "",
+      "box": [115, 863, 397, 886],
+      "confidence": 0.9,
+      "raw_text": "Blood Urea - 28 mg/dl"
+    },
+    {
+      "kind": "lab_test",
+      "name": "S.Creatinine",
+      "value": "-",
+      "unit": "mg/dl",
+      "ref_low": "0.2-1.0mg/dl",
+      "ref_high": "",
+      "box": [115, 926, 387, 949],
+      "confidence": 0.9,
+      "raw_text": "S.Creatinine - 0.8 mg/dl"
+    },
+    {
+      "kind": "lab_test",
+      "name": "LIVER FUNCTION TEST",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [115, 993, 486, 1027],
+      "confidence": 0.9,
+      "raw_text": "LIVER FUNCTION TEST"
+    },
+    {
+      "kind": "lab_test",
+      "name": "S.Protein T",
+      "value": "-",
+      "unit": "gm/dl",
+      "ref_low": "6.0-8.0gm/dl",
+      "ref_high": "",
+      "box": [115, 1072, 397, 1095],
+      "confidence": 0.9,
+      "raw_text": "S.Protein T - 7.2 gm/dl"
+    },
+    {
+      "kind": "lab_test",
+      "name": "Albumin",
+      "value": "-",
+      "unit": "gm/dl",
+      "ref_low": "3.5-5.5gm/dl",
+      "ref_high": "",
+      "box": [115, 1137, 486, 1160],
+      "confidence": 0.9,
+      "raw_text": "Albumin - 4.1 gm/dl"
+    },
+    {
+      "kind": "lab_test",
+      "name": "Globulin",
+      "value": "-",
+      "unit": "gm/dl",
+      "ref_low": "3.5-5.0gm/dl",
+      "ref_high": "",
+      "box": [115, 1204, 486, 1227],
+      "confidence": 0.9,
+      "raw_text": "Globulin - 3.1 gm/dl"
+    },
+    {
+      "kind": "lab_test",
+      "name": "S.Bilurubin(T)",
+      "value": "-",
+      "unit": "mg/dl",
+      "ref_low": "0.2-1.0mg/dl",
+      "ref_high": "",
+      "box": [115, 1269, 486, 1292],
+      "confidence": 0.9,
+      "raw_text": "S.Bilurubin(T) - 0.6 mg/dl"
+    },
+    {
+      "kind": "lab_test",
+      "name": "S.Bilurubin(D)",
+      "value": "-",
+      "unit": "mg/dl",
+      "ref_low": "0.0-0.3mg/dl",
+      "ref_high": "",
+      "box": [115, 1326, 486, 1349],
+      "confidence": 0.9,
+      "raw_text": "S.Bilurubin(D) - 0.2 mg/dl"
+    },
+    {
+      "kind": "lab_test",
+      "name": "SGOT",
+      "value": "-",
+      "unit": "U/L",
+      "ref_low": "05-35 U/L",
+      "ref_high": "",
+      "box": [115, 1402, 397, 1425],
+      "confidence": 0.9,
+      "raw_text": "SGOT - 36 U/L"
+    },
+    {
+      "kind": "lab_test",
+      "name": "SGPT",
+      "value": "-",
+      "unit": "U/L",
+      "ref_low": "05-35 U/L",
+      "ref_high": "",
+      "box": [115, 1468, 397, 1491],
+      "confidence": 0.9,
+      "raw_text": "SGPT - 20 U/L"
+    },
+    {
+      "kind": "lab_test",
+      "name": "Alk phosphatase",
+      "value": "-",
+      "unit": "U/L",
+      "ref_low": "30-120 U/L",
+      "ref_high": "",
+      "box": [115, 1536, 486, 1559],
+      "confidence": 0.9,
+      "raw_text": "Alk phosphatase - 205 U/L"
+    }
+  ],
+  "item_count_claimed": 17,
+  "warnings": [
+    "low_image_quality",
+    "partial_table"
+  ]
+}

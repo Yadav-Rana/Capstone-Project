@@ -28,9 +28,15 @@ def semantic_errors(doc: dict) -> list[str]:
             x0, y0, x1, y1 = box
             if not (x1 > x0 and y1 > y0):
                 errors.append(f"items[{i}].box not ordered (x1>x0, y1>y0): {box}")
-        if item.get("value") is None and item.get("kind") != "note":
-            errors.append(f"items[{i}]: value null but kind={item.get('kind')!r} "
-                          "(only notes may lack a value)")
+        value = item.get("value")
+        # A value must carry information: at least one letter or digit. This
+        # rejects null, blank, and placeholder values ("-", "--", ".") alike -
+        # a placeholder means the engine did not read a result, and emitting
+        # one as if it were data is worse than omitting the item.
+        if item.get("kind") != "note" and (
+                value is None or not any(c.isalnum() for c in str(value))):
+            errors.append(f"items[{i}]: value {value!r} but kind={item.get('kind')!r} "
+                          "(only notes may lack a value; blank/placeholder is lacking)")
     return errors
 
 

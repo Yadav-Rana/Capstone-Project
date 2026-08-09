@@ -1,0 +1,253 @@
+{
+  "contract_version": "1.0",
+  "page": {
+    "index": 1,
+    "source": "scan",
+    "lab_name": "AIG HOSPITALS",
+    "report_date": "18/04/25"
+  },
+  "items": [
+    {
+      "kind": "lab_test",
+      "name": "HEMOGLOBIN",
+      "value": "13.7",
+      "unit": "g/dl",
+      "ref_low": "13.0 - 17.0",
+      "ref_high": null,
+      "box": [
+        150,
+        297,
+        798,
+        306
+      ],
+      "confidence": 1.0,
+      "raw_text": "HEMOGLOBIN\nMethod - Photometric/Spectrophotometry/Colorimetric"
+    },
+    {
+      "kind": "lab_test",
+      "name": "RBC",
+      "value": "4.51",
+      "unit": "cells/cumm",
+      "ref_low": "4.5 - 5.5",
+      "ref_high": null,
+      "box": [
+        150,
+        316,
+        798,
+        325
+      ],
+      "confidence": 1.0,
+      "raw_text": "RBC\nMethod - Electronic Impedance / Impendance"
+    },
+    {
+      "kind": "lab_test",
+      "name": "PCV",
+      "value": "42.6",
+      "unit": "%",
+      "ref_low": "40.0 - 50.0",
+      "ref_high": null,
+      "box": [
+        150,
+        335,
+        798,
+        344
+      ],
+      "confidence": 1.0,
+      "raw_text": "PCV\nMethod - Calculated"
+    },
+    {
+      "kind": "lab_test",
+      "name": "MCV",
+      "value": "94.4",
+      "unit": "fl",
+      "ref_low": "83.0 - 101.0",
+      "ref_high": null,
+      "box": [
+        150,
+        354,
+        798,
+        362
+      ],
+      "confidence": 1.0,
+      "raw_text": "MCV\nMethod - VCS Technology / Calculated / Numeric Integration"
+    },
+    {
+      "kind": "lab_test",
+      "name": "MCH",
+      "value": "30.4",
+      "unit": "pg",
+      "ref_low": "27.0 - 32.0",
+      "ref_high": null,
+      "box": [
+        150,
+        373,
+        798,
+        381
+      ],
+      "confidence": 1.0,
+      "raw_text": "MCH\nMethod - Calculated"
+    },
+    {
+      "kind": "lab_test",
+      "name": "MCHC",
+      "value": "32.2",
+      "unit": "g/dl",
+      "ref_low": "31.5 - 34.5",
+      "ref_high": null,
+      "box": [
+        150,
+        387,
+        798,
+        396
+      ],
+      "confidence": 1.0,
+      "raw_text": "MCHC\nMethod - Calculated"
+    },
+    {
+      "kind": "lab_test",
+      "name": "RDW",
+      "value": "12.8",
+      "unit": "%",
+      "ref_low": "11.6 - 14",
+      "ref_high": null,
+      "box": [
+        150,
+        402,
+        798,
+        410
+      ],
+      "confidence": 0.7,
+      "raw_text": "RDW\nMethod - VCS Technology / Calculated"
+    },
+    {
+      "kind": "lab_test",
+      "name": "TOTAL WBC",
+      "value": "8120",
+      "unit": "cells/cumm",
+      "ref_low": "4000 - 10000",
+      "ref_high": null,
+      "box": [
+        150,
+        421,
+        798,
+        429
+      ],
+      "confidence": 1.0,
+      "raw_text": "TOTAL WBC\nMethod - Electrical Impedance / Flowcytometry DHSS and Impendance/Flowcytometry (SF CUBE)"
+    },
+    {
+      "kind": "lab_test",
+      "name": "DIFFERENTIAL COUNT",
+      "value": null,
+      "unit": null,
+      "ref_low": null,
+      "ref_high": null,
+      "box": [
+        150,
+        444,
+        798,
+        452
+      ],
+      "confidence": 1.0,
+      "raw_text": "DIFFERENTIAL COUNT"
+    },
+    {
+      "kind": "lab_test",
+      "name": "NEUTROPHILS",
+      "value": "76.8",
+      "unit": "%",
+      "ref_low": "40 - 80",
+      "ref_high": null,
+      "box": [
+        150,
+        467,
+        798,
+        475
+      ],
+      "confidence": 1.0,
+      "raw_text": "NEUTROPHILS\nMethod - VCS Technology / Calculated / Flowcytometry DHSS"
+    },
+    {
+      "kind": "lab_test",
+      "name": "LYMPHOCYTES",
+      "value": "13.3 [L]",
+      "unit": "%",
+      "ref_low": "20 - 40",
+      "ref_high": null,
+      "box": [
+        150,
+        494,
+        798,
+        503
+      ],
+      "confidence": 1.0,
+      "raw_text": "LYMPHOCYTES\nMethod - VCS Technology / Calculated / Flowcytometry DHSS"
+    },
+    {
+      "kind": "lab_test",
+      "name": "EOSINOPHILS",
+      "value": "0.3 [L]",
+      "unit": "%",
+      "ref_low": "1.0 - 6.0",
+      "ref_high": null,
+      "box": [
+        150,
+        513,
+        798,
+        522
+      ],
+      "confidence": 1.0,
+      "raw_text": "EOSINOPHILS\nMethod - VCS Technology / Calculated / Flowcytometry DHSS"
+    },
+    {
+      "kind": "lab_test",
+      "name": "MONOCYTES",
+      "value": "9.5",
+      "unit": "%",
+      "ref_low": "2.0 - 10.0",
+      "ref_high": null,
+      "box": [
+        150,
+        528,
+        798,
+        536
+      ],
+      "confidence": 1.0,
+      "raw_text": "MONOCYTES\nMethod - VCS Technology / Calculated / Flowcytometry DHSS"
+    },
+    {
+      "kind": "lab_test",
+      "name": "BASOPHILS",
+      "value": "0.1",
+      "unit": "%",
+      "ref_low": "0 - 2.0",
+      "ref_high": null,
+      "box": [
+        150,
+        546,
+        798,
+        555
+      ],
+      "confidence": 1.0,
+      "raw_text": "BASOPHILS\nMethod - VCS Technology / Calculated / Impedence"
+    },
+    {
+      "kind": "lab_test",
+      "name": "ABSOLUTE LEUCOCYTE COUNT",
+      "value": null,
+      "unit": null,
+      "ref_low": null,
+      "ref_high": null,
+      "box": [
+        150,
+        570,
+        798,
+        578
+      ],
+      "confidence": 0.7,
+      "raw_text": "ABSOLUTE LEUCOCYTE COUNT"
+    }
+  ],
+  "item_count_claimed": 19,
+  "warnings": []
+}

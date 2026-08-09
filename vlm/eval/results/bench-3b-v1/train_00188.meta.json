@@ -1,0 +1,21 @@
+{
+  "file": "train_00188.jpg",
+  "model": "qwen2.5vl:3b",
+  "seconds": 667.4,
+  "eval_count": 2864,
+  "image_size": [
+    1654,
+    2338
+  ],
+  "parse_error": null,
+  "box_audit": {
+    "boxes": 26,
+    "out_of_range": 0,
+    "unordered": 0
+  },
+  "contract_errors": [
+    "items[2]: value null but kind='lab_test' (only notes may lack a value)",
+    "items[16]: value null but kind='lab_test' (only notes may lack a value)"
+  ],
+  "item_count": 26
+}

@@ -213,3 +213,143 @@
   modes, box overlays, fixture suite. Deep rationale stays in PLAN.md/worklog;
   README is only the "make it run" path. Commands verified before documenting
   (caught one: `validate.py` runs the whole fixture suite, takes no file args).
+
+## 2026-08-08 (later) — step 4: benchmark tooling built, 12-page run launched
+
+### Runner — `eval/benchmark.py`
+- Stride-samples N pages (default 12, index `i*403//N`) from `manifest.jsonl` so
+  the sample spans the whole set and every invocation agrees on scope; resumable
+  (skips pages with existing results). Output: `eval/results/bench-3b-v1/`.
+- Per page it does what the production LocalEngine adapter will do: schema-mode
+  generation with the box range cap stripped from the grammar (per PLAN §2 — a
+  0–1000 cap mangles pixel coords), then adapter-normalizes boxes to contract
+  space using known image dims (clamping counted, ordering problems left for
+  validation to flag — never silently fixed), then validates against the
+  unrelaxed contract.
+
+### Scorer — `eval/score_benchmark.py` (no model, re-runnable free)
+- GT is flat transcription text in three layouts (markdown pipe tables, columnar
+  wide-space, `name: value` prose) → unified chunk-walk miner: split on
+  `2+ spaces or |`, pair value-like chunks with up to 2 preceding name chunks
+  (columnar reports interpose a method column). Guards are all generic:
+  range-shaped cells are ref ranges not results; `<`/`>` chunks are ref bounds;
+  names can't contain multi-digit runs (dates/IDs); bare integers ≥7 digits are
+  IDs never measurements; metadata/credential/day-of-week stoplists. Nothing is
+  keyed to any specific page or test — the rules must hold for real documents.
+- Iterated the miner against 12 sampled GTs by eyeball until junk pairs were
+  gone. One real bug caught: header-word check on the nearest name chunk used
+  *intersection*, silently dropping every name with a "(… Method)" suffix
+  (killed 8/12 rows on train_01859); fixed to subset-only ("pure header").
+- Metrics: value/name/pair grounding (hallucination check — is each extracted
+  value actually printed in the GT, digit-boundary + comma/trailing-zero aware),
+  mined-pair recall, GT-decimal coverage (incl. ref_low/ref_high), flag-leak
+  count ([L]/[H] in `value` is a *format deviation*, scored separately so it
+  doesn't masquerade as hallucination), count_claimed vs items, contract
+  validity, timing. Report → `report.json`.
+- Validated end-to-end against the hand-audited step-3 page (test_00003 schema
+  result): 21/21 values grounded (matches the manual zero-digit-error finding),
+  10 flag leaks, 21/21 pair recall, count 37-vs-25 signal fires. Scorer agrees
+  with the human audit — trusted as baseline instrument.
+
+### Run
+- 12-page run launched in background (~2–3 h on CPU). Results reviewed as they
+  land; scoring after completion. Nothing committed — user reviews first.
+
+### Findings while the run was in flight (pages 1–5)
+- **Zero hallucinated values so far.** Every non-blank value the 3B emitted is
+  literally present in the ground-truth text (digit-boundary checked). The
+  failure modes are omission, formatting, and misclassification — not invention.
+  That is the important result for the §4a.1 gates.
+- **Contract hole found and closed:** train_00401 returned all 26 test names with
+  `value: ""` (empty string, not null) — the model listed the table's left column
+  and skipped every reading. `validate.py` only rejected *null* values, so a page
+  with zero actual data passed the contract. Fixed: non-note items now require a
+  non-blank value; new fixture `contract/fixtures/invalid/empty-value.json` locks
+  it in (suite now 2 valid + 5 invalid, all behaving). Scorer re-validates stored
+  docs with the *current* validator, so contract fixes apply retroactively without
+  re-running the model.
+- Scorer bugs caught by eyeballing real output, both fixed: values carrying a
+  unit ("0.23 mg/dL") failed exact canonicalization → grounding read 0/26 on a
+  page that was actually fine (now a unit tail with no digits collapses, while
+  ranges like "4.4 - 5.2" are preserved); and decimal coverage ignored numbers
+  captured in ref_low/ref_high, understating coverage badly (34/34 not 19/34 on
+  the audited page). Unit-in-value is now its own tracked deviation
+  (`value_unit_leak_rate`), like flag leaks — a format problem, never scored as
+  a hallucination.
+- Per-page: 00002 clean (2/2, VALID); 00188 24/24 grounded, 24/24 recall, fails
+  only on 2 null-value section headers; 00401 value blackout (above); 00602
+  perfect (7/7, 6/6, 18/18 decimals, VALID); 00764 13/13 grounded + 13/13 recall,
+  same 2-header failure.
+
+## 2026-08-09 — step 4 continued: server restart gotcha recurred, runner hardened
+
+### Ollama died with the session; auto-restart came back mis-configured
+- The `ollama serve` started in-session was reaped when the session ended, which
+  killed benchmark pages 6–8 mid-flight (`RemoteDisconnected`, then connection
+  refused). Something then auto-started the tray + server again — and
+  `/api/tags` answered **with an empty model list**, i.e. a server running
+  without `OLLAMA_MODELS` pointed at the default C: store. This is exactly the
+  failure the PLAN §5 note predicts; the empty list is the tell (had anything
+  pulled a model at that point it would have re-downloaded ~3 GB to C:).
+- Fix: killed both processes, restarted `ollama serve` **detached** (not tied to
+  a tool call) with `OLLAMA_MODELS=D:\ai-models\ollama`; `/api/tags` then listed
+  `qwen2.5vl:3b`. Lesson recorded: long runs need the server started detached,
+  and a model-list check — not just a ping — as the health gate.
+- `benchmark.py` hardened: `post_with_retry()` retries a page up to 3 times,
+  waiting (up to ~60 s, polling `/api/tags`) for the server to come back. A
+  restarted server now costs a retry instead of a lost page. Pages 6–8 left no
+  meta files, so the resumable runner re-queued them automatically.
+
+### Step 4 baseline complete — 12/12 pages, bench-3b-v1
+Total ~1 h 50 m of model time (304–928 s per page, mean 511 s / 8.5 min).
+
+**Outcomes:** 3 pages contract-valid, 7 schema-fail, 2 parse-fail.
+
+**The headline (and the reason this baseline is worth having):**
+`value_grounded_rate = 1.00` — **across 138 extracted items, every value the
+model emitted is literally printed on the page.** Digit-boundary checked against
+ground truth. The 3B engine does not invent numbers. Its failures are omission,
+formatting, and misclassification — a very different risk profile, and the one
+the §4a.1 gates are designed for.
+
+**But it omits massively:** `items_with_a_value_rate = 0.61` — 39 % of items
+carry no usable value at all, and mined-pair recall is 0.60. Two pages
+(train_00401, train_01231) produced the *entire left column of the table* with
+no readings whatsoever.
+
+**Two contract holes found by real output, both now closed with fixtures:**
+1. `value: ""` — 26 items on train_00401, all empty. The validator only checked
+   for null, so a page with zero data passed. → `invalid/empty-value.json`.
+2. `value: "-"` — all 17 items on train_01231, placeholder dashes instead of
+   the numbers actually printed (20, 36, 4.1 …). Worse, my scorer *counted
+   dashes as grounded* (a bare `-` matches inside hyphenated words), so the page
+   scored a perfect 10/10 while the model had read nothing. Rule is now generic:
+   **a value must contain at least one letter or digit**; punctuation-only is
+   never a value and never "found in text". → `invalid/placeholder-value.json`.
+   Lesson: a metric that can't distinguish "read nothing" from "read correctly"
+   is worse than no metric. Caught only by reading actual output, not by tests.
+
+**Failure modes seen (classified automatically now, generic signals only):**
+- `repetition_loop_then_context_exhausted` ×2 (train_01042, train_01467): the
+  model loops one item ("Photometric clotting assay", "(Calculated)") until it
+  fills the context, then gets cut off mid-string. Both stopped at **exactly**
+  `eval_count 3204` — that's the ceiling: `num_ctx` 8192 minus ~4990 for
+  prompt+image. Candidates for next iteration: larger `num_ctx`, a repetition
+  penalty, and treating truncation as retry-worthy.
+- Section headers as `lab_test` with no value: the single most common contract
+  failure (5 of 7 schema-fails). Already queued for prompt v2.
+- Flags leak into `value` (6 %), units leak into `value` (12 %) — both tracked
+  as their own deviation rates, never as hallucination.
+- `kind` is unreliable: lab tests routinely labelled `medication`.
+- Boxes: **26/26 pages' worth of boxes normalized in-range and correctly
+  ordered** after the adapter step — 0 out-of-range, 0 unordered across all 138
+  items. Pixel→contract normalization in the adapter is working.
+
+### Process change (user, 2026-08-09)
+- Runs are now **2–3 pages, not 12** — a 12-page pass costs ~2 h of wall clock.
+  `benchmark.py --limit` now caps how many pages actually *run* per invocation
+  (default 3) while `--pages` still fixes which pages are in the sample;
+  completed pages are skipped and don't consume the budget, so coverage extends
+  incrementally by re-running the same command. `score_benchmark.py` no longer
+  needs the sample size — by default it scores every result present in the
+  directory, so scoring stays correct however many pages have been run.

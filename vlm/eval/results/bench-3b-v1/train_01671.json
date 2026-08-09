@@ -1,0 +1,288 @@
+{
+  "contract_version": "1.0",
+  "page": {
+    "index": 1,
+    "source": "scan",
+    "lab_name": "SWASTIK HOSPITAL",
+    "report_date": null
+  },
+  "items": [
+    {
+      "kind": "medication",
+      "name": "CONJUGATED (D. Bilirubin)",
+      "value": "0.23",
+      "unit": "mg/dl",
+      "ref_low": "0.00 - 0.25",
+      "ref_high": null,
+      "box": [
+        93,
+        264,
+        438,
+        272
+      ],
+      "confidence": 0.9,
+      "raw_text": "CONJUGATED (D. Bilirubin) 0.23 mg/dl"
+    },
+    {
+      "kind": "medication",
+      "name": "UNCONJUGATED (I.D.Bilirubin)",
+      "value": "0.58",
+      "unit": "mg/dl",
+      "ref_low": "0.00 - 0.70",
+      "ref_high": null,
+      "box": [
+        93,
+        274,
+        438,
+        283
+      ],
+      "confidence": 0.8,
+      "raw_text": "UNCONJUGATED (I.D.Bilirubin) 0.58 mg/dl"
+    },
+    {
+      "kind": "medication",
+      "name": "SGOT",
+      "value": "25.0",
+      "unit": "IU/L",
+      "ref_low": "0 - 32",
+      "ref_high": null,
+      "box": [
+        93,
+        294,
+        438,
+        303
+      ],
+      "confidence": 0.9,
+      "raw_text": "SGOT 25.0 IU/L"
+    },
+    {
+      "kind": "medication",
+      "name": "SGPT",
+      "value": "32.0",
+      "unit": "IU/L",
+      "ref_low": "0.0 - 33.0",
+      "ref_high": null,
+      "box": [
+        93,
+        304,
+        438,
+        313
+      ],
+      "confidence": 0.85,
+      "raw_text": "SGPT 32.0 IU/L"
+    },
+    {
+      "kind": "medication",
+      "name": "ALKALINE PHOSPHATASE (IFCC Method)",
+      "value": "98.6",
+      "unit": "U/L",
+      "ref_low": "42.0 - 103.0",
+      "ref_high": null,
+      "box": [
+        93,
+        329,
+        438,
+        337
+      ],
+      "confidence": 0.9,
+      "raw_text": "ALKALINE PHOSPHATASE (IFCC Method) 98.6 U/L"
+    },
+    {
+      "kind": "medication",
+      "name": "TOTAL PROTEIN",
+      "value": "6.85",
+      "unit": "gm/dl",
+      "ref_low": "6.4 - 8.3",
+      "ref_high": null,
+      "box": [
+        93,
+        349,
+        438,
+        357
+      ],
+      "confidence": 0.95,
+      "raw_text": "TOTAL PROTEIN 6.85 gm/dl"
+    },
+    {
+      "kind": "medication",
+      "name": "ALBUMIN",
+      "value": "3.90",
+      "unit": "gm/dl",
+      "ref_low": "3.5 - 4.8",
+      "ref_high": null,
+      "box": [
+        93,
+        359,
+        438,
+        368
+      ],
+      "confidence": 0.9,
+      "raw_text": "ALBUMIN 3.90 gm/dl"
+    },
+    {
+      "kind": "medication",
+      "name": "GLOBULIN",
+      "value": "2.95",
+      "unit": "gm/dl",
+      "ref_low": "2.3 - 3.5",
+      "ref_high": null,
+      "box": [
+        93,
+        374,
+        438,
+        382
+      ],
+      "confidence": 0.9,
+      "raw_text": "GLOBULIN 2.95 gm/dl"
+    },
+    {
+      "kind": "medication",
+      "name": "A/G RATIO",
+      "value": "1.322",
+      "unit": null,
+      "ref_low": null,
+      "ref_high": null,
+      "box": [
+        93,
+        389,
+        438,
+        397
+      ],
+      "confidence": 0.95,
+      "raw_text": "A/G RATIO 1.322"
+    },
+    {
+      "kind": "medication",
+      "name": "KIDNEY FUNCTION TEST (RFT)",
+      "value": null,
+      "unit": null,
+      "ref_low": null,
+      "ref_high": null,
+      "box": [
+        93,
+        422,
+        438,
+        430
+      ],
+      "confidence": 0.85,
+      "raw_text": "KIDNEY FUNCTION TEST (RFT)"
+    },
+    {
+      "kind": "medication",
+      "name": "BLOOD UREA",
+      "value": "28.9",
+      "unit": "mg/dl",
+      "ref_low": "15.0 - 45.0",
+      "ref_high": null,
+      "box": [
+        93,
+        450,
+        438,
+        459
+      ],
+      "confidence": 0.9,
+      "raw_text": "BLOOD UREA 28.9 mg/dl"
+    },
+    {
+      "kind": "medication",
+      "name": "SERUM CREATININE",
+      "value": "0.84",
+      "unit": "mg%",
+      "ref_low": "0.7 - 1.4",
+      "ref_high": null,
+      "box": [
+        93,
+        461,
+        438,
+        469
+      ],
+      "confidence": 0.95,
+      "raw_text": "SERUM CREATININE 0.84 mg%"
+    },
+    {
+      "kind": "medication",
+      "name": "SERUM URIC ACID",
+      "value": "5.01",
+      "unit": "mg%",
+      "ref_low": "4.0 - 7.2",
+      "ref_high": null,
+      "box": [
+        93,
+        471,
+        438,
+        480
+      ],
+      "confidence": 0.9,
+      "raw_text": "SERUM URIC ACID 5.01 mg%"
+    },
+    {
+      "kind": "medication",
+      "name": "BLOOD UREA NITROGEN (BUN)",
+      "value": "13.505",
+      "unit": "mg%",
+      "ref_low": "6.0 - 20.0",
+      "ref_high": null,
+      "box": [
+        93,
+        481,
+        438,
+        490
+      ],
+      "confidence": 0.85,
+      "raw_text": "BLOOD UREA NITROGEN (BUN) 13.505 mg%"
+    },
+    {
+      "kind": "medication",
+      "name": "SODIUM",
+      "value": "139.8",
+      "unit": "mmol/L",
+      "ref_low": "135.0 - 145.0",
+      "ref_high": null,
+      "box": [
+        93,
+        510,
+        438,
+        519
+      ],
+      "confidence": 0.9,
+      "raw_text": "SODIUM 139.8 mmol/L"
+    },
+    {
+      "kind": "medication",
+      "name": "POTASSIUM",
+      "value": "4.02",
+      "unit": "mmol/L",
+      "ref_low": "3.5 - 5.5",
+      "ref_high": null,
+      "box": [
+        93,
+        520,
+        438,
+        529
+      ],
+      "confidence": 0.8,
+      "raw_text": "POTASSIUM 4.02 mmol/L"
+    },
+    {
+      "kind": "medication",
+      "name": "CHLORIDE",
+      "value": "101.6",
+      "unit": "mmol/L",
+      "ref_low": "98.0 - 110.0",
+      "ref_high": null,
+      "box": [
+        93,
+        535,
+        438,
+        544
+      ],
+      "confidence": 0.9,
+      "raw_text": "CHLORIDE 101.6 mmol/L"
+    }
+  ],
+  "item_count_claimed": 18,
+  "warnings": [
+    "low_image_quality",
+    "partial_table"
+  ]
+}

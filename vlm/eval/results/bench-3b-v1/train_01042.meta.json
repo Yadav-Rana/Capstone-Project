@@ -1,0 +1,16 @@
+{
+  "file": "train_01042.jpg",
+  "model": "qwen2.5vl:3b",
+  "seconds": 927.5,
+  "eval_count": 3204,
+  "image_size": [
+    1650,
+    2337
+  ],
+  "parse_error": "Unterminated string starting at: line 360 column 19 (char 9314)",
+  "box_audit": null,
+  "contract_errors": [
+    "no parseable output"
+  ],
+  "item_count": null
+}

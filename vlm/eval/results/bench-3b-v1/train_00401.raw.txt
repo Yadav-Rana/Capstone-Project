@@ -1,0 +1,302 @@
+{
+  "contract_version": "1.0",
+  "page": {
+    "index": 1,
+    "source": "scan",
+    "lab_name": "Vishesh Jupiter Hospital",
+    "report_date": null
+  },
+  "items": [
+    {
+      "kind": "medication",
+      "name": "WHOLE BLOOD (K2 EDTA)",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [149, 308, 657, 328],
+      "confidence": 1.0,
+      "raw_text": "WHOLE BLOOD (K2 EDTA)"
+    },
+    {
+      "kind": "medication",
+      "name": "Dr. ANIRUDDHA VYAS - Reg No. MR-8430",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [152, 367, 908, 387],
+      "confidence": 1.0,
+      "raw_text": "Dr. ANIRUDDHA VYAS - Reg No. MR-8430"
+    },
+    {
+      "kind": "medication",
+      "name": "9th Floor - Sing",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [152, 426, 783, 446],
+      "confidence": 1.0,
+      "raw_text": "9th Floor - Sing"
+    },
+    {
+      "kind": "medication",
+      "name": "Pre-Cath Profile",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [152, 463, 783, 483],
+      "confidence": 0.9,
+      "raw_text": "Pre-Cath Profile"
+    },
+    {
+      "kind": "medication",
+      "name": "Complete Blood Count",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [152, 498, 783, 518],
+      "confidence": 0.9,
+      "raw_text": "Complete Blood Count"
+    },
+    {
+      "kind": "medication",
+      "name": "Hemoglobin",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [152, 534, 783, 554],
+      "confidence": 0.9,
+      "raw_text": "Hemoglobin"
+    },
+    {
+      "kind": "medication",
+      "name": "Red Cell Count",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [152, 570, 783, 590],
+      "confidence": 0.9,
+      "raw_text": "Red Cell Count"
+    },
+    {
+      "kind": "medication",
+      "name": "Hematocrit",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [152, 607, 783, 627],
+      "confidence": 0.9,
+      "raw_text": "Hematocrit"
+    },
+    {
+      "kind": "medication",
+      "name": "MCV",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [152, 643, 783, 663],
+      "confidence": 0.9,
+      "raw_text": "MCV"
+    },
+    {
+      "kind": "medication",
+      "name": "MCH",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [152, 679, 783, 699],
+      "confidence": 0.9,
+      "raw_text": "MCH"
+    },
+    {
+      "kind": "medication",
+      "name": "MCHC",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [152, 716, 783, 736],
+      "confidence": 0.9,
+      "raw_text": "MCHC"
+    },
+    {
+      "kind": "medication",
+      "name": "RDW",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [152, 753, 783, 773],
+      "confidence": 0.9,
+      "raw_text": "RDW"
+    },
+    {
+      "kind": "medication",
+      "name": "WBC Count",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [152, 789, 783, 809],
+      "confidence": 0.9,
+      "raw_text": "WBC Count"
+    },
+    {
+      "kind": "medication",
+      "name": "Diff. WBC Count",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [152, 826, 783, 846],
+      "confidence": 0.9,
+      "raw_text": "Diff. WBC Count"
+    },
+    {
+      "kind": "medication",
+      "name": "Neutrophils",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [152, 863, 783, 883],
+      "confidence": 0.9,
+      "raw_text": "Neutrophils"
+    },
+    {
+      "kind": "medication",
+      "name": "Lymphocytes",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [152, 879, 783, 899],
+      "confidence": 0.9,
+      "raw_text": "Lymphocytes"
+    },
+    {
+      "kind": "medication",
+      "name": "Monocytes",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [152, 906, 783, 926],
+      "confidence": 0.9,
+      "raw_text": "Monocytes"
+    },
+    {
+      "kind": "medication",
+      "name": "Eosinophils",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [152, 933, 783, 953],
+      "confidence": 0.9,
+      "raw_text": "Eosinophils"
+    },
+    {
+      "kind": "medication",
+      "name": "Basophils",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [152, 949, 783, 969],
+      "confidence": 0.9,
+      "raw_text": "Basophils"
+    },
+    {
+      "kind": "medication",
+      "name": "Absolute Neutrophils",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [152, 986, 783, 1006],
+      "confidence": 0.9,
+      "raw_text": "Absolute Neutrophils"
+    },
+    {
+      "kind": "medication",
+      "name": "Absolute Lymphocytes",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [152, 993, 783, 1013],
+      "confidence": 0.9,
+      "raw_text": "Absolute Lymphocytes"
+    },
+    {
+      "kind": "medication",
+      "name": "Absolute Monocytes",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [152, 1020, 783, 1040],
+      "confidence": 0.9,
+      "raw_text": "Absolute Monocytes"
+    },
+    {
+      "kind": "medication",
+      "name": "Absolute Eosinophils",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [152, 1037, 783, 1057],
+      "confidence": 0.9,
+      "raw_text": "Absolute Eosinophils"
+    },
+    {
+      "kind": "medication",
+      "name": "Absolute Basophils",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [152, 1064, 783, 1084],
+      "confidence": 0.9,
+      "raw_text": "Absolute Basophils"
+    },
+    {
+      "kind": "medication",
+      "name": "PLAT. COUNT",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [152, 1091, 783, 1111],
+      "confidence": 0.9,
+      "raw_text": "PLAT. COUNT"
+    },
+    {
+      "kind": "medication",
+      "name": "Platelet Count",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [152, 1138, 783, 1158],
+      "confidence": 0.9,
+      "raw_text": "Platelet Count"
+    }
+  ],
+  "item_count_claimed": 46,
+  "warnings": [
+    "low_image_quality",
+    "partial_table"
+  ]
+}

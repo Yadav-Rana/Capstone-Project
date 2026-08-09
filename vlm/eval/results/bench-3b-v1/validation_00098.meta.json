@@ -1,0 +1,18 @@
+{
+  "file": "validation_00098.jpg",
+  "model": "qwen2.5vl:3b",
+  "seconds": 304.0,
+  "eval_count": 235,
+  "image_size": [
+    1700,
+    2200
+  ],
+  "parse_error": null,
+  "box_audit": {
+    "boxes": 1,
+    "out_of_range": 0,
+    "unordered": 0
+  },
+  "contract_errors": [],
+  "item_count": 1
+}

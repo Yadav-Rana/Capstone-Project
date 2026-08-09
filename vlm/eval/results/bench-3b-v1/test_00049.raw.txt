@@ -1,0 +1,181 @@
+{
+  "contract_version": "1.0",
+  "page": {
+    "index": 1,
+    "source": "scan",
+    "lab_name": "Diagnostic Point Pathology Labs",
+    "report_date": null
+  },
+  "items": [
+    {
+      "kind": "medication",
+      "name": "SARVODAYA HOSPITAL",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [105, 234, 486, 249],
+      "confidence": 1.0,
+      "raw_text": "SARVODAYA HOSPITAL"
+    },
+    {
+      "kind": "medication",
+      "name": "Dr. (Capt) Atul Kapila (Retd.) MD Path",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [549, 231, 816, 247],
+      "confidence": 0.9,
+      "raw_text": "Dr. (Capt) Atul Kapila (Retd.) MD Path"
+    },
+    {
+      "kind": "medication",
+      "name": "Regn No. MCI3458",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [657, 290, 816, 305],
+      "confidence": 0.8,
+      "raw_text": "Regn No. MCI3458"
+    },
+    {
+      "kind": "lab_test",
+      "name": "VER FUNCTION TEST (LFT)",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [109, 627, 453, 642],
+      "confidence": 0.8,
+      "raw_text": "VER FUNCTION TEST (LFT)"
+    },
+    {
+      "kind": "lab_test",
+      "name": "BILIRUBIN TOTAL",
+      "value": "9.42 H",
+      "unit": "mg/dl",
+      "ref_low": "0.30 - 1.20",
+      "ref_high": "",
+      "box": [105, 768, 453, 783],
+      "confidence": 0.9,
+      "raw_text": "BILIRUBIN TOTAL\n9.42 H mg/dl"
+    },
+    {
+      "kind": "lab_test",
+      "name": "CONJUGATED (D. BILIRUBIN)",
+      "value": "7.79 H",
+      "unit": "mg/dL",
+      "ref_low": "0.00 - 0.30",
+      "ref_high": "",
+      "box": [105, 846, 453, 861],
+      "confidence": 0.9,
+      "raw_text": "CONJUGATED (D. BILIRUBIN)\n7.79 H mg/dL"
+    },
+    {
+      "kind": "lab_test",
+      "name": "UNCONJUGATED (I.D.BILIRUBIN)",
+      "value": "1.63 H",
+      "unit": "mg/dl",
+      "ref_low": "0.00 - 0.70",
+      "ref_high": "",
+      "box": [105, 924, 453, 938],
+      "confidence": 0.9,
+      "raw_text": "UNCONJUGATED (I.D.BILIRUBIN)\n1.63 H mg/dl"
+    },
+    {
+      "kind": "lab_test",
+      "name": "SGOT",
+      "value": "162 H",
+      "unit": "IU/L",
+      "ref_low": "0.00 - 46.00",
+      "ref_high": "",
+      "box": [105, 987, 453, 1002],
+      "confidence": 0.9,
+      "raw_text": "SGOT\n162 H IU/L"
+    },
+    {
+      "kind": "lab_test",
+      "name": "SGPT",
+      "value": "86 H",
+      "unit": "IU/L",
+      "ref_low": "0.00 - 49.00",
+      "ref_high": "",
+      "box": [105, 1027, 453, 1042],
+      "confidence": 0.9,
+      "raw_text": "SGPT\n86 H IU/L"
+    },
+    {
+      "kind": "lab_test",
+      "name": "ALKALINE PHOSPHATASE",
+      "value": "396 H",
+      "unit": "U/L",
+      "ref_low": "42.00 - 128.00",
+      "ref_high": "",
+      "box": [105, 1087, 453, 1102],
+      "confidence": 0.9,
+      "raw_text": "ALKALINE PHOSPHATASE\n396 H U/L"
+    },
+    {
+      "kind": "lab_test",
+      "name": "TOTAL PROTEIN",
+      "value": "6.2",
+      "unit": "gm/dl",
+      "ref_low": "6.20 - 8.00",
+      "ref_high": "",
+      "box": [105, 1143, 453, 1157],
+      "confidence": 0.9,
+      "raw_text": "TOTAL PROTEIN\n6.2 gm/dl"
+    },
+    {
+      "kind": "lab_test",
+      "name": "ALBUMIN",
+      "value": "3.7 L",
+      "unit": "gm/dl",
+      "ref_low": "3.80 - 5.40",
+      "ref_high": "",
+      "box": [105, 1206, 453, 1221],
+      "confidence": 0.9,
+      "raw_text": "ALBUMIN\n3.7 L gm/dl"
+    },
+    {
+      "kind": "lab_test",
+      "name": "GLOBULIN",
+      "value": "2.5",
+      "unit": "gm/dl",
+      "ref_low": "1.50 - 3.60",
+      "ref_high": "",
+      "box": [105, 1279, 453, 1294],
+      "confidence": 0.9,
+      "raw_text": "GLOBULIN\n2.5 gm/dl"
+    },
+    {
+      "kind": "lab_test",
+      "name": "[V]G RATIO",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [109, 1334, 453, 1348],
+      "confidence": 0.7,
+      "raw_text": "[V]G RATIO\n"
+    },
+    {
+      "kind": "lab_test",
+      "name": "GAMMAT-GT",
+      "value": "263 H",
+      "unit": "IU/L",
+      "ref_low": "11.00 - 50.00",
+      "ref_high": "",
+      "box": [105, 1407, 453, 1422],
+      "confidence": 0.9,
+      "raw_text": "GAMMAT-GT\n263 H IU/L"
+    }
+  ],
+  "item_count_claimed": 18,
+  "warnings": [
+    "low_image_quality",
+    "partial_table"
+  ]
+}

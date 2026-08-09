@@ -1,0 +1,29 @@
+{
+  "contract_version": "1.0",
+  "page": {
+    "index": 1,
+    "source": "scan",
+    "lab_name": "DEPARTMENT OF BIOCHEMISTRY",
+    "report_date": "25-APR-2025"
+  },
+  "items": [
+    {
+      "kind": "lab_test",
+      "name": "RENAL",
+      "value": "135 *",
+      "unit": "mEq/L",
+      "ref_low": "Adult: 136 - 145",
+      "ref_high": null,
+      "box": [
+        122,
+        360,
+        289,
+        369
+      ],
+      "confidence": 0.9,
+      "raw_text": "RENAL\n* * / PLASMA (ISE direct)\nRESULT: 135 *\nBIOLICAL REFERENCE INTERVALS: Adult: 136 - 145 mEq/L"
+    }
+  ],
+  "item_count_claimed": 1,
+  "warnings": []
+}

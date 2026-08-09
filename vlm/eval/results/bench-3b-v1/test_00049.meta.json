@@ -1,0 +1,24 @@
+{
+  "file": "test_00049.jpg",
+  "model": "qwen2.5vl:3b",
+  "seconds": 475.2,
+  "eval_count": 1794,
+  "image_size": [
+    1654,
+    2338
+  ],
+  "parse_error": null,
+  "box_audit": {
+    "boxes": 15,
+    "out_of_range": 0,
+    "unordered": 0
+  },
+  "contract_errors": [
+    "items[0]: value '' but kind='medication' (only notes may lack a value; empty string is lacking)",
+    "items[1]: value '' but kind='medication' (only notes may lack a value; empty string is lacking)",
+    "items[2]: value '' but kind='medication' (only notes may lack a value; empty string is lacking)",
+    "items[3]: value '' but kind='lab_test' (only notes may lack a value; empty string is lacking)",
+    "items[13]: value '' but kind='lab_test' (only notes may lack a value; empty string is lacking)"
+  ],
+  "item_count": 15
+}
