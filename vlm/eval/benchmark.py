@@ -31,7 +31,6 @@ Outputs in eval/results/bench-3b-v1/:
 
 import argparse
 import base64
-import copy
 import importlib.util
 import json
 import sys
@@ -43,52 +42,30 @@ from PIL import Image
 
 VLM_DIR = Path(__file__).resolve().parents[1]
 PROMPT_PATH = VLM_DIR / "prompts" / "extract_v1.md"
-SCHEMA_PATH = VLM_DIR / "contract" / "schema.json"
 DATA_DIR = VLM_DIR / "eval" / "data" / "lab-reports"
 RESULTS_DIR = VLM_DIR / "eval" / "results" / "bench-3b-v1"
 OLLAMA_URL = "http://localhost:11434/api/generate"
 MODEL = "qwen2.5vl:3b"
 
-_spec = importlib.util.spec_from_file_location("validate", VLM_DIR / "contract" / "validate.py")
-_validate_mod = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(_validate_mod)
-validate = _validate_mod.validate
+
+def _load(name: str) -> object:
+    spec = importlib.util.spec_from_file_location(
+        name, VLM_DIR / "contract" / f"{name}.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+validate = _load("validate").validate
+_adapter = _load("adapter")
+relaxed_schema, normalize_boxes = _adapter.relaxed_schema, _adapter.normalize_boxes
 
 
 def select_pages(n: int) -> list[dict]:
     rows = [json.loads(l) for l in
             (DATA_DIR / "manifest.jsonl").read_text(encoding="utf-8").splitlines()]
+    n = min(n, len(rows))  # a stride over more pages than exist would repeat rows
     return [rows[i * len(rows) // n] for i in range(n)]
-
-
-def relaxed_schema() -> dict:
-    """Contract schema as a generation grammar: box range caps removed so the
-    model can emit its native pixel coordinates (the adapter rescales them)."""
-    schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
-    grammar = copy.deepcopy(schema)
-    grammar["$defs"]["box"]["items"].pop("maximum", None)
-    return grammar
-
-
-def normalize_boxes(doc: dict, width: int, height: int) -> dict:
-    """Adapter: model pixel space -> contract space (0-1000). Returns audit counts."""
-    audit = {"boxes": 0, "out_of_range": 0, "unordered": 0}
-    for item in doc.get("items", []):
-        box = item.get("box")
-        if not (isinstance(box, list) and len(box) == 4 and
-                all(isinstance(v, int) for v in box)):
-            continue
-        audit["boxes"] += 1
-        if any(v < 0 for v in box) or box[0] > width or box[2] > width \
-                or box[1] > height or box[3] > height:
-            audit["out_of_range"] += 1
-        x0, y0, x1, y1 = box
-        scaled = [round(x0 * 1000 / width), round(y0 * 1000 / height),
-                  round(x1 * 1000 / width), round(y1 * 1000 / height)]
-        item["box"] = [max(0, min(1000, v)) for v in scaled]
-        if item["box"][0] >= item["box"][2] or item["box"][1] >= item["box"][3]:
-            audit["unordered"] += 1
-    return audit
 
 
 def post_with_retry(payload: dict, attempts: int = 3) -> requests.Response:
@@ -182,6 +159,13 @@ def main() -> int:
           f"{len(selection) - len(todo)} | running now: {len(budget)}"
           + (f" (of {len(todo)} outstanding)" if len(budget) < len(todo) else ""),
           flush=True)
+    # "done" means a meta exists - a parse-failed page has one but no contract
+    # JSON, and skipping it silently would make the sample look complete
+    unparsed = [e["file"] for e in selection if e not in todo
+                and not (RESULTS_DIR / f"{Path(e['file']).stem}.json").exists()]
+    if unparsed:
+        print(f"WARNING: {len(unparsed)} done page(s) have no parseable result: "
+              + ", ".join(unparsed) + " - re-run those with --redo", flush=True)
     if not budget:
         print("nothing to run - all sampled pages have results", flush=True)
         return 0
@@ -203,6 +187,10 @@ def main() -> int:
         if r["parsed"] is not None:
             (RESULTS_DIR / f"{stem}.json").write_text(
                 json.dumps(r["parsed"], indent=2, ensure_ascii=False), encoding="utf-8")
+        else:
+            # a parse failure must not leave an earlier run's doc behind for
+            # the scorer to mistake for this run's output
+            (RESULTS_DIR / f"{stem}.json").unlink(missing_ok=True)
         meta = {k: r[k] for k in
                 ("file", "model", "seconds", "eval_count", "image_size",
                  "parse_error", "box_audit", "contract_errors", "item_count")}

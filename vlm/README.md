@@ -8,18 +8,22 @@ Gemini — must satisfy, so the backend never depends on a specific model.
 
 Design and rationale live in [`PLAN.md`](PLAN.md); the dated process record is
 [`../logs/worklog.md`](../logs/worklog.md). This README is just the "make it
-run on a fresh machine" path, current as of step 3 (local 3B rig working).
+run on a fresh machine" path, current as of step 4 (scored 3B baseline).
 
 ## Layout
 
 ```
 vlm/
   contract/    schema.json (the contract, JSON Schema 2020-12) + validate.py
-               + fixtures/ (hand-labeled valid pages, rule-breaking invalid ones)
+               + adapter.py (relaxed grammar + box normalization, shared by
+               every runner) + fixtures/ (hand-labeled valid pages,
+               rule-breaking invalid ones)
   prompts/     extract_v1.md — sent verbatim by every engine; frozen once
                benchmarked (changes fork to v2, see prompts/README.md)
-  local/       run_extract.py — runner for the local Ollama engine
+  local/       run_extract.py — single-page runner for the local Ollama engine
   eval/        extract_lab_reports.py (build the benchmark set)
+               benchmark.py (mini-benchmark runner, resumable)
+               score_benchmark.py (score results vs ground truth — no model)
                overlay_boxes.py (draw result boxes on the page for eyeballing)
                data/    ← gitignored; you download/build this locally (below)
                results/ ← per-page outputs (JSON tracked, PNG overlays not)
@@ -102,32 +106,56 @@ uv run python local/run_extract.py --mode schema eval/data/lab-reports/test_0000
 ```
 
 Modes: `plain` (parse whatever comes back), `json` (Ollama JSON grammar),
-`schema` (contract schema as the grammar — **fixes all structural errors**, use
-it; remaining failures are semantic). Outputs land in `eval/results/local-3b/`
-as `<page>.<mode>.json` / `.raw.txt` / `.meta.json`; every result is validated
-against the contract (`contract/validate.py`) and the verdict printed.
+`schema` (contract grammar with the box range cap stripped — **fixes all
+structural errors**, use it; remaining failures are semantic). Parsed output
+goes through the adapter (`contract/adapter.py`: pixel boxes → contract 0–1000
+space) and is then validated against the contract; the verdict is printed.
+Outputs land in `eval/results/local-3b/` as `<page>.<mode>.json` / `.raw.txt`
+/ `.meta.json`.
 
 Expectations calibrated on real pages (worklog 2026-08-04): printed text
 transcribes with zero digit errors; handwritten pages fail almost totally at 3B
 (that's 7B/Gemini territory); `num_ctx` is already set to 8192 because the
 default 4k overflows with an image attached.
 
-## 5. Eyeball the boxes
-
-Models return boxes in whatever space they like (3B: **pixel coords**, not the
-contract's normalized 0–1000 — adapters normalize, never the model). To audit
-them, draw them on the page:
+## 5. Run the mini-benchmark
 
 ```powershell
-uv run python eval/overlay_boxes.py eval/results/local-3b/test_00003.schema.json
+uv run python eval/benchmark.py         # runs the next 3 outstanding pages
+uv run python eval/score_benchmark.py   # scores whatever results exist — no model, free
 ```
 
-Writes `<page>.<mode>.boxes.png` next to the result. Green = box as returned;
-red = clamped or degenerate (scrambled coordinates made visible instead of
-silently cropped). 3B boxes are coarse row pointers on printed pages and
-outright wrong on handwriting — see the worklog before trusting them.
+The runner stride-samples pages from `manifest.jsonl` (deterministic, spans the
+whole set), extracts them exactly the way a production engine would (relaxed
+grammar → adapter → contract validation), and is resumable: already-done pages
+are skipped, `--limit` caps pages per invocation (default 3; a page takes 5–15
+min on CPU). The scorer needs no model and re-runs free; it writes
+`eval/results/bench-3b-v1/report.json` with per-page rows plus aggregate rates
+(grounding, recall, flag/unit leaks, decimal coverage).
 
-## 6. Check the contract test suite
+Baseline to beat (12 pages, prompt v1, 2026-08-10): `value_grounded_rate 1.00`
+(no invented values), `items_with_a_value_rate 0.61`, `mined_pair_recall 0.60`
+— details in the worklog.
+
+## 6. Eyeball the boxes
+
+Models return boxes in whatever space they like (3B: **pixel coords** — the
+adapter normalizes them into the contract's 0–1000 space, never the model).
+Stored result JSONs are therefore contract-space; to audit them, draw them on
+the page:
+
+```powershell
+uv run python eval/overlay_boxes.py eval/results/bench-3b-v1/test_00003.json
+```
+
+Writes `<page>.boxes.png` next to the result. Green = box as stored; red =
+clamped or degenerate (scrambled coordinates made visible instead of silently
+cropped). Pre-adapter step-3 results in `local-3b/` hold raw pixel coords —
+overlay those with `--space pixel`. 3B boxes are coarse row pointers on
+printed pages and outright wrong on handwriting — see the worklog before
+trusting them.
+
+## 7. Check the contract test suite
 
 ```powershell
 uv run python contract/validate.py
@@ -145,7 +173,8 @@ suite.
 | 1. Contract v1 (`contract/`) | ✅ done |
 | 2. Prompt v1 (`prompts/extract_v1.md`) | ✅ done |
 | 3. Local 3B engine (`local/run_extract.py`) | ✅ done |
-| 4. Mini-benchmark vs `manifest.jsonl` | next |
+| 4. Mini-benchmark vs `manifest.jsonl` (`eval/benchmark.py`) | ✅ done — 12-page 3B baseline scored |
+| 4b. Prompt v2 (fork of v1: headers, flag/unit leaks, ref splits) | next |
 | 5. ZeroGPU 7B Space (`space/`) | planned |
 | 6. Three-engine parity test | planned |
 

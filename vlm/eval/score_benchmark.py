@@ -88,6 +88,19 @@ def tokens(s: str) -> list[str]:
     return re.findall(r"[a-z][a-z0-9]+|[a-z]", norm(s))
 
 
+def canon_num(num: str) -> str:
+    """String-only number normalization - no float round-trip, so 7+
+    significant digits and lakh-scale counts never round or collide
+    ('1500000' stays '1500000', never '1.5e+06'; '1234.5678' is untouched).
+    '9.10' -> '9.1', '007' -> '7', '0.230' -> '0.23'."""
+    num = num.rstrip(".")
+    if "." in num:
+        head, _, frac = num.partition(".")
+        head, frac = head.lstrip("0") or "0", frac.rstrip("0")
+        return head + "." + frac if frac else head
+    return num.lstrip("0") or "0"
+
+
 def canon_value(v: str) -> str:
     """'1,97,000' -> '197000'; '9.10' -> '9.1'; '0.23 mg/dL' -> '0.23' (a unit
     tail with no digits collapses - '4.4 - 5.2' does NOT, ranges are preserved);
@@ -97,13 +110,9 @@ def canon_value(v: str) -> str:
     m = NUM_TOKEN.match(stripped)
     if m and not re.search(r"\d", stripped[m.end():]):
         num = m.group(0).lstrip("<>")
-        try:
-            f = float(num.rstrip("."))
-            prefix = "<" if stripped.startswith("<") else \
-                ">" if stripped.startswith(">") else ""
-            return prefix + f"{f:g}"
-        except ValueError:
-            pass
+        prefix = "<" if stripped.startswith("<") else \
+            ">" if stripped.startswith(">") else ""
+        return prefix + canon_num(num)
     return v
 
 
@@ -130,12 +139,21 @@ def value_in_text(value: str, gt_nocomma: str) -> bool:
         return False  # punctuation-only is never a value, never "found in text"
     if re.fullmatch(r"[\d.]+", v):
         v = v.rstrip(".")
-        # digit-boundary match so 4.9 does not match inside 4.96; also accept
-        # trailing-zero variants (9.1 vs 9.10) in either direction
-        pat = re.compile(rf"(?<![\d.]){re.escape(v)}0*(?![\d.])")
-        alt = re.compile(rf"(?<![\d.]){re.escape(v.rstrip('0').rstrip('.'))}0*(?![\d.])") \
-            if "." in v else pat
-        return bool(pat.search(gt_nocomma) or alt.search(gt_nocomma))
+
+        # digit-boundary match so 4.9 does not match inside 4.96; trailing-zero
+        # tolerance (9.1 ~ 9.10, 9 ~ 9.00) is only ever allowed ACROSS a
+        # decimal point - never by appending zeros to an integer, or 45 would
+        # match 450 and a hallucinated 5.00 would match a printed 500
+        def num_pat(n: str) -> re.Pattern:
+            if "." in n:
+                return re.compile(rf"(?<![\d.]){re.escape(n)}0*(?![\d.])")
+            return re.compile(rf"(?<![\d.]){re.escape(n)}(?:\.0+)?(?![\d.])")
+
+        pats = [num_pat(v)]
+        core = v.rstrip("0").rstrip(".") if "." in v else v
+        if core != v:
+            pats.append(num_pat(core))
+        return any(p.search(gt_nocomma) for p in pats)
     return bool(re.search(rf"\b{re.escape(v)}\b", gt_nocomma))
 
 
@@ -232,6 +250,8 @@ def mine_pairs(gt: str) -> list[tuple[str, str]]:
         name, value = clean_name(m.group(1)), m.group(2).strip()
         if "|" in m.group(0) or is_meta_or_header(name):
             continue
+        if re.match(r"\s*(?:-|to)\s*[\d.]", text[m.end(2):], re.IGNORECASE):
+            continue  # 'PCV : 36 - 46' is a printed range, not a result
         if re.fullmatch(r"\d{7,}", value.replace(",", "").replace(".", "")):
             continue  # 7+ digit bare integers are IDs, not measurements
         if re.search(r"\d{2,}", name):  # date/year/ID fragments are not names
@@ -395,7 +415,8 @@ def main() -> int:
     rows = [json.loads(l) for l in
             (DATA_DIR / "manifest.jsonl").read_text(encoding="utf-8").splitlines()]
     if args.pages:
-        selection = [rows[i * len(rows) // args.pages] for i in range(args.pages)]
+        n = min(args.pages, len(rows))  # a wider stride would repeat rows and
+        selection = [rows[i * len(rows) // n] for i in range(n)]  # double-count
     else:
         # score whatever has been run - keeps scoring independent of sample size
         by_stem = {Path(r["file"]).stem: r for r in rows}

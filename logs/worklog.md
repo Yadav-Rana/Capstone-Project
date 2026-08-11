@@ -353,3 +353,82 @@ no readings whatsoever.
   incrementally by re-running the same command. `score_benchmark.py` no longer
   needs the sample size — by default it scores every result present in the
   directory, so scoring stays correct however many pages have been run.
+
+## 2026-08-11 — Foundation quality review before prompt v2
+
+Full review pass over `vlm/` (every core artifact read end to end, plus a
+multi-agent adversarial review over the module) before starting prompt v2.
+Verdict: contract, scorer, and process discipline are sound; two real
+inconsistencies found and fixed, both of the "predates a later finding" kind.
+
+**Found & fixed:**
+1. `local/run_extract.py --mode schema` still passed the **unrelaxed** contract
+   schema as the Ollama grammar — the exact box-cap-mangles-coordinates mistake
+   the project itself documented (PLAN §2), and the README said "use it". It
+   also validated raw pixel-space boxes against the 0–1000 contract with no
+   adapter step, so a perfect extraction on a >1000 px page failed validation.
+2. `eval/overlay_boxes.py` drew boxes **as-is in pixel space**, but stored
+   result JSONs are adapter-normalized to contract space — overlays of any
+   bench-3b-v1 result would have rendered as a tiny box in the top-left corner.
+   Latent because overlays had only ever been run on pre-adapter step-3 results.
+
+**Fix shape:** new `contract/adapter.py` — `relaxed_schema()` +
+`normalize_boxes()` extracted from `benchmark.py` and now shared by both
+runners, so no runner can drift from the adapter convention again.
+`overlay_boxes.py` defaults to contract space (verified visually against
+train_00002: boxes land on the right page region) with `--space pixel` for the
+legacy step-3 results. `run_extract.py` meta now records `box_audit`.
+Docs refreshed: README current-as-of step 4 (benchmark + scorer sections,
+baseline numbers, status table), PLAN §5 step 4 marked done with numbers.
+
+Verified: fixture suite 8/8, all modules import, `benchmark.py` no-ops cleanly
+on the completed sample, overlay eyeballed.
+
+**Review notes (no action needed):** `kind: note` items may carry placeholder
+values (gate only fires for non-notes — harmless); duplicate items are a scorer
+signal (`duplicate_item_ratio`), deliberately not a contract violation.
+
+Next per plan: prompt v2 (fork `extract_v1.md` — section headers → note/skip,
+flag+unit leaks, ref-range splitting), plus a `num_ctx`/repetition-penalty
+experiment on the two loop pages. Then step 5 (ZeroGPU 7B Space). DB explicitly
+deferred until after these.
+
+### Adversarial review findings (same day) — 10 confirmed, all fixed
+The multi-agent review (35 agents, every finding independently verified)
+returned 10 confirmed findings on top of the morning's pass. All fixed:
+
+1. **Box-convention contradiction** (worst find): prompt v1 *asks* for 0-1000
+   boxes while the adapter assumes pixels — an engine that obeys the prompt
+   (7B/Gemini may) would be silently mis-scaled and still validate. Adapter now
+   reports `suspect_normalized` in the audit when every box on a >1000px page
+   already fits 0-1000, and documents the per-engine confirm-by-overlay rule.
+   Root fix lands in prompt v2 (boxes documented native-space).
+2. `validate()` short-circuited `errors or semantic_errors` — any schema error
+   hid all semantic errors (each hidden class = one wasted 15-min re-run). Now
+   both lists always concatenate; semantic checks hardened against bad shapes.
+3. Contract holes: whitespace-only `name`/`raw_text` passed (minLength counts
+   a space). New rule: text fields need at least one letter/digit.
+4. **Evidence gate added**: a non-note value must appear in its own `raw_text`
+   (normalized: case/space/punctuation-insensitive, digits exact) — a value its
+   evidence doesn't contain is unsupported by construction. Two new fixtures
+   (blank-name, value-not-in-raw-text); suite now 2 valid + 8 invalid.
+5. `--redo` parse-fail left the previous run's `<stem>.json` for the scorer to
+   score as current — both runners now delete the stale doc.
+6. Resume treated parse-failed pages as done forever, silently: runner now
+   warns which "done" pages have no parseable result and says to `--redo`.
+7. Scorer: trailing-zero tolerance let `5.00` match `500` and `45` match `450`
+   (hallucination-masking) — zero-padding now only allowed across a decimal
+   point. `canon_value` `%g` float round-trip collided ≥7-sig-digit values and
+   lakh counts (`1,97,000` → `1.5e+06`-style) — replaced with string-only
+   normalization. Colon-layout ranges (`PCV : 36 - 46`) were mined as
+   result pairs — range continuation after the value now skips the pair.
+8. `--pages` beyond the manifest length duplicated rows and double-counted the
+   aggregate — stride size clamped in both runner and scorer.
+
+**Re-scored the 12-page baseline with the honest metrics: aggregate unchanged**
+(grounded 1.00, value rate 0.609, recall 0.595, decimal coverage 0.727; same 3
+contract-valid pages). The metric bugs were real but never fired on this data —
+the zero-hallucination headline survives stricter checking, and the new
+evidence gate passes retroactively on every previously-valid page.
+Verified: fixture suite 10/10, unit checks on every fixed function, scorer
+re-run clean.

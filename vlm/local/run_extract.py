@@ -7,12 +7,16 @@ Usage (from vlm/):
 Modes (the step-3 open question: which JSON enforcement holds up):
     plain  - prompt only, parse whatever comes back (default)
     json   - Ollama `format: "json"` (grammar-constrained to valid JSON, not our schema)
-    schema - Ollama structured outputs with contract/schema.json as the grammar
+    schema - Ollama structured outputs with the contract grammar - box range cap
+             stripped, since a grammar-clamped box mangles pixel coords (PLAN.md §2)
+
+Whatever the mode, parsed output goes through the adapter step (pixel boxes ->
+contract 0-1000 space) before validation - the same path production engines take.
 
 Outputs land in eval/results/local-3b/:
-    <image>.<mode>.json      parsed contract JSON (only if parseable)
+    <image>.<mode>.json      adapter-normalized contract JSON (only if parseable)
     <image>.<mode>.raw.txt   raw model text (always, evidence for the worklog)
-    <image>.<mode>.meta.json timing, mode, validation errors
+    <image>.<mode>.meta.json timing, mode, box audit, validation errors
 """
 
 import argparse
@@ -24,19 +28,27 @@ import time
 from pathlib import Path
 
 import requests
+from PIL import Image
 
 VLM_DIR = Path(__file__).resolve().parents[1]
 PROMPT_PATH = VLM_DIR / "prompts" / "extract_v1.md"
-SCHEMA_PATH = VLM_DIR / "contract" / "schema.json"
 RESULTS_DIR = VLM_DIR / "eval" / "results" / "local-3b"
 OLLAMA_URL = "http://localhost:11434/api/generate"
 MODEL = "qwen2.5vl:3b"
 
-# contract/validate.py has no package; load it by path
-_spec = importlib.util.spec_from_file_location("validate", VLM_DIR / "contract" / "validate.py")
-_validate_mod = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(_validate_mod)
-validate = _validate_mod.validate
+
+# contract/ has no package; load its modules by path
+def _load(name: str) -> object:
+    spec = importlib.util.spec_from_file_location(
+        name, VLM_DIR / "contract" / f"{name}.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+validate = _load("validate").validate
+_adapter = _load("adapter")
+relaxed_schema, normalize_boxes = _adapter.relaxed_schema, _adapter.normalize_boxes
 
 
 def strip_fences(text: str) -> str:
@@ -49,6 +61,8 @@ def strip_fences(text: str) -> str:
 
 
 def run_one(image_path: Path, prompt: str, mode: str, model: str) -> dict:
+    with Image.open(image_path) as im:
+        width, height = im.size
     payload = {
         "model": model,
         "prompt": prompt,
@@ -59,7 +73,7 @@ def run_one(image_path: Path, prompt: str, mode: str, model: str) -> dict:
     if mode == "json":
         payload["format"] = "json"
     elif mode == "schema":
-        payload["format"] = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
+        payload["format"] = relaxed_schema()
 
     t0 = time.time()
     resp = requests.post(OLLAMA_URL, json=payload, timeout=1800)
@@ -68,13 +82,16 @@ def run_one(image_path: Path, prompt: str, mode: str, model: str) -> dict:
     body = resp.json()
     raw = body.get("response", "")
 
-    parsed, parse_error = None, None
+    parsed, parse_error, audit = None, None, None
     try:
         parsed = json.loads(strip_fences(raw))
     except json.JSONDecodeError as e:
         parse_error = str(e)
 
-    errors = validate(parsed) if isinstance(parsed, dict) else ["not a JSON object"]
+    errors = ["not a JSON object"]
+    if isinstance(parsed, dict):
+        audit = normalize_boxes(parsed, width, height)
+        errors = validate(parsed)
     return {
         "image": image_path.name,
         "model": model,
@@ -84,6 +101,7 @@ def run_one(image_path: Path, prompt: str, mode: str, model: str) -> dict:
         "raw": raw,
         "parsed": parsed,
         "parse_error": parse_error,
+        "box_audit": audit,
         "contract_errors": errors,
         "item_count": len(parsed.get("items", [])) if isinstance(parsed, dict) else None,
     }
@@ -113,9 +131,12 @@ def main() -> int:
         if r["parsed"] is not None:
             (RESULTS_DIR / f"{stem}.json").write_text(
                 json.dumps(r["parsed"], indent=2, ensure_ascii=False), encoding="utf-8")
+        else:
+            # a parse failure must not leave an earlier run's doc behind
+            (RESULTS_DIR / f"{stem}.json").unlink(missing_ok=True)
         meta = {k: r[k] for k in
                 ("image", "model", "mode", "seconds", "eval_count",
-                 "parse_error", "contract_errors", "item_count")}
+                 "parse_error", "box_audit", "contract_errors", "item_count")}
         (RESULTS_DIR / f"{stem}.meta.json").write_text(
             json.dumps(meta, indent=2), encoding="utf-8")
 
