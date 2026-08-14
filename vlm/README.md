@@ -29,7 +29,12 @@ vlm/
                overlay_boxes.py (draw result boxes on the page for eyeballing)
                data/    ← gitignored; you download/build this locally (below)
                results/ ← per-page outputs (JSON tracked, PNG overlays not)
-  space/       (step 5, not started) ZeroGPU Gradio app for the 7B engine
+  kaggle/      (step 5) 7B engine as a Kaggle GPU kernel — kernel script +
+               metadata; inputs staged by eval/export_kaggle_input.py, results
+               ingested by eval/ingest_remote_results.py
+  space/       ZeroGPU Gradio app for the 7B engine — kept for a future HF PRO
+               account (Gradio Spaces went PRO-only 2026-08-14); Kaggle is the
+               active 7B path
 ```
 
 ## Prerequisites
@@ -152,13 +157,46 @@ Reference numbers (details in the worklog):
   repetition loops — but `value_grounded_rate 0.974`, unit leaked into value
   on ~half the items, and junk empty-value items on dense pages. v2 **requires**
   `--num-ctx 16384`; at 8192 it truncates and scores worse than v1.
+- **7B v2, all 12 pages (2026-08-15, Kaggle T4×2):** `mined_pair_recall
+  0.944`, `value_grounded_rate 0.985`, `gt_decimal_coverage 0.996`,
+  `value_unit_leak_rate 0.059` (vs 0.487 at 3B — the format-discipline
+  hypothesis confirmed), 12/12 parse, 10/12 contract-valid. 7B v1 on the same
+  pages: grounded 0.834 with v1's empty-value transcription pathology still
+  present (one page emits 35 items, only 16 grounded) — the v2 prompt matters
+  at 7B too. See §5b for how to reproduce.
+
+### 5b. The 7B engine (Kaggle GPU kernel)
+
+HF Gradio Spaces went PRO-only, so the 7B runs as a Kaggle script kernel
+(needs a **phone-verified** Kaggle account — without it kernels get no
+internet and die at the model download):
+
+```powershell
+uv run python eval/export_kaggle_input.py     # stage the same stride sample
+uv run --with kaggle kaggle datasets create -p "<abs path>\eval\data\kaggle-7b-input"
+uv run --with kaggle kaggle kernels push -p "<abs path>\kaggle"   # runs ~80 min
+uv run --with kaggle kaggle kernels output yadavrana/sehat-sathi-7b-extract -p <dir>
+uv run python eval/ingest_remote_results.py --src <dir> --prompt v2 --out bench-7b-v2
+uv run python eval/score_benchmark.py --dir eval/results/bench-7b-v2
+```
+
+Kaggle CLI paths must be **absolute** on Windows (relative `-p` hits a
+path-join bug), and the kernel must pin `"machine_shape": "NvidiaTeslaT4"` —
+the default P100 (sm_60) is no longer supported by Kaggle's preinstalled
+PyTorch. The kernel only generates (raw text + timing); parsing, box
+normalization, and validation replay locally through the same shared code as
+the 3B engine.
 
 ## 6. Eyeball the boxes
 
-Models return boxes in whatever space they like (3B: **pixel coords** — the
-adapter normalizes them into the contract's 0–1000 space, never the model).
-Stored result JSONs are therefore contract-space; to audit them, draw them on
-the page:
+Models return boxes in whatever space they like — the adapter normalizes them
+into the contract's 0–1000 space, never the model. Confirmed per engine by
+overlay: the 3B (Ollama) emits **original-image pixel coords**; the 7B
+(transformers) emits pixel coords in the **processor-resized image** (Qwen's
+native grounding space — `ingest_remote_results.py` replicates the
+`smart_resize` math to recover the right divisor; normalizing against the
+original dims squashes every box toward the top-left). Stored result JSONs
+are therefore contract-space; to audit them, draw them on the page:
 
 ```powershell
 uv run python eval/overlay_boxes.py eval/results/bench-3b-v1/test_00003.json
@@ -191,8 +229,8 @@ suite.
 | 3. Local 3B engine (`local/run_extract.py`) | ✅ done |
 | 4. Mini-benchmark vs `manifest.jsonl` (`eval/benchmark.py`) | ✅ done — 12-page 3B baseline scored |
 | 4b. Prompt v2 + `num_ctx` experiment | ✅ done — v2+16k kills the repetition loops (recall 0.82 vs 0.59); format discipline still 7B territory |
-| 5. ZeroGPU 7B Space (`space/`) | next |
-| 6. Three-engine parity test | planned |
+| 5. 7B engine (`kaggle/`, rerouted from the PRO-gated `space/`) | ✅ done — 12-page bench: recall 0.944, grounded 0.985, unit leak 0.059 |
+| 6. Three-engine parity test | next |
 
 Conventions that bite if you don't know them: **never edit a benchmarked
 prompt** (fork to v2); **never let a grammar constrain box ranges** (it mangles

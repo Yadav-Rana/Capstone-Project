@@ -547,3 +547,65 @@ Everything committed as work landed (user authorized commit-as-you-go
 2026-08-14): dd8b8ca scorer honesty, f2c657b prompt v2 + plumbing, 0328d4f v2
 bench + deconfound results, 97b98f5 confirmation runs + benchmark --num-ctx,
 5aaa9df v1 control, 02e2a8d v2@16k deconfound bench. Not pushed.
+
+## 2026-08-15 - Step 5 closed: 7B engine on Kaggle, 12-page bench
+
+The 7B run finally landed after burning through three distinct Kaggle
+environment gotchas, each one page deeper into the stack:
+
+1. **Kernel v2** (after phone verification unblocked internet): died on
+   `StopIteration` - `/kaggle/input` looked empty. Not a mount flake:
+   **Kaggle moved dataset mounts** to `/kaggle/input/datasets/<owner>/<slug>`;
+   our discovery only looked one level deep. Fix: recursive
+   `rglob("pages.json")` with a 3-min mount-wait (kernel v3 diagnosed it,
+   v4 carried the fix).
+2. **Kernel v4**: input found, model downloaded, generation started - then
+   `cudaErrorNoKernelImageForDevice` on the first `generate`. Kaggle handed
+   us a **P100 (sm_60), which Kaggle's own preinstalled PyTorch no longer
+   supports** (needs sm_70+). Fix: pin `"machine_shape": "NvidiaTeslaT4"`
+   in kernel-metadata.json (values: NvidiaTeslaT4 / NvidiaTeslaP100 /
+   Tpu1VmV38 - found in the kagglesdk source, not documented anywhere).
+3. **Kernel v5 (T4 x2)**: clean run, all 24 generations, ~80 min. RUN_DONE
+   present, 12/12 pages x 2 prompts.
+
+Windows footnote: `kaggle kernels output` writes the log with the ANSI
+codepage and dies on the kernel's unicode progress bars, leaving a 0-byte
+file - set `PYTHONUTF8=1` before any kaggle CLI call that downloads logs.
+
+**Box convention (the parked overlay check) caught a real bug.** The 7B via
+transformers does NOT emit original-image pixel coords like the 3B via
+Ollama - it emits pixel coords in the *processor-resized* image (Qwen native
+grounding space; MAX_PIXELS caps pages at ~840x1176). First ingest normalized
+against original dims and the overlay showed every box squashed into the
+top-left - the exact failure mode the adapter docstring warned about.
+`ingest_remote_results.py` now replicates `smart_resize` and normalizes
+against the resized dims; re-overlay shows boxes landing on the right table
+rows full-width (with ~1 row of drift creeping in toward page bottom - model
+imprecision, same class as the 3B's drifting spacing, still row-pointer
+grade).
+
+**Results, all 12 stride pages, greedy, prompt v2 (bench-7b-v2):**
+recall **0.944** (3B v2@16k 3-page: 0.818; 3B v1 12-page: 0.60),
+value-grounded **0.985**, dec-cov **0.996**, unit-leak **0.059** vs 3B v2's
+**0.487** - the 4b "format discipline is 7B territory" hypothesis confirmed
+head-on. 12/12 parse (3B: 10/12), 10/12 contract-valid (3B v2: 0/3). The two
+fails are small: train_01467 omits `ref_high` on 6 one-sided ranges,
+train_01671 has one evidence-gate catch (a section header claimed as an
+item). Timing: 33-497 s/page on the shared T4 x2.
+
+**7B v1 control (bench-7b-v2 vs bench-7b-v1, same pages):** v1 at 7B still
+carries its pathology - grounded 0.834, items-with-value 0.897, unit-leak
+0.115, train_01671 emits 35 items with only 16 grounded (the empty-value
+line-transcription failure, reduced but alive). Recall is comparable (0.952)
+but the junk makes it unusable. Verdict symmetry with 4b: **prompt beats
+scale for format discipline; scale beats prompt for grounding + recall;
+v2@7B gets both.** The parked v3 experiment is dead - unit leak at 0.059
+does not justify a prompt fork.
+
+**Confidence is dead weight at 7B too**: 129x1.0 + 12x0.9 across 141 items,
+uncorrelated with the actual errors. Gates stay on box presence + count
+mismatch. Handwriting stays open - the stride bench has no heavy-handwriting
+page; next probe is the Sugam grid fixture through the same kernel.
+
+Steps: 4b was already closed; this closes **step 5**. Next: step 6 parity
+(Gemini engine + three-engine table).
