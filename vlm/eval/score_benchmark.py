@@ -1,7 +1,8 @@
-"""Score bench-3b-v1 results against manifest.jsonl ground-truth text.
+"""Score a bench results dir against manifest.jsonl ground-truth text.
 
 Usage (from vlm/):
     uv run python eval/score_benchmark.py [--pages 12] [--dir eval/results/bench-3b-v1]
+    uv run python eval/score_benchmark.py --dir eval/results/bench-3b-v2
 
 The ground truth is free-form transcription text (no structured labels), so
 scoring is text-grounding based and fully generic - nothing is keyed to any
@@ -328,13 +329,16 @@ def score_page(doc: dict | None, meta: dict | None, gt: str,
     mined = mine_pairs(gt)
 
     row = {
-        "items": 0, "value_items": 0, "missing_value_items": 0,
+        "items": 0, "value_items": 0, "missing_value_items": 0, "note_items": 0,
         "value_grounded": 0, "value_flag_leaks": 0,
         "value_unit_leaks": 0, "name_grounded": 0, "pair_grounded": 0,
         "mined_pairs": len(mined), "mined_recalled": 0,
         "count_claimed": None, "contract_valid": None, "seconds": None,
         "box_audit": None, "hallucination_candidates": [],
-        "missed_pairs": [], "gt_decimals": 0, "gt_decimals_covered": 0,
+        # gt_decimals counts even when the page produced no parseable doc -
+        # dropping a failed page from the denominator would inflate coverage
+        "missed_pairs": [], "gt_decimals": len(set(DECIMAL.findall(gt_nocomma))),
+        "gt_decimals_covered": 0,
         "duplicate_item_ratio": 0.0, "failure_mode": None,
     }
     if meta:
@@ -358,6 +362,12 @@ def score_page(doc: dict | None, meta: dict | None, gt: str,
         name, value = it.get("name") or "", it.get("value")
         ng = name_in_text(name, gt_norm, gt_toks)
         row["name_grounded"] += ng
+        # A null value on a note is contract-correct, not a missing result.
+        # Tracked separately so a model can't dodge the value metrics by
+        # calling everything a note - a note explosion shows up in note_items.
+        if it.get("kind") == "note" and value is None:
+            row["note_items"] += 1
+            continue
         # A value with no letter or digit ("", "-", "--") is a non-value: the
         # engine read nothing. Counted as missing, never as a grounded value.
         if value is None or not any(c.isalnum() for c in str(value)):
@@ -394,10 +404,9 @@ def score_page(doc: dict | None, meta: dict | None, gt: str,
         if not matched:
             row["missed_pairs"].append(f"{disp_name}: {disp_value}")
 
-    gt_decimals = set(DECIMAL.findall(gt_nocomma))
-    row["gt_decimals"] = len(gt_decimals)
     row["gt_decimals_covered"] = sum(
-        1 for d in gt_decimals if canon_value(d) in ext_numbers)
+        1 for d in set(DECIMAL.findall(gt_nocomma))
+        if canon_value(d) in ext_numbers)
     return row
 
 
@@ -428,6 +437,7 @@ def main() -> int:
             return 0
 
     report, agg = {}, {"items": 0, "value_items": 0, "missing_value_items": 0,
+                       "note_items": 0,
                        "value_grounded": 0, "value_flag_leaks": 0,
                        "value_unit_leaks": 0,
                        "name_grounded": 0, "pair_grounded": 0, "mined_pairs": 0,
@@ -478,6 +488,7 @@ def main() -> int:
             "pair_grounded_rate": rate(agg["pair_grounded"], agg["value_items"]),
             "mined_pair_recall": rate(agg["mined_recalled"], agg["mined_pairs"]),
             "gt_decimal_coverage": rate(agg["gt_decimals_covered"], agg["gt_decimals"]),
+            "note_item_rate": rate(agg["note_items"], agg["items"]),
             "total_items": agg["items"],
         }
         print("\naggregate:", json.dumps(summary, indent=2))

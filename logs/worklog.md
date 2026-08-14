@@ -432,3 +432,57 @@ the zero-hallucination headline survives stricter checking, and the new
 evidence gate passes retroactively on every previously-valid page.
 Verified: fixture suite 10/10, unit checks on every fixed function, scorer
 re-run clean.
+
+## 2026-08-14 — step 4b: prompt v2 forked, num_ctx deconfound, scorer honesty fixes
+
+Work ran 08-11 → 08-14 (long CPU runs, one Ollama crash in between). Three
+strands: an honest-scorer fix pass, the v2 prompt fork with its plumbing, and
+the repetition-loop experiment the plan queued.
+
+**Scorer honesty (found in self-review, before any v2 numbers existed):**
+1. `kind: note` items with a null value were counted as `missing_value` even
+   though that is exactly what the contract prescribes. New `note_items`
+   counter (per-page + aggregate `note_item_rate`) — visible, so a model that
+   dodges metrics by flooding notes is detectable, not rewarded.
+2. **Denominator bug**: parse-failed pages early-returned before their
+   ground-truth decimals were counted, silently inflating decimal coverage.
+   `gt_decimals` now counted at row init. v1 baseline re-scored: dec-cov
+   honestly drops 0.727 → **0.652**; every other number unchanged.
+
+**Prompt v2** (`prompts/extract_v2.md`; v1 stays frozen): adds a "what counts
+as an item" section (the four kinds defined + an explicit NOT-items list:
+headers, patient/doctor info, column headers, specimen lines, footers — "do
+not transcribe the page line by line"), value-holds-nothing-else with a worked
+example, ref-range splitting incl. one-sided, null-never-`""`, and boxes
+documented as **native pixel space** (closing the v1 box-convention
+contradiction from the 08-11 review). Plumbing: `--prompt v1|v2` on both
+runners (results to `bench-3b-<prompt>/`, filenames `<page>.<prompt>.<mode>`),
+`--num-ctx`/`--repeat-penalty` on `run_extract.py`, prompt + options recorded
+in every meta.
+
+**Loop-page experiment (train_01042, the worst repetition-loop page):**
+
+| run | outcome |
+|---|---|
+| v1 + 8192 | repetition loop, ctx exhausted, parse-fail |
+| v1 + 16384 | **still loops** — 11,396 tokens / 1791.6 s, parse-fail, page transcribed line-by-line as empty-value items |
+| v2 + 16384 | **clean** — 4 items, 506 tokens, 394 s; PT 12.3 / MNPT 12.1 / INR 1.02 all match GT |
+
+→ the loop is caused by v1's missing item-definition, not by context size.
+The model never converges because every line qualifies as an item. v2's
+negative list is the fix; `num_ctx` alone fixes nothing.
+
+**But v2 is a format regression on 3B everywhere else.** 3-page bench
+(same pages as v1): mined-pair recall **0.409 vs 0.591**, unit leaked into
+value on **0.95** of valued items (v1 ≈ 0.08), 0/3 contract-valid,
+train_00188 (v1's best page) lost all 18 items to the evidence gate. Per the
+agreed decision rule (v2 must beat v1 by more than a few points) this reads:
+**stop tuning 3B, carry the v2 learnings to the 7B Space (step 5)**.
+
+In flight: v2+16384 confirmation runs on the second loop page (train_01467)
+and the truncated train_00401, plus a re-run of the train_01467 v1 control
+that died when Ollama crashed mid-generation on 08-11. Results land in the
+next entry.
+
+Verified: fixture suite 10/10, note-item unit test, both runners compile and
+resume clean, v1 re-score changes only the two corrected metrics.

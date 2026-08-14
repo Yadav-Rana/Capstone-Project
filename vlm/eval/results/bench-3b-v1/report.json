@@ -8,42 +8,16 @@
     "name_grounded_rate": 0.978,
     "pair_grounded_rate": 0.976,
     "mined_pair_recall": 0.595,
-    "gt_decimal_coverage": 0.727,
+    "gt_decimal_coverage": 0.652,
+    "note_item_rate": 0.0,
     "total_items": 138
   },
   "pages": {
-    "test_00049": {
-      "items": 15,
-      "value_items": 10,
-      "missing_value_items": 5,
-      "value_grounded": 10,
-      "value_flag_leaks": 0,
-      "value_unit_leaks": 8,
-      "name_grounded": 15,
-      "pair_grounded": 10,
-      "mined_pairs": 11,
-      "mined_recalled": 10,
-      "count_claimed": 18,
-      "contract_valid": false,
-      "seconds": 475.2,
-      "box_audit": {
-        "boxes": 15,
-        "out_of_range": 0,
-        "unordered": 0
-      },
-      "hallucination_candidates": [],
-      "missed_pairs": [
-        "A/G RATIO: 1.48"
-      ],
-      "gt_decimals": 25,
-      "gt_decimals_covered": 22,
-      "duplicate_item_ratio": 0.0,
-      "failure_mode": null
-    },
     "train_00002": {
       "items": 2,
       "value_items": 2,
       "missing_value_items": 0,
+      "note_items": 0,
       "value_grounded": 2,
       "value_flag_leaks": 0,
       "value_unit_leaks": 2,
@@ -70,6 +44,7 @@
       "items": 26,
       "value_items": 24,
       "missing_value_items": 2,
+      "note_items": 0,
       "value_grounded": 24,
       "value_flag_leaks": 0,
       "value_unit_leaks": 0,
@@ -96,6 +71,7 @@
       "items": 26,
       "value_items": 0,
       "missing_value_items": 26,
+      "note_items": 0,
       "value_grounded": 0,
       "value_flag_leaks": 0,
       "value_unit_leaks": 0,
@@ -141,6 +117,7 @@
       "items": 7,
       "value_items": 7,
       "missing_value_items": 0,
+      "note_items": 0,
       "value_grounded": 7,
       "value_flag_leaks": 0,
       "value_unit_leaks": 0,
@@ -167,6 +144,7 @@
       "items": 15,
       "value_items": 13,
       "missing_value_items": 2,
+      "note_items": 0,
       "value_grounded": 13,
       "value_flag_leaks": 2,
       "value_unit_leaks": 0,
@@ -193,6 +171,7 @@
       "items": 0,
       "value_items": 0,
       "missing_value_items": 0,
+      "note_items": 0,
       "value_grounded": 0,
       "value_flag_leaks": 0,
       "value_unit_leaks": 0,
@@ -208,7 +187,7 @@
       "missed_pairs": [
         "Method - Photometric clotting assay INR: 1.02"
       ],
-      "gt_decimals": 0,
+      "gt_decimals": 9,
       "gt_decimals_covered": 0,
       "duplicate_item_ratio": 0.0,
       "failure_mode": "repetition_loop_then_context_exhausted"
@@ -217,6 +196,7 @@
       "items": 17,
       "value_items": 0,
       "missing_value_items": 17,
+      "note_items": 0,
       "value_grounded": 0,
       "value_flag_leaks": 0,
       "value_unit_leaks": 0,
@@ -254,6 +234,7 @@
       "items": 0,
       "value_items": 0,
       "missing_value_items": 0,
+      "note_items": 0,
       "value_grounded": 0,
       "value_flag_leaks": 0,
       "value_unit_leaks": 0,
@@ -282,7 +263,7 @@
         "MCV (Mean Corpuscular Volume) (Derived from RBC Histogram): 79.7",
         "Biological Reference Interval Haemoglobin (Hb) (Photometric measurement): 9.6"
       ],
-      "gt_decimals": 0,
+      "gt_decimals": 17,
       "gt_decimals_covered": 0,
       "duplicate_item_ratio": 0.0,
       "failure_mode": "repetition_loop_then_context_exhausted"
@@ -291,6 +272,7 @@
       "items": 17,
       "value_items": 16,
       "missing_value_items": 1,
+      "note_items": 0,
       "value_grounded": 16,
       "value_flag_leaks": 0,
       "value_unit_leaks": 0,
@@ -317,6 +299,7 @@
       "items": 12,
       "value_items": 11,
       "missing_value_items": 1,
+      "note_items": 0,
       "value_grounded": 11,
       "value_flag_leaks": 2,
       "value_unit_leaks": 0,
@@ -351,6 +334,7 @@
       "items": 1,
       "value_items": 1,
       "missing_value_items": 0,
+      "note_items": 0,
       "value_grounded": 1,
       "value_flag_leaks": 1,
       "value_unit_leaks": 0,
@@ -370,6 +354,35 @@
       "missed_pairs": [],
       "gt_decimals": 0,
       "gt_decimals_covered": 0,
+      "duplicate_item_ratio": 0.0,
+      "failure_mode": null
+    },
+    "test_00049": {
+      "items": 15,
+      "value_items": 10,
+      "missing_value_items": 5,
+      "note_items": 0,
+      "value_grounded": 10,
+      "value_flag_leaks": 0,
+      "value_unit_leaks": 8,
+      "name_grounded": 15,
+      "pair_grounded": 10,
+      "mined_pairs": 11,
+      "mined_recalled": 10,
+      "count_claimed": 18,
+      "contract_valid": false,
+      "seconds": 475.2,
+      "box_audit": {
+        "boxes": 15,
+        "out_of_range": 0,
+        "unordered": 0
+      },
+      "hallucination_candidates": [],
+      "missed_pairs": [
+        "A/G RATIO: 1.48"
+      ],
+      "gt_decimals": 25,
+      "gt_decimals_covered": 22,
       "duplicate_item_ratio": 0.0,
       "failure_mode": null
     }
