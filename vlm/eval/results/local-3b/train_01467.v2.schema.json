@@ -1,0 +1,269 @@
+{
+  "contract_version": "1.0",
+  "page": {
+    "index": 1,
+    "source": "scan",
+    "lab_name": "Vijaya Poly Clinic And Diagnostic Centre",
+    "report_date": null
+  },
+  "items": [
+    {
+      "kind": "medication",
+      "name": "None",
+      "value": null,
+      "unit": null,
+      "ref_low": null,
+      "ref_high": null,
+      "box": [
+        62,
+        148,
+        355,
+        393
+      ],
+      "confidence": 1.0,
+      "raw_text": "None"
+    },
+    {
+      "kind": "lab_test",
+      "name": "Haemoglobin (Hb)",
+      "value": "9.6",
+      "unit": "gm%",
+      "ref_low": "11.5-16.5",
+      "ref_high": null,
+      "box": [
+        123,
+        162,
+        355,
+        188
+      ],
+      "confidence": 1.0,
+      "raw_text": "Haemoglobin (Hb) 9.6 gm%"
+    },
+    {
+      "kind": "lab_test",
+      "name": "MCV (Mean Corpuscular Volume)",
+      "value": "79.7",
+      "unit": "fL",
+      "ref_low": "76-96",
+      "ref_high": null,
+      "box": [
+        123,
+        177,
+        355,
+        203
+      ],
+      "confidence": 1.0,
+      "raw_text": "MCV (Mean Corpuscular Volume) 79.7 fL"
+    },
+    {
+      "kind": "lab_test",
+      "name": "MCH (MeanCorpuscular Hb)",
+      "value": "26.4",
+      "unit": "pg",
+      "ref_low": "27-32",
+      "ref_high": null,
+      "box": [
+        123,
+        196,
+        355,
+        222
+      ],
+      "confidence": 1.0,
+      "raw_text": "MCH (MeanCorpuscular Hb) 26.4 pg"
+    },
+    {
+      "kind": "lab_test",
+      "name": "MCHC (MeanCorpuscular Hb Concn.)",
+      "value": "33.1",
+      "unit": "%",
+      "ref_low": "30-35",
+      "ref_high": null,
+      "box": [
+        123,
+        213,
+        355,
+        239
+      ],
+      "confidence": 1.0,
+      "raw_text": "MCHC (MeanCorpuscular Hb Concn.) 33.1%"
+    },
+    {
+      "kind": "lab_test",
+      "name": "RDW (Red Cell Distribution Width)",
+      "value": "14.5",
+      "unit": "%",
+      "ref_low": "<15",
+      "ref_high": null,
+      "box": [
+        123,
+        230,
+        355,
+        256
+      ],
+      "confidence": 1.0,
+      "raw_text": "RDW (Red Cell Distribution Width) 14.5%"
+    },
+    {
+      "kind": "lab_test",
+      "name": "Absolute Lymphocyte Count",
+      "value": "2894.6",
+      "unit": "cells/cu.mm",
+      "ref_low": "Upto 4600",
+      "ref_high": null,
+      "box": [
+        123,
+        245,
+        355,
+        271
+      ],
+      "confidence": 1.0,
+      "raw_text": "Absolute Lymphocyte Count 2894.6 cells/cu.mm"
+    },
+    {
+      "kind": "lab_test",
+      "name": "Absolute Monocyte Count",
+      "value": "451.0",
+      "unit": "cells/cu.mm",
+      "ref_low": "Upto 1380",
+      "ref_high": null,
+      "box": [
+        123,
+        264,
+        355,
+        290
+      ],
+      "confidence": 1.0,
+      "raw_text": "Absolute Monocyte Count 451.0 cells/cu.mm"
+    },
+    {
+      "kind": "lab_test",
+      "name": "Absolute Neutrophils Count",
+      "value": "4698.6",
+      "unit": "cells/cu.mm",
+      "ref_low": "Upto 8625",
+      "ref_high": null,
+      "box": [
+        123,
+        281,
+        355,
+        307
+      ],
+      "confidence": 1.0,
+      "raw_text": "Absolute Neutrophils Count 4698.6 cells/cu.mm"
+    },
+    {
+      "kind": "lab_test",
+      "name": "Absolute Eosinophil Count",
+      "value": "106.6",
+      "unit": "cells/cu.mm",
+      "ref_low": "Upto 444",
+      "ref_high": null,
+      "box": [
+        123,
+        301,
+        355,
+        327
+      ],
+      "confidence": 1.0,
+      "raw_text": "Absolute Eosinophil Count 106.6 cells/cu.mm"
+    },
+    {
+      "kind": "lab_test",
+      "name": "Absolute Basophil Count",
+      "value": "49.2",
+      "unit": "cells/cu.mm",
+      "ref_low": "Upto 110",
+      "ref_high": null,
+      "box": [
+        123,
+        318,
+        355,
+        344
+      ],
+      "confidence": 1.0,
+      "raw_text": "Absolute Basophil Count 49.2 cells/cu.mm"
+    },
+    {
+      "kind": "lab_test",
+      "name": "Neutrophils (Electric Impedance method)",
+      "value": "57.3%",
+      "unit": "%",
+      "ref_low": "40-75",
+      "ref_high": null,
+      "box": [
+        123,
+        350,
+        355,
+        376
+      ],
+      "confidence": 1.0,
+      "raw_text": "Neutrophils (Electric Impedance method) 57.3%"
+    },
+    {
+      "kind": "lab_test",
+      "name": "Lymphocytes (Electric Impedance method)",
+      "value": "35.3%",
+      "unit": "%",
+      "ref_low": "20-40",
+      "ref_high": null,
+      "box": [
+        123,
+        368,
+        355,
+        394
+      ],
+      "confidence": 1.0,
+      "raw_text": "Lymphocytes (Electric Impedance method) 35.3%"
+    },
+    {
+      "kind": "lab_test",
+      "name": "Monocytes (Electric Impedance method)",
+      "value": "5.5%",
+      "unit": "%",
+      "ref_low": "2-12",
+      "ref_high": null,
+      "box": [
+        123,
+        386,
+        355,
+        412
+      ],
+      "confidence": 1.0,
+      "raw_text": "Monocytes (Electric Impedance method) 5.5%"
+    },
+    {
+      "kind": "lab_test",
+      "name": "Eosinophils (Electric Impedance method)",
+      "value": "1.3%",
+      "unit": "%",
+      "ref_low": "3-8",
+      "ref_high": null,
+      "box": [
+        123,
+        404,
+        355,
+        431
+      ],
+      "confidence": 1.0,
+      "raw_text": "Eosinophils (Electric Impedance method) 1.3%"
+    },
+    {
+      "kind": "lab_test",
+      "name": "Basophils (Electric Impedance method)",
+      "value": "0.6%",
+      "unit": "%",
+      "ref_low": "0-2",
+      "ref_high": null,
+      "box": [
+        123,
+        422,
+        355,
+        448
+      ],
+      "confidence": 1.0,
+      "raw_text": "Basophils (Electric Impedance method) 0.6%"
+    }
+  ],
+  "item_count_claimed": 13,
+  "warnings": []
+}

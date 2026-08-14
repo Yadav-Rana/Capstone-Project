@@ -1,0 +1,23 @@
+{
+  "image": "train_01467.jpg",
+  "model": "qwen2.5vl:3b",
+  "mode": "schema",
+  "seconds": 542.0,
+  "eval_count": 1930,
+  "parse_error": null,
+  "box_audit": {
+    "boxes": 16,
+    "out_of_range": 0,
+    "unordered": 0,
+    "suspect_normalized": 0
+  },
+  "contract_errors": [
+    "items[0]: value None but kind='medication' (only notes may lack a value; blank/placeholder is lacking)"
+  ],
+  "item_count": 16,
+  "prompt": "v2",
+  "options": {
+    "temperature": 0,
+    "num_ctx": 16384
+  }
+}

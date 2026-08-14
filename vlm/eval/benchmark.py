@@ -5,6 +5,8 @@ Usage (from vlm/):
     uv run python eval/benchmark.py --limit 2    # run only 2 this time
     uv run python eval/benchmark.py --pages 16   # widen the sample, still 3 at a time
     uv run python eval/benchmark.py --prompt v2  # prompt version (results kept separate)
+    uv run python eval/benchmark.py --num-ctx 16384  # bigger context window
+                                                 # (results kept separate too)
 
 A page costs ~5-15 min on CPU, so runs are deliberately small: --limit caps how
 many pages are RUN per invocation (default 3), while --pages fixes which pages
@@ -93,7 +95,7 @@ def post_with_retry(payload: dict, attempts: int = 3) -> requests.Response:
     raise last  # type: ignore[misc]
 
 
-def run_page(entry: dict, prompt: str, grammar: dict) -> dict:
+def run_page(entry: dict, prompt: str, grammar: dict, num_ctx: int) -> dict:
     image_path = DATA_DIR / entry["file"]
     with Image.open(image_path) as im:
         width, height = im.size
@@ -103,7 +105,7 @@ def run_page(entry: dict, prompt: str, grammar: dict) -> dict:
         "images": [base64.b64encode(image_path.read_bytes()).decode()],
         "stream": False,
         "format": grammar,
-        "options": {"temperature": 0, "num_ctx": 8192},
+        "options": {"temperature": 0, "num_ctx": num_ctx},
     }
     t0 = time.time()
     resp = post_with_retry(payload)
@@ -147,10 +149,15 @@ def main() -> int:
     ap.add_argument("--prompt", choices=["v1", "v2"], default="v1",
                     help="prompt version; results go to bench-3b-<version> so "
                          "versions never overwrite each other")
+    ap.add_argument("--num-ctx", type=int, default=8192,
+                    help="Ollama context window; non-default runs get their own "
+                         "results dir (bench-3b-<prompt>-ctx<N>k) so configurations "
+                         "never overwrite each other")
     args = ap.parse_args()
 
     prompt = (VLM_DIR / "prompts" / f"extract_{args.prompt}.md").read_text(encoding="utf-8")
-    results_dir = VLM_DIR / "eval" / "results" / f"bench-3b-{args.prompt}"
+    ctx_tag = "" if args.num_ctx == 8192 else f"-ctx{args.num_ctx // 1024}k"
+    results_dir = VLM_DIR / "eval" / "results" / f"bench-3b-{args.prompt}{ctx_tag}"
     grammar = relaxed_schema()
     results_dir.mkdir(parents=True, exist_ok=True)
     selection = select_pages(args.pages)
@@ -180,7 +187,7 @@ def main() -> int:
         meta_path = results_dir / f"{stem}.meta.json"
         print(f"[{i}/{len(budget)}] {entry['file']} ...", flush=True)
         try:
-            r = run_page(entry, prompt, grammar)
+            r = run_page(entry, prompt, grammar, args.num_ctx)
         except requests.RequestException as e:
             print(f"    ERROR {e}", flush=True)
             failures += 1
@@ -198,6 +205,7 @@ def main() -> int:
                 ("file", "model", "seconds", "eval_count", "image_size",
                  "parse_error", "box_audit", "contract_errors", "item_count")}
         meta["prompt"] = args.prompt
+        meta["num_ctx"] = args.num_ctx
         meta_path.write_text(json.dumps(meta, indent=2), encoding="utf-8")
 
         status = "PARSE-FAIL" if r["parsed"] is None else (

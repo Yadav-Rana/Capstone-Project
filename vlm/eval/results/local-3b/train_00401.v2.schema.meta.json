@@ -2,17 +2,29 @@
   "image": "train_00401.jpg",
   "model": "qwen2.5vl:3b",
   "mode": "schema",
-  "seconds": 337.5,
-  "eval_count": 2705,
-  "parse_error": "Expecting value: line 305 column 18 (char 7010)",
-  "box_audit": null,
+  "seconds": 743.8,
+  "eval_count": 3019,
+  "parse_error": null,
+  "box_audit": {
+    "boxes": 27,
+    "out_of_range": 0,
+    "unordered": 0,
+    "suspect_normalized": 0
+  },
   "contract_errors": [
-    "not a JSON object"
+    "items[0]: value '' but kind='medication' (only notes may lack a value; blank/placeholder is lacking)",
+    "items[1]: value '' but kind='medication' (only notes may lack a value; blank/placeholder is lacking)",
+    "items[2]: value '' but kind='medication' (only notes may lack a value; blank/placeholder is lacking)",
+    "items[3]: value '' but kind='medication' (only notes may lack a value; blank/placeholder is lacking)",
+    "items[4]: value '' but kind='medication' (only notes may lack a value; blank/placeholder is lacking)",
+    "items[12]: value '' but kind='medication' (only notes may lack a value; blank/placeholder is lacking)",
+    "items[14]: value '' but kind='medication' (only notes may lack a value; blank/placeholder is lacking)",
+    "items[25]: value '' but kind='medication' (only notes may lack a value; blank/placeholder is lacking)"
   ],
-  "item_count": null,
+  "item_count": 27,
   "prompt": "v2",
   "options": {
     "temperature": 0,
-    "num_ctx": 8192
+    "num_ctx": 16384
   }
 }
