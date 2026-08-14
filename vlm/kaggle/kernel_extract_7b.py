@@ -8,7 +8,9 @@ vlm/prompts/*.md); parsing, box normalization, and contract validation happen
 back in the repo (eval/ingest_remote_results.py), shared with the local 3B
 engine, so engines can never drift.
 
-Runs as a "script" kernel with GPU + internet (model download). On 2xT4 the
+Runs as a "script" kernel with GPU + internet (model download) - BOTH require
+a phone-verified Kaggle account or the kernel dies at the first network call
+(observed 2026-08-14: DNS failure on pip despite enable_internet). On 2xT4 the
 model shards fp16 across both GPUs via device_map=auto; on a single 16 GB GPU
 accelerate offloads the overflow to CPU (slower, still correct - greedy
 decoding either way, parity with the local engine's temperature 0).
@@ -25,14 +27,23 @@ import sys
 import time
 from pathlib import Path
 
-subprocess.run([sys.executable, "-m", "pip", "install", "-q",
-                "transformers>=4.49.0", "qwen-vl-utils", "accelerate"],
-               check=True)
+# Best-effort upgrade: Qwen2.5-VL needs transformers>=4.49. Kaggle's image
+# usually ships newer already, so a failed install (no internet before the
+# account is phone-verified) is a warning, not a death sentence - the model
+# download below is the real internet dependency.
+r = subprocess.run([sys.executable, "-m", "pip", "install", "-q",
+                    "transformers>=4.49.0", "accelerate"])
+if r.returncode:
+    print("WARNING: pip install failed - continuing with preinstalled "
+          "packages", flush=True)
 
 import torch  # noqa: E402
-from qwen_vl_utils import process_vision_info  # noqa: E402
+import transformers  # noqa: E402
+from PIL import Image  # noqa: E402
 from transformers import (AutoProcessor,  # noqa: E402
                           Qwen2_5_VLForConditionalGeneration)
+
+print(f"transformers {transformers.__version__}", flush=True)
 
 MODEL_ID = "Qwen/Qwen2.5-VL-7B-Instruct"
 PROMPT_VERSIONS = ["v2", "v1"]  # v2 first: it is the config being promoted
@@ -67,14 +78,15 @@ for version in PROMPT_VERSIONS:
         messages = [{
             "role": "user",
             "content": [
-                {"type": "image", "image": str(INPUT_DIR / "images" / page["file"])},
+                {"type": "image"},
                 {"type": "text", "text": prompts[version]},
             ],
         }]
         text = processor.apply_chat_template(
             messages, tokenize=False, add_generation_prompt=True)
-        image_inputs, video_inputs = process_vision_info(messages)
-        inputs = processor(text=[text], images=image_inputs, videos=video_inputs,
+        with Image.open(INPUT_DIR / "images" / page["file"]) as im:
+            image = im.convert("RGB")
+        inputs = processor(text=[text], images=[image],
                            padding=True, return_tensors="pt").to(model.device)
         with torch.inference_mode():
             out = model.generate(**inputs, max_new_tokens=MAX_NEW_TOKENS,
