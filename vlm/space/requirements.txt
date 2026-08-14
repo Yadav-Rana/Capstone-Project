@@ -1,0 +1,8 @@
+# ZeroGPU provides the CUDA runtime; torch ships with the Space image but is
+# pinned here so transformers resolves against a known version.
+torch
+transformers>=4.49.0     # first release with Qwen2.5-VL support
+accelerate
+qwen-vl-utils            # Qwen's image preprocessing helper
+spaces                   # @spaces.GPU decorator (preinstalled on ZeroGPU, pinned for local runs)
+gradio>=5.0
