@@ -486,3 +486,64 @@ next entry.
 
 Verified: fixture suite 10/10, note-item unit test, both runners compile and
 resume clean, v1 re-score changes only the two corrected metrics.
+
+## 2026-08-14 (later) — step 4b closed: v2+16k wins; verdict flipped by a deconfound
+
+The in-flight confirmation runs landed, plus one more experiment the results
+forced. Timeline: the train_01467 v1+16k control had died on 08-11 because
+**Ollama crashed mid-generation** and was later relaunched by the desktop app
+*without* `OLLAMA_MODELS` (server up, zero models — the README gotcha, third
+occurrence). Restarted properly, re-ran everything.
+
+**Confirmation runs (both loop pages, same 16384 ctx, only the prompt differs):**
+
+| page | v1+16k | v2+16k |
+|---|---|---|
+| train_01042 | loops to parse-fail, 11,396 tokens | 4 clean items, values exact |
+| train_01467 | converges but 45/45 items are empty-value line-transcriptions — **zero values** | **all 15 tests, 15/15 values exact vs GT**, 1,930 tokens |
+| train_00401 | (truncated at 8192 under both prompts) | completes, 27 items, 19/19 values exact |
+
+→ v1's failure mode is fully explained by its missing item definition. More
+context never fixes it; the v2 prompt does, on every page tried.
+
+**The deconfound that flipped the verdict:** train_00401 completing at 16k
+exposed that the v2 bench regression (recall 0.409, logged this morning) was
+measured at 8192 — where v2's *longer prompt* starves the output budget and
+dense pages truncate mid-JSON. That's a confound, not a prompt property.
+Added `--num-ctx` to `benchmark.py` (per-config results dirs,
+`bench-3b-<prompt>-ctx<N>k`) and re-ran the same 3 stride pages at v2+16k:
+
+| metric (3 stride pages) | v1@8192 | v2@8192 | **v2@16384** |
+|---|---|---|---|
+| mined_pair_recall | 0.591 | 0.409 | **0.818** |
+| gt_decimal_coverage | — | — | 0.792 |
+| value_grounded_rate | 1.00 | — | 0.974 |
+| value_unit_leak_rate | ~0.08 | 0.95 | 0.487 |
+| contract-valid pages | 1/3 | 0/3 | 0/3 |
+
+**Verdict:** v2+16k is the better config on 3B by a wide margin — the decision
+rule's "a few points" bar is cleared at +23 recall points — and it eliminates
+the catastrophic failure mode entirely. What 3B still cannot do is *format
+discipline*: units leak into value on ~half the items, `kind` collapses to
+`medication`, ranges sit unsplit in `ref_low`, dense pages sprout junk
+empty-value header items (31 on train_00401 — the NOT-items list is read as
+"transcribe headers with empty values", the exact opposite of intent), and one
+hallucination candidate appeared (PCV "29.8%" on train_00188, val-grounded
+1.00 → 0.974). 0 contract-valid pages under v2. That's model capacity, not
+prompt fixable — exactly the step-5 question. **Config carried to 7B: prompt
+v2 + num_ctx 16384.**
+
+Loose ends, on record: (a) v2@16k bench covers 3 of 12 stride pages — extend
+with plain `benchmark.py --prompt v2 --num-ctx 16384` invocations when CPU
+time is cheap; (b) train_00401 emitted 27 items in the standalone runner but
+50 in the bench run at identical config+temperature 0 — Ollama generation is
+not bit-reproducible across server restarts; treat single-page numbers as
+indicative, aggregates as the signal; (c) a possible v3 (= v1's terse format
+section + v2's item definition) might recover v1's cleanliness on dense pages
+— deliberately NOT run on 3B; if 7B shows the same unit-leak pattern, test it
+there.
+
+Everything committed as work landed (user authorized commit-as-you-go
+2026-08-14): dd8b8ca scorer honesty, f2c657b prompt v2 + plumbing, 0328d4f v2
+bench + deconfound results, 97b98f5 confirmation runs + benchmark --num-ctx,
+5aaa9df v1 control, 02e2a8d v2@16k deconfound bench. Not pushed.

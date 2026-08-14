@@ -8,7 +8,7 @@ Gemini — must satisfy, so the backend never depends on a specific model.
 
 Design and rationale live in [`PLAN.md`](PLAN.md); the dated process record is
 [`../logs/worklog.md`](../logs/worklog.md). This README is just the "make it
-run on a fresh machine" path, current as of step 4 (scored 3B baseline).
+run on a fresh machine" path, current as of step 4b (prompt v2 benchmarked).
 
 ## Layout
 
@@ -18,8 +18,10 @@ vlm/
                + adapter.py (relaxed grammar + box normalization, shared by
                every runner) + fixtures/ (hand-labeled valid pages,
                rule-breaking invalid ones)
-  prompts/     extract_v1.md — sent verbatim by every engine; frozen once
-               benchmarked (changes fork to v2, see prompts/README.md)
+  prompts/     extract_v1.md, extract_v2.md — sent verbatim by every engine;
+               frozen once benchmarked (changes fork to the next version,
+               see prompts/README.md). v2 adds an item definition +
+               NOT-items list and documents boxes as native pixel space.
   local/       run_extract.py — single-page runner for the local Ollama engine
   eval/        extract_lab_reports.py (build the benchmark set)
                benchmark.py (mini-benchmark runner, resumable)
@@ -103,39 +105,53 @@ Optional handwriting stress set: Kaggle
 ```powershell
 uv run python local/run_extract.py eval/data/lab-reports/test_00003.jpg
 uv run python local/run_extract.py --mode schema eval/data/lab-reports/test_00003.jpg
+uv run python local/run_extract.py --prompt v2 --num-ctx 16384 --mode schema eval/data/lab-reports/train_01467.jpg
 ```
 
 Modes: `plain` (parse whatever comes back), `json` (Ollama JSON grammar),
 `schema` (contract grammar with the box range cap stripped — **fixes all
-structural errors**, use it; remaining failures are semantic). Parsed output
-goes through the adapter (`contract/adapter.py`: pixel boxes → contract 0–1000
-space) and is then validated against the contract; the verdict is printed.
-Outputs land in `eval/results/local-3b/` as `<page>.<mode>.json` / `.raw.txt`
+structural errors**, use it; remaining failures are semantic). `--prompt`
+picks the prompt version (default v1; filenames get a `.v2.` segment so
+versions never overwrite — legacy un-versioned files are all v1); `--num-ctx`
+sets the context window. Parsed output goes through the adapter
+(`contract/adapter.py`: pixel boxes → contract 0–1000 space) and is then
+validated against the contract; the verdict is printed. Outputs land in
+`eval/results/local-3b/` as `<page>.<prompt>.<mode>.json` / `.raw.txt`
 / `.meta.json`.
 
 Expectations calibrated on real pages (worklog 2026-08-04): printed text
 transcribes with zero digit errors; handwritten pages fail almost totally at 3B
-(that's 7B/Gemini territory); `num_ctx` is already set to 8192 because the
-default 4k overflows with an image attached.
+(that's 7B/Gemini territory); `num_ctx` defaults to 8192 because the default
+4k overflows with an image attached — but **v2's longer prompt needs 16384**
+or dense pages truncate mid-JSON (worklog 2026-08-14).
 
 ## 5. Run the mini-benchmark
 
 ```powershell
-uv run python eval/benchmark.py         # runs the next 3 outstanding pages
-uv run python eval/score_benchmark.py   # scores whatever results exist — no model, free
+uv run python eval/benchmark.py         # runs the next 3 outstanding pages (v1 @ 8192)
+uv run python eval/benchmark.py --prompt v2 --num-ctx 16384   # the v2 config
+uv run python eval/score_benchmark.py --dir eval/results/bench-3b-v2-ctx16k
 ```
 
 The runner stride-samples pages from `manifest.jsonl` (deterministic, spans the
 whole set), extracts them exactly the way a production engine would (relaxed
 grammar → adapter → contract validation), and is resumable: already-done pages
 are skipped, `--limit` caps pages per invocation (default 3; a page takes 5–15
-min on CPU). The scorer needs no model and re-runs free; it writes
-`eval/results/bench-3b-v1/report.json` with per-page rows plus aggregate rates
+min on CPU). Each `--prompt`/`--num-ctx` configuration gets its own results
+dir (`bench-3b-<prompt>[-ctx<N>k]`) so runs never overwrite each other. The
+scorer needs no model and re-runs free; point `--dir` at any bench dir and it
+writes that dir's `report.json` with per-page rows plus aggregate rates
 (grounding, recall, flag/unit leaks, decimal coverage).
 
-Baseline to beat (12 pages, prompt v1, 2026-08-10): `value_grounded_rate 1.00`
-(no invented values), `items_with_a_value_rate 0.61`, `mined_pair_recall 0.60`
-— details in the worklog.
+Reference numbers (details in the worklog):
+- **v1 @ 8192, 12 pages (2026-08-10):** `value_grounded_rate 1.00` (no invented
+  values), `items_with_a_value_rate 0.61`, `mined_pair_recall 0.60`,
+  `gt_decimal_coverage 0.65`.
+- **v2 @ 16384, 3-page deconfound (2026-08-14):** `mined_pair_recall 0.818`
+  vs v1's 0.591 on the same pages — v2 fully recovers the pages v1 loses to
+  repetition loops — but `value_grounded_rate 0.974`, unit leaked into value
+  on ~half the items, and junk empty-value items on dense pages. v2 **requires**
+  `--num-ctx 16384`; at 8192 it truncates and scores worse than v1.
 
 ## 6. Eyeball the boxes
 
@@ -174,8 +190,8 @@ suite.
 | 2. Prompt v1 (`prompts/extract_v1.md`) | ✅ done |
 | 3. Local 3B engine (`local/run_extract.py`) | ✅ done |
 | 4. Mini-benchmark vs `manifest.jsonl` (`eval/benchmark.py`) | ✅ done — 12-page 3B baseline scored |
-| 4b. Prompt v2 (fork of v1: headers, flag/unit leaks, ref splits) | next |
-| 5. ZeroGPU 7B Space (`space/`) | planned |
+| 4b. Prompt v2 + `num_ctx` experiment | ✅ done — v2+16k kills the repetition loops (recall 0.82 vs 0.59); format discipline still 7B territory |
+| 5. ZeroGPU 7B Space (`space/`) | next |
 | 6. Three-engine parity test | planned |
 
 Conventions that bite if you don't know them: **never edit a benchmarked
