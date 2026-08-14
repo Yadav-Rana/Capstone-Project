@@ -1,0 +1,33 @@
+{
+  "file": "train_01467.jpg",
+  "model": "Qwen/Qwen2.5-VL-7B-Instruct",
+  "seconds": 330.0,
+  "eval_count": 2684,
+  "image_size": [
+    1653,
+    2339
+  ],
+  "parse_error": null,
+  "box_space": [
+    840,
+    1176
+  ],
+  "box_audit": {
+    "boxes": 21,
+    "out_of_range": 0,
+    "unordered": 0,
+    "suspect_normalized": 21
+  },
+  "contract_errors": [
+    "items/4: 'ref_high' is a required property",
+    "items/5: 'ref_high' is a required property",
+    "items/6: 'ref_high' is a required property",
+    "items/7: 'ref_high' is a required property",
+    "items/8: 'ref_high' is a required property",
+    "items/9: 'ref_high' is a required property"
+  ],
+  "item_count": 21,
+  "prompt": "v2",
+  "fenced": true,
+  "engine": "kaggle-7b"
+}

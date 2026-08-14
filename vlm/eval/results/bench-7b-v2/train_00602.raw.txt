@@ -1,0 +1,81 @@
+```json
+{
+  "contract_version": "1.0",
+  "page": {
+    "index": 1,
+    "source": "scan",
+    "lab_name": "ISHWAR MULTI SPECIALITY HOSPITAL LAB",
+    "report_date": "03/Apr/2025"
+  },
+  "items": [
+    {
+      "kind": "lab_test",
+      "name": "ALKALINE PHOSPHATASE",
+      "value": "112.00",
+      "unit": "U/L",
+      "ref_low": "56.0",
+      "ref_high": "119.0",
+      "box": [100, 378, 792, 400],
+      "confidence": 1.0,
+      "raw_text": "ALKALINE PHOSPHATASE\nMethod: AMP\nValue: 112.00\nUnit: U/L\nBio Ref.Interval: 56.0 - 119.0"
+    },
+    {
+      "kind": "lab_test",
+      "name": "TOTAL PROTEIN",
+      "value": "7.22",
+      "unit": "g/dl",
+      "ref_low": "6.4",
+      "ref_high": "8.3",
+      "box": [100, 416, 792, 438],
+      "confidence": 1.0,
+      "raw_text": "TOTAL PROTEIN\nMethod: BIURET\nValue: 7.22\nUnit: g/dl\nBio Ref.Interval: 6.4 - 8.3"
+    },
+    {
+      "kind": "lab_test",
+      "name": "ALBUMIN",
+      "value": "3.65",
+      "unit": "g/dl",
+      "ref_low": "3.2",
+      "ref_high": "4.6",
+      "box": [100, 454, 792, 476],
+      "confidence": 1.0,
+      "raw_text": "ALBUMIN\nMethod: Bromocresol Green\nValue: 3.65\nUnit: g/dl\nBio Ref.Interval: 3.2 - 4.6"
+    },
+    {
+      "kind": "lab_test",
+      "name": "CREATININE",
+      "value": "0.98",
+      "unit": "mg/dl",
+      "ref_low": "0.7",
+      "ref_high": "1.4",
+      "box": [100, 492, 792, 514],
+      "confidence": 1.0,
+      "raw_text": "CREATININE\nMethod: Kinetic Alkaline Picrate (Jaffe Reaction)\nValue: 0.98\nUnit: mg/dl\nBio Ref.Interval: 0.7 - 1.4"
+    },
+    {
+      "kind": "lab_test",
+      "name": "BLOOD UREA",
+      "value": "45.20",
+      "unit": "mg/dl",
+      "ref_low": "18.0",
+      "ref_high": "55.0",
+      "box": [100, 530, 792, 552],
+      "confidence": 1.0,
+      "raw_text": "BLOOD UREA\nMethod: GLDH-UREASE\nValue: 45.20\nUnit: mg/dl\nBio Ref.Interval: 18.0 - 55.0"
+    },
+    {
+      "kind": "lab_test",
+      "name": "URIC ACID",
+      "value": "4.18",
+      "unit": "mg/dl",
+      "ref_low": "3.5",
+      "ref_high": "7.2",
+      "box": [100, 568, 792, 590],
+      "confidence": 1.0,
+      "raw_text": "URIC ACID\nMethod: URICASE\nValue: 4.18\nUnit: mg/dl\nBio Ref.Interval: 3.5 - 7.2"
+    }
+  ],
+  "item_count_claimed": 6,
+  "warnings": []
+}
+```

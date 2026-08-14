@@ -1,0 +1,29 @@
+{
+  "contract_version": "1.0",
+  "page": {
+    "index": 1,
+    "source": "scan",
+    "lab_name": "DEPARTMENT OF BIOCHEMISTRY",
+    "report_date": "25-APR-2025"
+  },
+  "items": [
+    {
+      "kind": "lab_test",
+      "name": "SUGAR DONE IN PLASMA. UREA CREATININE SODIUM POTASSIUM CHLORIDE ARE DONE IN SERUM.",
+      "value": "135",
+      "unit": "mEq/L",
+      "ref_low": "136",
+      "ref_high": "145",
+      "box": [
+        115,
+        446,
+        859,
+        488
+      ],
+      "confidence": 0.9,
+      "raw_text": "SUGAR DONE IN PLASMA. UREA CREATININE SODIUM POTASSIUM CHLORIDE ARE DONE IN SERUM. 135* Adult: 136 - 145 mEq/L"
+    }
+  ],
+  "item_count_claimed": 1,
+  "warnings": []
+}

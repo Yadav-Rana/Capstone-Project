@@ -1,0 +1,28 @@
+{
+  "file": "train_01671.jpg",
+  "model": "Qwen/Qwen2.5-VL-7B-Instruct",
+  "seconds": 259.5,
+  "eval_count": 2185,
+  "image_size": [
+    1598,
+    2306
+  ],
+  "parse_error": null,
+  "box_space": [
+    812,
+    1176
+  ],
+  "box_audit": {
+    "boxes": 17,
+    "out_of_range": 0,
+    "unordered": 0,
+    "suspect_normalized": 17
+  },
+  "contract_errors": [
+    "items[9]: value 'null' does not appear in raw_text 'KIDNEY FUNCTION TEST (RFT)' (evidence gate)"
+  ],
+  "item_count": 17,
+  "prompt": "v2",
+  "fenced": true,
+  "engine": "kaggle-7b"
+}

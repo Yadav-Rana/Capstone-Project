@@ -1,0 +1,26 @@
+{
+  "file": "train_00764.jpg",
+  "model": "Qwen/Qwen2.5-VL-7B-Instruct",
+  "seconds": 211.2,
+  "eval_count": 1809,
+  "image_size": [
+    1650,
+    2337
+  ],
+  "parse_error": null,
+  "box_space": [
+    840,
+    1176
+  ],
+  "box_audit": {
+    "boxes": 13,
+    "out_of_range": 0,
+    "unordered": 0,
+    "suspect_normalized": 13
+  },
+  "contract_errors": [],
+  "item_count": 13,
+  "prompt": "v2",
+  "fenced": true,
+  "engine": "kaggle-7b"
+}

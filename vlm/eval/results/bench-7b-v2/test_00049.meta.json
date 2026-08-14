@@ -1,0 +1,26 @@
+{
+  "file": "test_00049.jpg",
+  "model": "Qwen/Qwen2.5-VL-7B-Instruct",
+  "seconds": 173.1,
+  "eval_count": 1506,
+  "image_size": [
+    1654,
+    2338
+  ],
+  "parse_error": null,
+  "box_space": [
+    840,
+    1176
+  ],
+  "box_audit": {
+    "boxes": 11,
+    "out_of_range": 0,
+    "unordered": 0,
+    "suspect_normalized": 0
+  },
+  "contract_errors": [],
+  "item_count": 11,
+  "prompt": "v2",
+  "fenced": true,
+  "engine": "kaggle-7b"
+}

@@ -1,0 +1,573 @@
+{
+  "contract_version": "1.0",
+  "page": {
+    "index": 1,
+    "source": "scan",
+    "lab_name": "SWASTIK HOSPITAL",
+    "report_date": "null"
+  },
+  "items": [
+    {
+      "kind": "lab_test",
+      "name": "CONJUGATED (D. Bilirubin)",
+      "value": "0.23",
+      "unit": "mg/dl",
+      "ref_low": "0.00 - 0.25",
+      "ref_high": "null",
+      "box": [
+        123,
+        296,
+        616,
+        315
+      ],
+      "confidence": 1.0,
+      "raw_text": "CONJUGATED (D. Bilirubin) 0.23 mg/dl 0.00 - 0.25"
+    },
+    {
+      "kind": "lab_test",
+      "name": "UNCONJUGATED (I.D.Bilirubin)",
+      "value": "0.58",
+      "unit": "mg/dl",
+      "ref_low": "0.00 - 0.70",
+      "ref_high": "null",
+      "box": [
+        123,
+        315,
+        616,
+        333
+      ],
+      "confidence": 1.0,
+      "raw_text": "UNCONJUGATED (I.D.Bilirubin) 0.58 mg/dl 0.00 - 0.70"
+    },
+    {
+      "kind": "lab_test",
+      "name": "SGOT",
+      "value": "25.0",
+      "unit": "IU/L",
+      "ref_low": "0 - 32",
+      "ref_high": "null",
+      "box": [
+        123,
+        333,
+        616,
+        352
+      ],
+      "confidence": 1.0,
+      "raw_text": "SGOT 25.0 IU/L 0 - 32"
+    },
+    {
+      "kind": "lab_test",
+      "name": "SGPT",
+      "value": "32.0",
+      "unit": "IU/L",
+      "ref_low": "0.0 - 33.0",
+      "ref_high": "null",
+      "box": [
+        123,
+        352,
+        616,
+        371
+      ],
+      "confidence": 1.0,
+      "raw_text": "SGPT 32.0 IU/L 0.0 - 33.0"
+    },
+    {
+      "kind": "lab_test",
+      "name": "ALKALINE PHOSPHATASE",
+      "value": "98.6",
+      "unit": "U/L",
+      "ref_low": "42.0 - 103.0",
+      "ref_high": "null",
+      "box": [
+        123,
+        371,
+        616,
+        389
+      ],
+      "confidence": 1.0,
+      "raw_text": "ALKALINE PHOSPHATASE 98.6 U/L 42.0 - 103.0"
+    },
+    {
+      "kind": "lab_test",
+      "name": "TOTAL PROTEIN",
+      "value": "6.85",
+      "unit": "gm/dl",
+      "ref_low": "6.4 - 8.3",
+      "ref_high": "null",
+      "box": [
+        123,
+        389,
+        616,
+        408
+      ],
+      "confidence": 1.0,
+      "raw_text": "TOTAL PROTEIN 6.85 gm/dl 6.4 - 8.3"
+    },
+    {
+      "kind": "lab_test",
+      "name": "ALBUMIN",
+      "value": "3.90",
+      "unit": "gm/dl",
+      "ref_low": "3.5 - 4.8",
+      "ref_high": "null",
+      "box": [
+        123,
+        408,
+        616,
+        427
+      ],
+      "confidence": 1.0,
+      "raw_text": "ALBUMIN 3.90 gm/dl 3.5 - 4.8"
+    },
+    {
+      "kind": "lab_test",
+      "name": "GLOBULIN",
+      "value": "2.95",
+      "unit": "gm/dl",
+      "ref_low": "2.3 - 3.5",
+      "ref_high": "null",
+      "box": [
+        123,
+        427,
+        616,
+        446
+      ],
+      "confidence": 1.0,
+      "raw_text": "GLOBULIN 2.95 gm/dl 2.3 - 3.5"
+    },
+    {
+      "kind": "lab_test",
+      "name": "A/G RATIO",
+      "value": "1.322",
+      "unit": "null",
+      "ref_low": "null",
+      "ref_high": "null",
+      "box": [
+        123,
+        446,
+        616,
+        464
+      ],
+      "confidence": 1.0,
+      "raw_text": "A/G RATIO 1.322"
+    },
+    {
+      "kind": "lab_test",
+      "name": "KIDNEY FUNCTION TEST (RFT)",
+      "value": "null",
+      "unit": "null",
+      "ref_low": "null",
+      "ref_high": "null",
+      "box": [
+        123,
+        505,
+        616,
+        524
+      ],
+      "confidence": 1.0,
+      "raw_text": "KIDNEY FUNCTION TEST (RFT)"
+    },
+    {
+      "kind": "lab_test",
+      "name": "BLOOD UREA",
+      "value": "28.9",
+      "unit": "mg /dl",
+      "ref_low": "15.0 - 45.0",
+      "ref_high": "null",
+      "box": [
+        123,
+        524,
+        616,
+        543
+      ],
+      "confidence": 1.0,
+      "raw_text": "BLOOD UREA 28.9 mg /dl 15.0 - 45.0"
+    },
+    {
+      "kind": "lab_test",
+      "name": "SERUM CREATININE",
+      "value": "0.84",
+      "unit": "mg%",
+      "ref_low": "0.7 - 1.4",
+      "ref_high": "null",
+      "box": [
+        123,
+        543,
+        616,
+        561
+      ],
+      "confidence": 1.0,
+      "raw_text": "SERUM CREATININE 0.84 mg% 0.7 - 1.4"
+    },
+    {
+      "kind": "lab_test",
+      "name": "SERUM URIC ACID",
+      "value": "5.01",
+      "unit": "mg%",
+      "ref_low": "4.0 - 7.2",
+      "ref_high": "null",
+      "box": [
+        123,
+        561,
+        616,
+        580
+      ],
+      "confidence": 1.0,
+      "raw_text": "SERUM URIC ACID 5.01 mg% 4.0 - 7.2"
+    },
+    {
+      "kind": "lab_test",
+      "name": "BLOOD UREA NITROGEN (BUN)",
+      "value": "13.505",
+      "unit": "mg%",
+      "ref_low": "6.0 - 20.0",
+      "ref_high": "null",
+      "box": [
+        123,
+        580,
+        616,
+        599
+      ],
+      "confidence": 1.0,
+      "raw_text": "BLOOD UREA NITROGEN (BUN) 13.505 mg% 6.0 - 20.0"
+    },
+    {
+      "kind": "lab_test",
+      "name": "SODIUM",
+      "value": "139.8",
+      "unit": "mmol/L",
+      "ref_low": "135.0 - 145.0",
+      "ref_high": "null",
+      "box": [
+        123,
+        599,
+        616,
+        617
+      ],
+      "confidence": 1.0,
+      "raw_text": "SODIUM 139.8 mmol/L 135.0 - 145.0"
+    },
+    {
+      "kind": "lab_test",
+      "name": "POTASSIUM",
+      "value": "4.02",
+      "unit": "mmol/L",
+      "ref_low": "3.5 - 5.5",
+      "ref_high": "null",
+      "box": [
+        123,
+        617,
+        616,
+        636
+      ],
+      "confidence": 1.0,
+      "raw_text": "POTASSIUM 4.02 mmol/L 3.5 - 5.5"
+    },
+    {
+      "kind": "lab_test",
+      "name": "CHLORIDE",
+      "value": "101.6",
+      "unit": "mmol/L",
+      "ref_low": "98.0 - 110.0",
+      "ref_high": "null",
+      "box": [
+        123,
+        636,
+        616,
+        655
+      ],
+      "confidence": 1.0,
+      "raw_text": "CHLORIDE 101.6 mmol/L 98.0 - 110.0"
+    },
+    {
+      "kind": "lab_test",
+      "name": "Dr. Yogesh Kumar Chahar",
+      "value": "null",
+      "unit": "null",
+      "ref_low": "null",
+      "ref_high": "null",
+      "box": [
+        308,
+        743,
+        616,
+        762
+      ],
+      "confidence": 1.0,
+      "raw_text": "Dr. Yogesh Kumar Chahar"
+    },
+    {
+      "kind": "lab_test",
+      "name": "MD",
+      "value": "null",
+      "unit": "null",
+      "ref_low": "null",
+      "ref_high": "null",
+      "box": [
+        308,
+        762,
+        616,
+        781
+      ],
+      "confidence": 1.0,
+      "raw_text": "MD"
+    },
+    {
+      "kind": "lab_test",
+      "name": "DMC No. R/06131",
+      "value": "null",
+      "unit": "null",
+      "ref_low": "null",
+      "ref_high": "null",
+      "box": [
+        308,
+        781,
+        616,
+        799
+      ],
+      "confidence": 1.0,
+      "raw_text": "DMC No. R/06131"
+    },
+    {
+      "kind": "lab_test",
+      "name": "Dr. Gunjan Nain",
+      "value": "null",
+      "unit": "null",
+      "ref_low": "null",
+      "ref_high": "null",
+      "box": [
+        677,
+        743,
+        985,
+        762
+      ],
+      "confidence": 1.0,
+      "raw_text": "Dr. Gunjan Nain"
+    },
+    {
+      "kind": "lab_test",
+      "name": "MEB",
+      "value": "null",
+      "unit": "null",
+      "ref_low": "null",
+      "ref_high": "null",
+      "box": [
+        677,
+        762,
+        985,
+        781
+      ],
+      "confidence": 1.0,
+      "raw_text": "MEB"
+    },
+    {
+      "kind": "lab_test",
+      "name": "DMC/R/10211",
+      "value": "null",
+      "unit": "null",
+      "ref_low": "null",
+      "ref_high": "null",
+      "box": [
+        677,
+        781,
+        985,
+        799
+      ],
+      "confidence": 1.0,
+      "raw_text": "DMC/R/10211"
+    },
+    {
+      "kind": "lab_test",
+      "name": "TECHNICIAN",
+      "value": "null",
+      "unit": "null",
+      "ref_low": "null",
+      "ref_high": "null",
+      "box": [
+        74,
+        799,
+        246,
+        818
+      ],
+      "confidence": 1.0,
+      "raw_text": "TECHNICIAN"
+    },
+    {
+      "kind": "lab_test",
+      "name": "On Panel :",
+      "value": "null",
+      "unit": "null",
+      "ref_low": "null",
+      "ref_high": "null",
+      "box": [
+        74,
+        867,
+        246,
+        886
+      ],
+      "confidence": 1.0,
+      "raw_text": "On Panel :"
+    },
+    {
+      "kind": "lab_test",
+      "name": "Haryana Government",
+      "value": "null",
+      "unit": "null",
+      "ref_low": "null",
+      "ref_high": "null",
+      "box": [
+        74,
+        886,
+        246,
+        905
+      ],
+      "confidence": 1.0,
+      "raw_text": "Haryana Government"
+    },
+    {
+      "kind": "lab_test",
+      "name": "Delhi Government",
+      "value": "null",
+      "unit": "null",
+      "ref_low": "null",
+      "ref_high": "null",
+      "box": [
+        74,
+        905,
+        246,
+        923
+      ],
+      "confidence": 1.0,
+      "raw_text": "Delhi Government"
+    },
+    {
+      "kind": "lab_test",
+      "name": "Delhi Jal Board",
+      "value": "null",
+      "unit": "null",
+      "ref_low": "null",
+      "ref_high": "null",
+      "box": [
+        74,
+        923,
+        246,
+        942
+      ],
+      "confidence": 1.0,
+      "raw_text": "Delhi Jal Board"
+    },
+    {
+      "kind": "lab_test",
+      "name": "All TPA & Insurance",
+      "value": "null",
+      "unit": "null",
+      "ref_low": "null",
+      "ref_high": "null",
+      "box": [
+        74,
+        942,
+        246,
+        961
+      ],
+      "confidence": 1.0,
+      "raw_text": "All TPA & Insurance"
+    },
+    {
+      "kind": "lab_test",
+      "name": "NOT FOR MEDICO LEGAL PURPOSE",
+      "value": "null",
+      "unit": "null",
+      "ref_low": "null",
+      "ref_high": "null",
+      "box": [
+        308,
+        942,
+        616,
+        961
+      ],
+      "confidence": 1.0,
+      "raw_text": "NOT FOR MEDICO LEGAL PURPOSE"
+    },
+    {
+      "kind": "lab_test",
+      "name": "3D/4D Ultrasound",
+      "value": "null",
+      "unit": "null",
+      "ref_low": "null",
+      "ref_high": "null",
+      "box": [
+        800,
+        905,
+        985,
+        923
+      ],
+      "confidence": 1.0,
+      "raw_text": "3D/4D Ultrasound"
+    },
+    {
+      "kind": "lab_test",
+      "name": "Color Doppler",
+      "value": "null",
+      "unit": "null",
+      "ref_low": "null",
+      "ref_high": "null",
+      "box": [
+        800,
+        923,
+        985,
+        942
+      ],
+      "confidence": 1.0,
+      "raw_text": "Color Doppler"
+    },
+    {
+      "kind": "lab_test",
+      "name": "CT-Scan",
+      "value": "null",
+      "unit": "null",
+      "ref_low": "null",
+      "ref_high": "null",
+      "box": [
+        800,
+        942,
+        985,
+        961
+      ],
+      "confidence": 1.0,
+      "raw_text": "CT-Scan"
+    },
+    {
+      "kind": "lab_test",
+      "name": "Digital X-Ray",
+      "value": "null",
+      "unit": "null",
+      "ref_low": "null",
+      "ref_high": "null",
+      "box": [
+        800,
+        961,
+        985,
+        980
+      ],
+      "confidence": 1.0,
+      "raw_text": "Digital X-Ray"
+    },
+    {
+      "kind": "lab_test",
+      "name": "Computerised Lab",
+      "value": "null",
+      "unit": "null",
+      "ref_low": "null",
+      "ref_high": "null",
+      "box": [
+        800,
+        980,
+        985,
+        998
+      ],
+      "confidence": 1.0,
+      "raw_text": "Computerised Lab"
+    }
+  ],
+  "item_count_claimed": 37,
+  "warnings": []
+}

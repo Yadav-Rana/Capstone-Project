@@ -1,0 +1,46 @@
+{
+  "file": "train_01671.jpg",
+  "model": "Qwen/Qwen2.5-VL-7B-Instruct",
+  "seconds": 497.1,
+  "eval_count": 4017,
+  "image_size": [
+    1598,
+    2306
+  ],
+  "parse_error": null,
+  "box_space": [
+    812,
+    1176
+  ],
+  "box_audit": {
+    "boxes": 35,
+    "out_of_range": 0,
+    "unordered": 0,
+    "suspect_normalized": 0
+  },
+  "contract_errors": [
+    "items[9]: value 'null' does not appear in raw_text 'KIDNEY FUNCTION TEST (RFT)' (evidence gate)",
+    "items[17]: value 'null' does not appear in raw_text 'Dr. Yogesh Kumar Chahar' (evidence gate)",
+    "items[18]: value 'null' does not appear in raw_text 'MD' (evidence gate)",
+    "items[19]: value 'null' does not appear in raw_text 'DMC No. R/06131' (evidence gate)",
+    "items[20]: value 'null' does not appear in raw_text 'Dr. Gunjan Nain' (evidence gate)",
+    "items[21]: value 'null' does not appear in raw_text 'MEB' (evidence gate)",
+    "items[22]: value 'null' does not appear in raw_text 'DMC/R/10211' (evidence gate)",
+    "items[23]: value 'null' does not appear in raw_text 'TECHNICIAN' (evidence gate)",
+    "items[24]: value 'null' does not appear in raw_text 'On Panel :' (evidence gate)",
+    "items[25]: value 'null' does not appear in raw_text 'Haryana Government' (evidence gate)",
+    "items[26]: value 'null' does not appear in raw_text 'Delhi Government' (evidence gate)",
+    "items[27]: value 'null' does not appear in raw_text 'Delhi Jal Board' (evidence gate)",
+    "items[28]: value 'null' does not appear in raw_text 'All TPA & Insurance' (evidence gate)",
+    "items[29]: value 'null' does not appear in raw_text 'NOT FOR MEDICO LEGAL PURPOSE' (evidence gate)",
+    "items[30]: value 'null' does not appear in raw_text '3D/4D Ultrasound' (evidence gate)",
+    "items[31]: value 'null' does not appear in raw_text 'Color Doppler' (evidence gate)",
+    "items[32]: value 'null' does not appear in raw_text 'CT-Scan' (evidence gate)",
+    "items[33]: value 'null' does not appear in raw_text 'Digital X-Ray' (evidence gate)",
+    "items[34]: value 'null' does not appear in raw_text 'Computerised Lab' (evidence gate)"
+  ],
+  "item_count": 35,
+  "prompt": "v1",
+  "fenced": true,
+  "engine": "kaggle-7b"
+}

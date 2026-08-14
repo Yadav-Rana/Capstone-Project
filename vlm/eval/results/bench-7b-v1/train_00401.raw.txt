@@ -1,0 +1,334 @@
+```json
+{
+  "contract_version": "1.0",
+  "page": {
+    "index": 1,
+    "source": "scan",
+    "lab_name": "Vishesh Jupiter Hospital",
+    "report_date": "09:25:42 AM"
+  },
+  "items": [
+    {
+      "kind": "lab_test",
+      "name": "Hemoglobin",
+      "value": "16.0",
+      "unit": "g/dL",
+      "ref_low": "13.00 - 17.00",
+      "ref_high": null,
+      "box": [100, 340, 820, 360],
+      "confidence": 1.0,
+      "raw_text": "Hemoglobin Cyanide free 16.0 g/dL 13.00 - 17.00"
+    },
+    {
+      "kind": "lab_test",
+      "name": "Red Cell Count",
+      "value": "5.13",
+      "unit": "10^6/ul",
+      "ref_low": "4.50 - 5.50",
+      "ref_high": null,
+      "box": [100, 360, 820, 380],
+      "confidence": 1.0,
+      "raw_text": "Red Cell Count Flowcytometry 5.13 10^6/ul 4.50 - 5.50"
+    },
+    {
+      "kind": "lab_test",
+      "name": "Hematocrit",
+      "value": "47.7",
+      "unit": "%",
+      "ref_low": "40.00 - 50.00",
+      "ref_high": null,
+      "box": [100, 380, 820, 400],
+      "confidence": 1.0,
+      "raw_text": "Hematocrit Calculated 47.7 % 40.00 - 50.00"
+    },
+    {
+      "kind": "lab_test",
+      "name": "MCV",
+      "value": "93.1",
+      "unit": "fl",
+      "ref_low": "83.00 - 101.00",
+      "ref_high": null,
+      "box": [100, 400, 820, 420],
+      "confidence": 1.0,
+      "raw_text": "MCV Calculated 93.1 fl 83.00 - 101.00"
+    },
+    {
+      "kind": "lab_test",
+      "name": "MCH",
+      "value": "31.3",
+      "unit": "pg",
+      "ref_low": "27.00 - 32.00",
+      "ref_high": null,
+      "box": [100, 420, 820, 440],
+      "confidence": 1.0,
+      "raw_text": "MCH Calculated 31.3 pg 27.00 - 32.00"
+    },
+    {
+      "kind": "lab_test",
+      "name": "MCHC",
+      "value": "33.6",
+      "unit": "g/dL",
+      "ref_low": "31.50 - 34.50",
+      "ref_high": null,
+      "box": [100, 440, 820, 460],
+      "confidence": 1.0,
+      "raw_text": "MCHC Calculated 33.6 g/dL 31.50 - 34.50"
+    },
+    {
+      "kind": "lab_test",
+      "name": "RDW",
+      "value": "13.2",
+      "unit": "%",
+      "ref_low": "11.50 - 14.50",
+      "ref_high": null,
+      "box": [100, 460, 820, 480],
+      "confidence": 1.0,
+      "raw_text": "RDW Calculated 13.2 % 11.50 - 14.50"
+    },
+    {
+      "kind": "lab_test",
+      "name": "WBC Count",
+      "value": "5.31",
+      "unit": "10^3/uL",
+      "ref_low": "4.00 - 10.00",
+      "ref_high": null,
+      "box": [100, 480, 820, 500],
+      "confidence": 1.0,
+      "raw_text": "WBC Count Flowcytometry 5.31 10^3/uL 4.00 - 10.00"
+    },
+    {
+      "kind": "lab_test",
+      "name": "Diff. WBC Count",
+      "value": null,
+      "unit": "%",
+      "ref_low": null,
+      "ref_high": null,
+      "box": [100, 500, 820, 520],
+      "confidence": 1.0,
+      "raw_text": "Diff. WBC Count"
+    },
+    {
+      "kind": "lab_test",
+      "name": "Neutrophils",
+      "value": "54",
+      "unit": "%",
+      "ref_low": "40.00 - 80.00",
+      "ref_high": null,
+      "box": [100, 520, 820, 540],
+      "confidence": 1.0,
+      "raw_text": "Neutrophils Flowcytometry 54 % 40.00 - 80.00"
+    },
+    {
+      "kind": "lab_test",
+      "name": "Lymphocytes",
+      "value": "41",
+      "unit": "%",
+      "ref_low": "20.00 - 40.00",
+      "ref_high": null,
+      "box": [100, 540, 820, 560],
+      "confidence": 1.0,
+      "raw_text": "Lymphocytes Flowcytometry 41 % 20.00 - 40.00"
+    },
+    {
+      "kind": "lab_test",
+      "name": "Monocytes",
+      "value": "03",
+      "unit": "%",
+      "ref_low": "2.00 - 10.00",
+      "ref_high": null,
+      "box": [100, 560, 820, 580],
+      "confidence": 1.0,
+      "raw_text": "Monocytes Flowcytometry 03 % 2.00 - 10.00"
+    },
+    {
+      "kind": "lab_test",
+      "name": "Eosinophils",
+      "value": "02",
+      "unit": "%",
+      "ref_low": "1.00 - 6.00",
+      "ref_high": null,
+      "box": [100, 580, 820, 600],
+      "confidence": 1.0,
+      "raw_text": "Eosinophils Flowcytometry 02 % 1.00 - 6.00"
+    },
+    {
+      "kind": "lab_test",
+      "name": "Basophils",
+      "value": "00",
+      "unit": "%",
+      "ref_low": "0.00 - 2.00",
+      "ref_high": null,
+      "box": [100, 600, 820, 620],
+      "confidence": 1.0,
+      "raw_text": "Basophils Flowcytometry 00 % 0.00 - 2.00"
+    },
+    {
+      "kind": "lab_test",
+      "name": "Absolute Neutrophils",
+      "value": "2.87",
+      "unit": "10^3/uL",
+      "ref_low": "2.00 - 7.00",
+      "ref_high": null,
+      "box": [100, 620, 820, 640],
+      "confidence": 1.0,
+      "raw_text": "Absolute Neutrophils Calculated 2.87 10^3/uL 2.00 - 7.00"
+    },
+    {
+      "kind": "lab_test",
+      "name": "Absolute Lymphocytes",
+      "value": "2.18",
+      "unit": "10^3/uL",
+      "ref_low": "1.00 - 3.00",
+      "ref_high": null,
+      "box": [100, 640, 820, 660],
+      "confidence": 1.0,
+      "raw_text": "Absolute Lymphocytes Calculated 2.18 10^3/uL 1.00 - 3.00"
+    },
+    {
+      "kind": "lab_test",
+      "name": "Absolute Monocytes",
+      "value": "0.16",
+      "unit": "10^3/uL",
+      "ref_low": "0.20 - 1.00",
+      "ref_high": null,
+      "box": [100, 660, 820, 680],
+      "confidence": 1.0,
+      "raw_text": "Absolute Monocytes Calculated 0.16 10^3/uL 0.20 - 1.00"
+    },
+    {
+      "kind": "lab_test",
+      "name": "Absolute Eosinophils",
+      "value": "0.11",
+      "unit": "10^3/uL",
+      "ref_low": "0.00 - 0.50",
+      "ref_high": null,
+      "box": [100, 680, 820, 700],
+      "confidence": 1.0,
+      "raw_text": "Absolute Eosinophils Calculated 0.11 10^3/uL 0.00 - 0.50"
+    },
+    {
+      "kind": "lab_test",
+      "name": "Absolute Basophils",
+      "value": "0.00",
+      "unit": "10^3/uL",
+      "ref_low": "0.00 - 0.10",
+      "ref_high": null,
+      "box": [100, 700, 820, 720],
+      "confidence": 1.0,
+      "raw_text": "Absolute Basophils Calculated 0.00 10^3/uL 0.00 - 0.10"
+    },
+    {
+      "kind": "lab_test",
+      "name": "PLAT. COUNT",
+      "value": "197",
+      "unit": "10^3/uL",
+      "ref_low": "150.00 - 410.00",
+      "ref_high": null,
+      "box": [100, 720, 820, 740],
+      "confidence": 1.0,
+      "raw_text": "PLAT. COUNT Platelet Count Flowcytometry 197 10^3/uL 150.00 - 410.00"
+    },
+    {
+      "kind": "lab_test",
+      "name": "Pre-Cath Profile",
+      "value": null,
+      "unit": null,
+      "ref_low": null,
+      "ref_high": null,
+      "box": [100, 740, 820, 760],
+      "confidence": 1.0,
+      "raw_text": "Pre-Cath Profile :"
+    },
+    {
+      "kind": "lab_test",
+      "name": "Checked By",
+      "value": "pinky verma",
+      "unit": null,
+      "ref_low": null,
+      "ref_high": null,
+      "box": [100, 760, 820, 780],
+      "confidence": 1.0,
+      "raw_text": "Checked By pinky verma"
+    },
+    {
+      "kind": "lab_test",
+      "name": "DCP Reg No-MP6418",
+      "value": "USHA SETHI",
+      "unit": null,
+      "ref_low": null,
+      "ref_high": null,
+      "box": [100, 780, 820, 800],
+      "confidence": 1.0,
+      "raw_text": "DCP Reg No-MP6418 USHA SETHI"
+    },
+    {
+      "kind": "lab_test",
+      "name": "Partial Reproduction of Report not permitted. This report relates to sample received by the laboratory.",
+      "value": null,
+      "unit": null,
+      "ref_low": null,
+      "ref_high": null,
+      "box": [100, 800, 820, 820],
+      "confidence": 1.0,
+      "raw_text": "Partial Reproduction of Report not permitted. This report relates to sample received by the laboratory."
+    },
+    {
+      "kind": "lab_test",
+      "name": "Printed By",
+      "value": "MANIS01374",
+      "unit": null,
+      "ref_low": null,
+      "ref_high": null,
+      "box": [100, 820, 820, 840],
+      "confidence": 1.0,
+      "raw_text": "Printed By : MANIS01374"
+    },
+    {
+      "kind": "lab_test",
+      "name": "24/7 Round the clock",
+      "value": null,
+      "unit": null,
+      "ref_low": null,
+      "ref_high": null,
+      "box": [100, 840, 820, 860],
+      "confidence": 1.0,
+      "raw_text": "24/7 Round the clock"
+    },
+    {
+      "kind": "lab_test",
+      "name": "Ring Road, Near Teen Imli Square, Indore - 452020 (MP), India.",
+      "value": null,
+      "unit": null,
+      "ref_low": null,
+      "ref_high": null,
+      "box": [100, 860, 820, 880],
+      "confidence": 1.0,
+      "raw_text": "Ring Road, Near Teen Imli Square, Indore - 452020 (MP), India."
+    },
+    {
+      "kind": "lab_test",
+      "name": "Tel: +91 731 471 8111",
+      "value": null,
+      "unit": null,
+      "ref_low": null,
+      "ref_high": null,
+      "box": [100, 880, 820, 900],
+      "confidence": 1.0,
+      "raw_text": "Tel: +91 731 471 8111"
+    },
+    {
+      "kind": "lab_test",
+      "name": "Web: vishesh.jupiterhospital.com",
+      "value": null,
+      "unit": null,
+      "ref_low": null,
+      "ref_high": null,
+      "box": [100, 900, 820, 920],
+      "confidence": 1.0,
+      "raw_text": "Web: vishesh.jupiterhospital.com"
+    }
+  ],
+  "item_count_claimed": 25,
+  "warnings": []
+}
+```
