@@ -10,10 +10,12 @@ engine, so engines can never drift.
 
 Runs as a "script" kernel with GPU + internet (model download) - BOTH require
 a phone-verified Kaggle account or the kernel dies at the first network call
-(observed 2026-08-14: DNS failure on pip despite enable_internet). On 2xT4 the
-model shards fp16 across both GPUs via device_map=auto; on a single 16 GB GPU
-accelerate offloads the overflow to CPU (slower, still correct - greedy
-decoding either way, parity with the local engine's temperature 0).
+(observed 2026-08-14: DNS failure on pip despite enable_internet). The
+metadata must pin "machine_shape": "NvidiaTeslaT4" - the default P100 is
+sm_60, which Kaggle's preinstalled PyTorch no longer supports (observed
+2026-08-15: cudaErrorNoKernelImageForDevice at the first generate). On 2xT4
+the model shards fp16 across both GPUs via device_map=auto; greedy decoding,
+parity with the local engine's temperature 0. Full 24-generation run: ~80 min.
 
 Outputs in /kaggle/working/:
     <page>.<prompt>.raw.txt    raw model text
@@ -51,8 +53,24 @@ MAX_NEW_TOKENS = 4096
 MIN_PIXELS = 256 * 28 * 28
 MAX_PIXELS = 1280 * 28 * 28
 
-INPUT_DIR = next(p for p in Path("/kaggle/input").iterdir()
-                 if (p / "pages.json").exists())
+# Search recursively: the mount point moved from /kaggle/input/<slug> to
+# /kaggle/input/datasets/<owner>/<slug> (observed 2026-08-14), and mounts can
+# lag - poll briefly and fail with a directory listing, not StopIteration.
+def find_input_dir(wait_s: int = 180) -> Path:
+    deadline = time.time() + wait_s
+    while True:
+        hit = next(Path("/kaggle/input").rglob("pages.json"), None)
+        if hit is not None:
+            return hit.parent
+        if time.time() >= deadline:
+            raise RuntimeError(
+                "no pages.json anywhere under /kaggle/input; contents: "
+                f"{sorted(Path('/kaggle/input').rglob('*'))[:50]}")
+        print("input dataset not mounted yet, waiting...", flush=True)
+        time.sleep(10)
+
+
+INPUT_DIR = find_input_dir()
 WORK_DIR = Path("/kaggle/working")
 
 print(f"input: {INPUT_DIR}", flush=True)

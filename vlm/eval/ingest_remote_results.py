@@ -14,11 +14,21 @@ Usage (from vlm/):
 Models often wrap JSON in ```fences - stripped before parsing (recorded in
 meta as fenced=true). Image dimensions come from the .gen.json (recorded at
 staging time from the very files the kernel saw).
+
+Box convention (confirmed by overlay, train_00401 v2, 2026-08-15): the 7B via
+transformers emits pixel coords in the PROCESSOR-RESIZED image - Qwen's native
+grounding space - not the original image the 3B-via-Ollama used. The processor
+shrinks each page to <= MAX_PIXELS via smart_resize (28-multiple dims), so
+boxes here are normalized against those resized dims, replicated by
+smart_resize() below with the same MIN/MAX_PIXELS the kernel passes to
+AutoProcessor. Normalizing against the original dims squashes every box
+toward the top-left by the resize factor (~2x on these pages).
 """
 
 import argparse
 import importlib.util
 import json
+import math
 import re
 import sys
 from pathlib import Path
@@ -36,6 +46,27 @@ validate = _load("validate").validate
 normalize_boxes = _load("adapter").normalize_boxes
 
 FENCE = re.compile(r"^\s*```(?:json)?\s*(.*?)\s*```\s*$", re.DOTALL)
+
+# Mirrors qwen-vl-utils smart_resize and the kernel's AutoProcessor config
+# (kaggle/kernel_extract_7b.py MIN_PIXELS/MAX_PIXELS) - the space the 7B's
+# box coordinates live in.
+FACTOR = 28
+MIN_PIXELS = 256 * 28 * 28
+MAX_PIXELS = 1280 * 28 * 28
+
+
+def smart_resize(width: int, height: int) -> tuple[int, int]:
+    h_bar = round(height / FACTOR) * FACTOR
+    w_bar = round(width / FACTOR) * FACTOR
+    if h_bar * w_bar > MAX_PIXELS:
+        beta = math.sqrt((height * width) / MAX_PIXELS)
+        h_bar = math.floor(height / beta / FACTOR) * FACTOR
+        w_bar = math.floor(width / beta / FACTOR) * FACTOR
+    elif h_bar * w_bar < MIN_PIXELS:
+        beta = math.sqrt(MIN_PIXELS / (height * width))
+        h_bar = math.ceil(height * beta / FACTOR) * FACTOR
+        w_bar = math.ceil(width * beta / FACTOR) * FACTOR
+    return w_bar, h_bar
 
 
 def main() -> int:
@@ -70,7 +101,8 @@ def main() -> int:
             parse_error = str(e)
         if isinstance(parsed, dict):
             width, height = gen["image_size"]
-            audit = normalize_boxes(parsed, width, height)
+            resized_w, resized_h = smart_resize(width, height)
+            audit = normalize_boxes(parsed, resized_w, resized_h)
             errors = validate(parsed)
 
         (out_dir / f"{stem}.raw.txt").write_text(raw, encoding="utf-8")
@@ -86,6 +118,7 @@ def main() -> int:
             "eval_count": gen.get("completion_tokens"),
             "image_size": gen["image_size"],
             "parse_error": parse_error,
+            "box_space": list(smart_resize(*gen["image_size"])),
             "box_audit": audit,
             "contract_errors": errors,
             "item_count": len(parsed.get("items", [])) if isinstance(parsed, dict) else None,
