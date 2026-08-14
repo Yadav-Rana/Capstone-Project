@@ -1,0 +1,53 @@
+{
+  "file": "train_00401.jpg",
+  "model": "qwen2.5vl:3b",
+  "seconds": 648.4,
+  "eval_count": 4943,
+  "image_size": [
+    1661,
+    2347
+  ],
+  "parse_error": null,
+  "box_audit": {
+    "boxes": 50,
+    "out_of_range": 0,
+    "unordered": 0,
+    "suspect_normalized": 0
+  },
+  "contract_errors": [
+    "items[0]: value '' but kind='medication' (only notes may lack a value; blank/placeholder is lacking)",
+    "items[1]: value '' but kind='medication' (only notes may lack a value; blank/placeholder is lacking)",
+    "items[2]: value '' but kind='medication' (only notes may lack a value; blank/placeholder is lacking)",
+    "items[3]: value '' but kind='medication' (only notes may lack a value; blank/placeholder is lacking)",
+    "items[4]: value '' but kind='medication' (only notes may lack a value; blank/placeholder is lacking)",
+    "items[12]: value '' but kind='medication' (only notes may lack a value; blank/placeholder is lacking)",
+    "items[13]: value '' but kind='medication' (only notes may lack a value; blank/placeholder is lacking)",
+    "items[15]: value '' but kind='medication' (only notes may lack a value; blank/placeholder is lacking)",
+    "items[16]: value '' but kind='medication' (only notes may lack a value; blank/placeholder is lacking)",
+    "items[17]: value '' but kind='medication' (only notes may lack a value; blank/placeholder is lacking)",
+    "items[19]: value '' but kind='medication' (only notes may lack a value; blank/placeholder is lacking)",
+    "items[20]: value '' but kind='medication' (only notes may lack a value; blank/placeholder is lacking)",
+    "items[22]: value '' but kind='medication' (only notes may lack a value; blank/placeholder is lacking)",
+    "items[23]: value '' but kind='medication' (only notes may lack a value; blank/placeholder is lacking)",
+    "items[25]: value '' but kind='medication' (only notes may lack a value; blank/placeholder is lacking)",
+    "items[26]: value '' but kind='medication' (only notes may lack a value; blank/placeholder is lacking)",
+    "items[28]: value '' but kind='medication' (only notes may lack a value; blank/placeholder is lacking)",
+    "items[29]: value '' but kind='medication' (only notes may lack a value; blank/placeholder is lacking)",
+    "items[31]: value '' but kind='medication' (only notes may lack a value; blank/placeholder is lacking)",
+    "items[32]: value '' but kind='medication' (only notes may lack a value; blank/placeholder is lacking)",
+    "items[34]: value '' but kind='medication' (only notes may lack a value; blank/placeholder is lacking)",
+    "items[35]: value '' but kind='medication' (only notes may lack a value; blank/placeholder is lacking)",
+    "items[37]: value '' but kind='medication' (only notes may lack a value; blank/placeholder is lacking)",
+    "items[38]: value '' but kind='medication' (only notes may lack a value; blank/placeholder is lacking)",
+    "items[40]: value '' but kind='medication' (only notes may lack a value; blank/placeholder is lacking)",
+    "items[41]: value '' but kind='medication' (only notes may lack a value; blank/placeholder is lacking)",
+    "items[43]: value '' but kind='medication' (only notes may lack a value; blank/placeholder is lacking)",
+    "items[44]: value '' but kind='medication' (only notes may lack a value; blank/placeholder is lacking)",
+    "items[46]: value '' but kind='medication' (only notes may lack a value; blank/placeholder is lacking)",
+    "items[47]: value '' but kind='medication' (only notes may lack a value; blank/placeholder is lacking)",
+    "items[48]: value '' but kind='medication' (only notes may lack a value; blank/placeholder is lacking)"
+  ],
+  "item_count": 50,
+  "prompt": "v2",
+  "num_ctx": 16384
+}

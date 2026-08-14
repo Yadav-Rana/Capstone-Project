@@ -1,0 +1,46 @@
+{
+  "contract_version": "1.0",
+  "page": {
+    "index": 1,
+    "source": "scan",
+    "lab_name": "MAHARISHI MARKANDESHWAR COLLEGE OF MEDICAL SCIENCES AND RESEARCH SADOPUR - AMBALA",
+    "report_date": "16-Apr-2025"
+  },
+  "items": [
+    {
+      "kind": "medication",
+      "name": "UNIT-I",
+      "value": null,
+      "unit": null,
+      "ref_low": null,
+      "ref_high": null,
+      "box": [431, 602, 759, 628],
+      "confidence": 0.9,
+      "raw_text": "UNIT-I"
+    },
+    {
+      "kind": "lab_test",
+      "name": "CRP QUANTITATIVE",
+      "value": "0.23 mg/dL",
+      "unit": "mg/dL",
+      "ref_low": "< 0.50 mg/dL",
+      "ref_high": null,
+      "box": [431, 678, 759, 704],
+      "confidence": 0.9,
+      "raw_text": "CRP QUANTITATIVE 0.23 mg/dL"
+    },
+    {
+      "kind": "lab_test",
+      "name": "IONIC CALCIUM",
+      "value": "4.96 mg/dl",
+      "unit": "mg/dl",
+      "ref_low": "4.4 - 5.2 mg/dl",
+      "ref_high": null,
+      "box": [431, 780, 759, 806],
+      "confidence": 0.9,
+      "raw_text": "IONIC CALCIUM 4.96 mg/dl"
+    }
+  ],
+  "item_count_claimed": 3,
+  "warnings": []
+}

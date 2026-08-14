@@ -1,0 +1,112 @@
+{
+  "summary": {
+    "pages_scored": 3,
+    "value_grounded_rate": 0.974,
+    "items_with_a_value_rate": 0.549,
+    "value_flag_leak_rate": 0.0,
+    "value_unit_leak_rate": 0.487,
+    "name_grounded_rate": 1.0,
+    "pair_grounded_rate": 0.974,
+    "mined_pair_recall": 0.818,
+    "gt_decimal_coverage": 0.792,
+    "note_item_rate": 0.0,
+    "total_items": 71
+  },
+  "pages": {
+    "train_00002": {
+      "items": 3,
+      "value_items": 2,
+      "missing_value_items": 1,
+      "note_items": 0,
+      "value_grounded": 2,
+      "value_flag_leaks": 0,
+      "value_unit_leaks": 2,
+      "name_grounded": 3,
+      "pair_grounded": 2,
+      "mined_pairs": 2,
+      "mined_recalled": 2,
+      "count_claimed": 3,
+      "contract_valid": false,
+      "seconds": 390.5,
+      "box_audit": {
+        "boxes": 3,
+        "out_of_range": 0,
+        "unordered": 0,
+        "suspect_normalized": 3
+      },
+      "hallucination_candidates": [],
+      "missed_pairs": [],
+      "gt_decimals": 5,
+      "gt_decimals_covered": 5,
+      "duplicate_item_ratio": 0.0,
+      "failure_mode": null
+    },
+    "train_00188": {
+      "items": 18,
+      "value_items": 18,
+      "missing_value_items": 0,
+      "note_items": 0,
+      "value_grounded": 17,
+      "value_flag_leaks": 0,
+      "value_unit_leaks": 17,
+      "name_grounded": 18,
+      "pair_grounded": 17,
+      "mined_pairs": 24,
+      "mined_recalled": 16,
+      "count_claimed": 20,
+      "contract_valid": false,
+      "seconds": 559.1,
+      "box_audit": {
+        "boxes": 18,
+        "out_of_range": 0,
+        "unordered": 0,
+        "suspect_normalized": 0
+      },
+      "hallucination_candidates": [
+        "P.C.V./ Haematocrit Value = '29.8%' (raw: P.C.V./ Haematocrit Value)"
+      ],
+      "missed_pairs": [
+        "DIRECT: 0.5",
+        "Monocytes: 02",
+        "Basophils: 00",
+        "Lymphocytes: 08",
+        "Eosinophils: 02",
+        "TOTAL LEUCOCYTE COUNT: 17200",
+        "HAEMATOLOGY HAEMOGLOBIN: 10.0",
+        "DIFFERENTIAL LEUCOCYTE COUNT Neutrophils: 88"
+      ],
+      "gt_decimals": 26,
+      "gt_decimals_covered": 21,
+      "duplicate_item_ratio": 0.0,
+      "failure_mode": null
+    },
+    "train_00401": {
+      "items": 50,
+      "value_items": 19,
+      "missing_value_items": 31,
+      "note_items": 0,
+      "value_grounded": 19,
+      "value_flag_leaks": 0,
+      "value_unit_leaks": 0,
+      "name_grounded": 50,
+      "pair_grounded": 19,
+      "mined_pairs": 18,
+      "mined_recalled": 18,
+      "count_claimed": 24,
+      "contract_valid": false,
+      "seconds": 648.4,
+      "box_audit": {
+        "boxes": 50,
+        "out_of_range": 0,
+        "unordered": 0,
+        "suspect_normalized": 0
+      },
+      "hallucination_candidates": [],
+      "missed_pairs": [],
+      "gt_decimals": 41,
+      "gt_decimals_covered": 31,
+      "duplicate_item_ratio": 0.44,
+      "failure_mode": null
+    }
+  }
+}

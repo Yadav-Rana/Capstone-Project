@@ -1,0 +1,40 @@
+{
+  "file": "train_00188.jpg",
+  "model": "qwen2.5vl:3b",
+  "seconds": 559.1,
+  "eval_count": 2037,
+  "image_size": [
+    1654,
+    2338
+  ],
+  "parse_error": null,
+  "box_audit": {
+    "boxes": 18,
+    "out_of_range": 0,
+    "unordered": 0,
+    "suspect_normalized": 0
+  },
+  "contract_errors": [
+    "items[0]: value '70 mm' does not appear in raw_text 'E.S.R. (Westergren Method) -in First hour' (evidence gate)",
+    "items[1]: value '2.20 Lakh/cumm' does not appear in raw_text 'PLATELET COUNT' (evidence gate)",
+    "items[2]: value '3.15 Million/Cu mm' does not appear in raw_text 'TOTAL R.B.C. COUNT' (evidence gate)",
+    "items[3]: value '29.8%' does not appear in raw_text 'P.C.V./ Haematocrit Value' (evidence gate)",
+    "items[4]: value '94.60 fL' does not appear in raw_text 'MCV' (evidence gate)",
+    "items[5]: value '31.75 pg' does not appear in raw_text 'M C H' (evidence gate)",
+    "items[6]: value '33.56 q/dl' does not appear in raw_text 'M C H C' (evidence gate)",
+    "items[7]: value '62 mg/dl' does not appear in raw_text 'C.R.P. (Quantitative)' (evidence gate)",
+    "items[8]: value '1.5 mg/dL' does not appear in raw_text 'SERUM BILIRUBIN' (evidence gate)",
+    "items[9]: value '0.5 mg/dL' does not appear in raw_text 'TOTAL' (evidence gate)",
+    "items[10]: value '1 mg/dL' does not appear in raw_text 'DIRECT' (evidence gate)",
+    "items[11]: value 'U/L' does not appear in raw_text 'INDIRECT' (evidence gate)",
+    "items[12]: value '162 U/L' does not appear in raw_text 'S.G.O.T.' (evidence gate)",
+    "items[13]: value '168 U/L' does not appear in raw_text 'S.G.P.T.' (evidence gate)",
+    "items[14]: value '145 IU/L' does not appear in raw_text 'SERUM ALKALINE PHOSPHATASE' (evidence gate)",
+    "items[15]: value '5.5 Gm/dL' does not appear in raw_text 'TOTAL PROTEINS' (evidence gate)",
+    "items[16]: value '2.6 Gm/dL' does not appear in raw_text 'ALBUMIN' (evidence gate)",
+    "items[17]: value '2.9 Gm/dL' does not appear in raw_text 'GLOBULIN' (evidence gate)"
+  ],
+  "item_count": 18,
+  "prompt": "v2",
+  "num_ctx": 16384
+}
