@@ -4,6 +4,7 @@ Usage (from vlm/):
     uv run python eval/benchmark.py              # run the next 3 outstanding pages
     uv run python eval/benchmark.py --limit 2    # run only 2 this time
     uv run python eval/benchmark.py --pages 16   # widen the sample, still 3 at a time
+    uv run python eval/benchmark.py --prompt v2  # prompt version (results kept separate)
 
 A page costs ~5-15 min on CPU, so runs are deliberately small: --limit caps how
 many pages are RUN per invocation (default 3), while --pages fixes which pages
@@ -23,7 +24,7 @@ Per page this does what the LocalEngine adapter will do in production:
      ordering problems are left as-is for validation to flag (never silently fix).
   3. validate against the unrelaxed contract.
 
-Outputs in eval/results/bench-3b-v1/:
+Outputs in eval/results/bench-3b-<prompt>/:
     <page>.json       adapter-normalized contract JSON
     <page>.raw.txt    raw model text (pre-adapter evidence)
     <page>.meta.json  timing, contract errors, box audit counts
@@ -41,9 +42,7 @@ import requests
 from PIL import Image
 
 VLM_DIR = Path(__file__).resolve().parents[1]
-PROMPT_PATH = VLM_DIR / "prompts" / "extract_v1.md"
 DATA_DIR = VLM_DIR / "eval" / "data" / "lab-reports"
-RESULTS_DIR = VLM_DIR / "eval" / "results" / "bench-3b-v1"
 OLLAMA_URL = "http://localhost:11434/api/generate"
 MODEL = "qwen2.5vl:3b"
 
@@ -145,15 +144,19 @@ def main() -> int:
                          "pages don't consume it. A page takes ~5-15 min on CPU, "
                          "so keep this small and run repeatedly to extend coverage.")
     ap.add_argument("--redo", action="store_true", help="re-run pages that already have results")
+    ap.add_argument("--prompt", choices=["v1", "v2"], default="v1",
+                    help="prompt version; results go to bench-3b-<version> so "
+                         "versions never overwrite each other")
     args = ap.parse_args()
 
-    prompt = PROMPT_PATH.read_text(encoding="utf-8")
+    prompt = (VLM_DIR / "prompts" / f"extract_{args.prompt}.md").read_text(encoding="utf-8")
+    results_dir = VLM_DIR / "eval" / "results" / f"bench-3b-{args.prompt}"
     grammar = relaxed_schema()
-    RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+    results_dir.mkdir(parents=True, exist_ok=True)
     selection = select_pages(args.pages)
 
     todo = [e for e in selection
-            if args.redo or not (RESULTS_DIR / f"{Path(e['file']).stem}.meta.json").exists()]
+            if args.redo or not (results_dir / f"{Path(e['file']).stem}.meta.json").exists()]
     budget = todo[:args.limit] if args.limit else todo
     print(f"sample: {len(selection)} pages | already done: "
           f"{len(selection) - len(todo)} | running now: {len(budget)}"
@@ -162,7 +165,7 @@ def main() -> int:
     # "done" means a meta exists - a parse-failed page has one but no contract
     # JSON, and skipping it silently would make the sample look complete
     unparsed = [e["file"] for e in selection if e not in todo
-                and not (RESULTS_DIR / f"{Path(e['file']).stem}.json").exists()]
+                and not (results_dir / f"{Path(e['file']).stem}.json").exists()]
     if unparsed:
         print(f"WARNING: {len(unparsed)} done page(s) have no parseable result: "
               + ", ".join(unparsed) + " - re-run those with --redo", flush=True)
@@ -174,7 +177,7 @@ def main() -> int:
     failures = 0
     for i, entry in enumerate(budget, 1):
         stem = Path(entry["file"]).stem
-        meta_path = RESULTS_DIR / f"{stem}.meta.json"
+        meta_path = results_dir / f"{stem}.meta.json"
         print(f"[{i}/{len(budget)}] {entry['file']} ...", flush=True)
         try:
             r = run_page(entry, prompt, grammar)
@@ -183,17 +186,18 @@ def main() -> int:
             failures += 1
             continue
 
-        (RESULTS_DIR / f"{stem}.raw.txt").write_text(r["raw"], encoding="utf-8")
+        (results_dir / f"{stem}.raw.txt").write_text(r["raw"], encoding="utf-8")
         if r["parsed"] is not None:
-            (RESULTS_DIR / f"{stem}.json").write_text(
+            (results_dir / f"{stem}.json").write_text(
                 json.dumps(r["parsed"], indent=2, ensure_ascii=False), encoding="utf-8")
         else:
             # a parse failure must not leave an earlier run's doc behind for
             # the scorer to mistake for this run's output
-            (RESULTS_DIR / f"{stem}.json").unlink(missing_ok=True)
+            (results_dir / f"{stem}.json").unlink(missing_ok=True)
         meta = {k: r[k] for k in
                 ("file", "model", "seconds", "eval_count", "image_size",
                  "parse_error", "box_audit", "contract_errors", "item_count")}
+        meta["prompt"] = args.prompt
         meta_path.write_text(json.dumps(meta, indent=2), encoding="utf-8")
 
         status = "PARSE-FAIL" if r["parsed"] is None else (

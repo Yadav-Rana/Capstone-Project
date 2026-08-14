@@ -17,8 +17,9 @@ space - a convention that must be CONFIRMED per engine by overlaying one page
 (PLAN.md §3) before that engine's adapter is trusted. An engine that actually
 obeys the prompt would be silently mis-scaled here, so the audit reports
 `suspect_normalized` whenever every box on a >1000px page already fits 0-1000:
-eyeball those overlays before believing the boxes. Prompt v2 will document
-boxes as native-space to remove the ambiguity at the source.
+eyeball those overlays before believing the boxes. Prompt v2 documents boxes
+as native pixel space, so for v2 runs the adapter and prompt agree; the
+per-engine overlay check still applies.
 """
 
 import copy
