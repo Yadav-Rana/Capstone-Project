@@ -1,0 +1,733 @@
+{
+  "contract_version": "1.0",
+  "page": {
+    "index": 1,
+    "source": "scan",
+    "lab_name": "Vijaya Poly Clinic And Diagnostic Centre",
+    "report_date": null
+  },
+  "items": [
+    {
+      "kind": "medication",
+      "name": "Dr. DR MAMATHA",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [
+        371,
+        47,
+        498,
+        67
+      ],
+      "confidence": 1,
+      "raw_text": "Reference: DR.DR MAMATHA"
+    },
+    {
+      "kind": "medication",
+      "name": "Vijaya Poly Clinic And Diagnostic Centre",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [
+        371,
+        67,
+        498,
+        89
+      ],
+      "confidence": 1,
+      "raw_text": "Sample Collected At:"
+    },
+    {
+      "kind": "medication",
+      "name": "No.111,ams Layout, Vidyaranya Pura Bengaluru",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [
+        371,
+        89,
+        498,
+        110
+      ],
+      "confidence": 1,
+      "raw_text": "Processing Location:- Metropolis Healthcare Ltd. #76/10,15th cross,Malleshwaram,Bangalore."
+    },
+    {
+      "kind": "medication",
+      "name": "Registered On: 03:48 PM",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [
+        772,
+        68,
+        845,
+        89
+      ],
+      "confidence": 1,
+      "raw_text": "Collected On: 3:45PM"
+    },
+    {
+      "kind": "medication",
+      "name": "Reported On: 08:40 PM",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [
+        772,
+        89,
+        845,
+        110
+      ],
+      "confidence": 1,
+      "raw_text": " "
+    },
+    {
+      "kind": "medication",
+      "name": "Mrs. VANITHA U",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [
+        42,
+        58,
+        169,
+        74
+      ],
+      "confidence": 1,
+      "raw_text": " "
+    },
+    {
+      "kind": "medication",
+      "name": "PID NO:",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [
+        42,
+        74,
+        169,
+        95
+      ],
+      "confidence": 1,
+      "raw_text": " "
+    },
+    {
+      "kind": "medication",
+      "name": "Age: 38 Year(s)",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [
+        42,
+        95,
+        169,
+        116
+      ],
+      "confidence": 1,
+      "raw_text": " "
+    },
+    {
+      "kind": "medication",
+      "name": "Sex: Female",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [
+        42,
+        116,
+        169,
+        137
+      ],
+      "confidence": 1,
+      "raw_text": " "
+    },
+    {
+      "kind": "medication",
+      "name": "Complete Haemogram with Reflex Reticulocyte Count",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [
+        192,
+        114,
+        577,
+        127
+      ],
+      "confidence": 0.9,
+      "raw_text": " "
+    },
+    {
+      "kind": "medication",
+      "name": "Investigation",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [
+        42,
+        140,
+        105,
+        153
+      ],
+      "confidence": 0.9,
+      "raw_text": " "
+    },
+    {
+      "kind": "medication",
+      "name": "Haemoglobin (Hb)",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [
+        42,
+        153,
+        105,
+        174
+      ],
+      "confidence": 0.9,
+      "raw_text": "[L]"
+    },
+    {
+      "kind": "medication",
+      "name": "(Photometric measurement)",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [
+        42,
+        174,
+        105,
+        187
+      ],
+      "confidence": 0.9,
+      "raw_text": "[H]"
+    },
+    {
+      "kind": "medication",
+      "name": "MCV (Mean Corpuscular Volume)",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [
+        42,
+        187,
+        105,
+        208
+      ],
+      "confidence": 0.9,
+      "raw_text": "[L]"
+    },
+    {
+      "kind": "medication",
+      "name": "(Derived from RBC Histogram)",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [
+        42,
+        208,
+        105,
+        221
+      ],
+      "confidence": 0.9,
+      "raw_text": "[H]"
+    },
+    {
+      "kind": "medication",
+      "name": "MCH (Mean Corpuscular Hb)",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [
+        42,
+        221,
+        105,
+        242
+      ],
+      "confidence": 0.9,
+      "raw_text": "[pg]"
+    },
+    {
+      "kind": "medication",
+      "name": "(Calculated)",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [
+        42,
+        242,
+        105,
+        256
+      ],
+      "confidence": 0.9,
+      "raw_text": "[H]"
+    },
+    {
+      "kind": "medication",
+      "name": "MCHC (Mean Corpuscular Hb Concnc.)",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [
+        42,
+        256,
+        105,
+        277
+      ],
+      "confidence": 0.9,
+      "raw_text": "[%]"
+    },
+    {
+      "kind": "medication",
+      "name": "(Calculated)",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [
+        42,
+        277,
+        105,
+        290
+      ],
+      "confidence": 0.9,
+      "raw_text": "[H]"
+    },
+    {
+      "kind": "medication",
+      "name": "RDW (Red Cell Distribution Width)",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [
+        42,
+        290,
+        105,
+        311
+      ],
+      "confidence": 0.9,
+      "raw_text": "[%]"
+    },
+    {
+      "kind": "medication",
+      "name": "(Derived from RBC Histogram)",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [
+        42,
+        311,
+        105,
+        324
+      ],
+      "confidence": 0.9,
+      "raw_text": "[H]"
+    },
+    {
+      "kind": "medication",
+      "name": "Absolute Lymphocyte Count",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [
+        42,
+        324,
+        105,
+        345
+      ],
+      "confidence": 0.9,
+      "raw_text": "[cells/cu.mm]"
+    },
+    {
+      "kind": "medication",
+      "name": "(Calculated)",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [
+        42,
+        345,
+        105,
+        358
+      ],
+      "confidence": 0.9,
+      "raw_text": "[Upto 4600]"
+    },
+    {
+      "kind": "medication",
+      "name": "Absolute Monocyte Count",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [
+        42,
+        358,
+        105,
+        379
+      ],
+      "confidence": 0.9,
+      "raw_text": "[cells/cu.mm]"
+    },
+    {
+      "kind": "medication",
+      "name": "(Calculated)",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [
+        42,
+        379,
+        105,
+        392
+      ],
+      "confidence": 0.9,
+      "raw_text": "[Upto 1380]"
+    },
+    {
+      "kind": "medication",
+      "name": "Absolute Neutrophils Count",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [
+        42,
+        392,
+        105,
+        413
+      ],
+      "confidence": 0.9,
+      "raw_text": "[cells/cu.mm]"
+    },
+    {
+      "kind": "medication",
+      "name": "(Calculated)",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [
+        42,
+        413,
+        105,
+        431
+      ],
+      "confidence": 0.9,
+      "raw_text": "[Upto 8625]"
+    },
+    {
+      "kind": "medication",
+      "name": "Absolute Eosinophil Count",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [
+        42,
+        431,
+        105,
+        452
+      ],
+      "confidence": 0.9,
+      "raw_text": "[cells/cu.mm]"
+    },
+    {
+      "kind": "medication",
+      "name": "(Calculated)",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [
+        42,
+        452,
+        105,
+        465
+      ],
+      "confidence": 0.9,
+      "raw_text": "[Upto 444]"
+    },
+    {
+      "kind": "medication",
+      "name": "Absolute Basophil Count",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [
+        42,
+        465,
+        105,
+        486
+      ],
+      "confidence": 0.9,
+      "raw_text": "[cells/cu.mm]"
+    },
+    {
+      "kind": "medication",
+      "name": "(Calculated)",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [
+        42,
+        486,
+        105,
+        499
+      ],
+      "confidence": 0.9,
+      "raw_text": "[Upto 110]"
+    },
+    {
+      "kind": "medication",
+      "name": "Neutrophils (Electric Impedance method)",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [
+        42,
+        499,
+        105,
+        520
+      ],
+      "confidence": 0.9,
+      "raw_text": "[%]"
+    },
+    {
+      "kind": "medication",
+      "name": "(Electric Impedance method)",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [
+        42,
+        520,
+        105,
+        534
+      ],
+      "confidence": 0.9,
+      "raw_text": "[40-75]"
+    },
+    {
+      "kind": "medication",
+      "name": "Lymphocytes (Electric Impedance method)",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [
+        42,
+        534,
+        105,
+        555
+      ],
+      "confidence": 0.9,
+      "raw_text": "[%]"
+    },
+    {
+      "kind": "medication",
+      "name": "(Electric Impedance method)",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [
+        42,
+        555,
+        105,
+        568
+      ],
+      "confidence": 0.9,
+      "raw_text": "[20-40]"
+    },
+    {
+      "kind": "medication",
+      "name": "Monocytes (Electric Impedance method)",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [
+        42,
+        568,
+        105,
+        589
+      ],
+      "confidence": 0.9,
+      "raw_text": "[%]"
+    },
+    {
+      "kind": "medication",
+      "name": "(Electric Impedance method)",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [
+        42,
+        589,
+        105,
+        602
+      ],
+      "confidence": 0.9,
+      "raw_text": "[2-12]"
+    },
+    {
+      "kind": "medication",
+      "name": "Eosinophils (Electric Impedance method)",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [
+        42,
+        602,
+        105,
+        623
+      ],
+      "confidence": 0.9,
+      "raw_text": "[%]"
+    },
+    {
+      "kind": "medication",
+      "name": "(Electric Impedance method)",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [
+        42,
+        623,
+        105,
+        636
+      ],
+      "confidence": 0.9,
+      "raw_text": "[3-8]"
+    },
+    {
+      "kind": "medication",
+      "name": "Basophils (Electric Impedance method)",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [
+        42,
+        636,
+        105,
+        657
+      ],
+      "confidence": 0.9,
+      "raw_text": "[%]"
+    },
+    {
+      "kind": "medication",
+      "name": "(Electric Impedance method)",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [
+        42,
+        657,
+        105,
+        670
+      ],
+      "confidence": 0.9,
+      "raw_text": "[0-2]"
+    },
+    {
+      "kind": "medication",
+      "name": "Peripheral Blood Smear (Microscopy)",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [
+        42,
+        670,
+        186,
+        694
+      ],
+      "confidence": 0.9,
+      "raw_text": "[RBCs: predominantly normocytic normochromic/normocytic hypochromic. No immature RBCs seen. No evidence of haemolysis seen.]"
+    },
+    {
+      "kind": "medication",
+      "name": "(Microscopy)",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [
+        42,
+        694,
+        186,
+        708
+      ],
+      "confidence": 0.9,
+      "raw_text": "[WBCs: normal in number; distribution and morphology.]"
+    },
+    {
+      "kind": "medication",
+      "name": "(Microscopy)",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [
+        42,
+        708,
+        186,
+        721
+      ],
+      "confidence": 0.9,
+      "raw_text": "[Platelets: count is at upper limit of normal range.]"
+    },
+    {
+      "kind": "medication",
+      "name": "Impression: Normocytic Hypochromic Anaemia.",
+      "value": "",
+      "unit": "",
+      "ref_low": "",
+      "ref_high": "",
+      "box": [
+        42,
+        721,
+        186,
+        737
+      ],
+      "confidence": 0.9,
+      "raw_text": "[Suggested: Clinical correlation]"
+    }
+  ],
+  "item_count_claimed": 40,
+  "warnings": []
+}
