@@ -1,0 +1,18 @@
+{
+  "image": "train_01042.jpg",
+  "model": "qwen2.5vl:3b",
+  "mode": "schema",
+  "seconds": 1791.6,
+  "eval_count": 11396,
+  "parse_error": "Expecting ',' delimiter: line 1348 column 28 (char 33091)",
+  "box_audit": null,
+  "contract_errors": [
+    "not a JSON object"
+  ],
+  "item_count": null,
+  "prompt": "v1",
+  "options": {
+    "temperature": 0,
+    "num_ctx": 16384
+  }
+}

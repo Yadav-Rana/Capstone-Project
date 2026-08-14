@@ -1,0 +1,22 @@
+{
+  "file": "train_00002.jpg",
+  "model": "qwen2.5vl:3b",
+  "seconds": 503.4,
+  "eval_count": 440,
+  "image_size": [
+    1648,
+    2328
+  ],
+  "parse_error": null,
+  "box_audit": {
+    "boxes": 3,
+    "out_of_range": 0,
+    "unordered": 0,
+    "suspect_normalized": 3
+  },
+  "contract_errors": [
+    "items[0]: value None but kind='medication' (only notes may lack a value; blank/placeholder is lacking)"
+  ],
+  "item_count": 3,
+  "prompt": "v2"
+}

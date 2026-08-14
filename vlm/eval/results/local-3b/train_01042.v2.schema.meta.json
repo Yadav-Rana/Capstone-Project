@@ -1,0 +1,26 @@
+{
+  "image": "train_01042.jpg",
+  "model": "qwen2.5vl:3b",
+  "mode": "schema",
+  "seconds": 394.0,
+  "eval_count": 506,
+  "parse_error": null,
+  "box_audit": {
+    "boxes": 4,
+    "out_of_range": 0,
+    "unordered": 0,
+    "suspect_normalized": 0
+  },
+  "contract_errors": [
+    "items[0]: value '12.3' does not appear in raw_text 'PT WITH INR' (evidence gate)",
+    "items[1]: value '12.3' does not appear in raw_text 'PROTHROMBIN TIME' (evidence gate)",
+    "items[2]: value '12.1' does not appear in raw_text 'MEAN NORMAL PROTHROMBIN TIME' (evidence gate)",
+    "items[3]: value '1.02' does not appear in raw_text 'INR' (evidence gate)"
+  ],
+  "item_count": 4,
+  "prompt": "v2",
+  "options": {
+    "temperature": 0,
+    "num_ctx": 16384
+  }
+}
