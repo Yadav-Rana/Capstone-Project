@@ -1,0 +1,13 @@
+{
+  "id": "yadavrana/sehat-sathi-7b-extract",
+  "title": "sehat-sathi-7b-extract",
+  "code_file": "kernel_extract_7b.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": true,
+  "dataset_sources": ["yadavrana/sehat-sathi-vlm-bench-input"],
+  "competition_sources": [],
+  "kernel_sources": []
+}
