@@ -609,3 +609,63 @@ page; next probe is the Sugam grid fixture through the same kernel.
 
 Steps: 4b was already closed; this closes **step 5**. Next: step 6 parity
 (Gemini engine + three-engine table).
+
+## 2026-08-15 - Step 6: three-engine parity - Gemini benched, printed pages solved
+
+Built the third engine: `vlm/gemini/run_bench.py` - direct REST via
+`requests` (no new deps), prompt sent verbatim, JSON mime type only (the
+no-grammar-near-boxes rule), shared adapter -> validate -> unchanged scorer,
+resumable like the other runners. Key lives outside the repo
+(`~/.gemini/api_key`; `GEMINI_API_KEY` env and a gitignored `vlm/.env` also
+work, added on owner request).
+
+**Environment gotchas (one dead run each):**
+- `gemini-2.5-flash` still appears in ListModels but generateContent 404s:
+  "no longer available to new users". Pinned `gemini-3.7-flash` (fixed
+  version, not `-latest`, for reproducibility).
+- The free tier is now **20 requests/day per model**
+  (`GenerateRequestsPerDayPerProjectPerModel-FreeTier`, read from the 429
+  body - the docs no longer publish numbers; resets midnight Pacific). The
+  12-page v2 sweep + probes burned the day; the v1 control got 3/12 pages
+  before flatlining on 429s. This guts the PROJECT_OVERVIEW 4b assumption of
+  ~1,000-1,500 RPD - dated correction added there: per-model quota means
+  spreading across Flash variants multiplies budget, and the open-weight
+  engines become the volume path with Gemini as the precision path.
+- `thinkingBudget: 0` is accepted but 3.7 keeps a ~60-token thinking floor;
+  actual `thoughts_tokens` recorded per page.
+
+**Box convention (overlay-confirmed, train_00002 + dense train_00188):**
+Gemini emits the prompt's `[x0,y0,x1,y1]` ORDER at its native **0-1000
+scale** - a third convention after 3B (original pixels) and 7B (resized
+pixels). The adapter's `suspect_normalized` audit flagged it on page one;
+`--box-space norm1000` normalizes correctly. Boxes are the tightest of any
+engine: exact row spans, not coarse row pointers.
+
+**Results, v2 over all 12 stride pages (`bench-gemini-v2`):** recall 0.992,
+value-grounded 1.00, dec-cov 0.984, unit/flag leaks 0.0, **12/12
+contract-valid**, 139 items, 3-13 s/page (44-64 s on retry pages). The
+three-engine table on the same pages, same referee:
+
+| metric          | 3B v1 | 7B v2 | Gemini v2 |
+|-----------------|-------|-------|-----------|
+| pair recall     | 0.60  | 0.944 | 0.992     |
+| value grounded  | 1.00  | 0.985 | 1.00      |
+| decimal cov     | 0.65  | 0.996 | 0.984     |
+| unit leak       | -     | 0.059 | 0.0       |
+| contract-valid  | 3/12  | 10/12 | 12/12     |
+
+**v1 control (3/12 pages before the quota wall):** perfect scores,
+indistinguishable from v2 - Gemini is prompt-insensitive where both Qwen
+engines live or die by the prompt. The interesting control pages
+(train_01467, train_01671 - the v1-pathology pages) are in the pending 9;
+finish after reset: `uv run python gemini/run_bench.py --prompt v1
+--box-space norm1000`.
+
+**Confidence question closed (final engine checked):** Gemini shows real
+dynamic range (0.7-0.99) and its lone 0.7 correctly marked the one
+redaction-bar-occluded row on train_00188 - first genuine signal anywhere -
+but one flag per 139 items gates nothing. Gates stay box + count.
+
+Steps: this closes **step 6**. Open threads: 9 Gemini v1-control pages
+(tomorrow, ~2 min), handwritten Sugam fixture through the 7B kernel,
+3B v2@16k extension to 12 pages when CPU is cheap.

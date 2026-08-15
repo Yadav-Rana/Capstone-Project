@@ -8,7 +8,7 @@ Gemini — must satisfy, so the backend never depends on a specific model.
 
 Design and rationale live in [`PLAN.md`](PLAN.md); the dated process record is
 [`../logs/worklog.md`](../logs/worklog.md). This README is just the "make it
-run on a fresh machine" path, current as of step 4b (prompt v2 benchmarked).
+run on a fresh machine" path, current as of step 6 (three engines benchmarked).
 
 ## Layout
 
@@ -32,6 +32,8 @@ vlm/
   kaggle/      (step 5) 7B engine as a Kaggle GPU kernel — kernel script +
                metadata; inputs staged by eval/export_kaggle_input.py, results
                ingested by eval/ingest_remote_results.py
+  gemini/      (step 6) Gemini engine — run_bench.py calls the API directly
+               over the same stride sample; needs a free API key (see §5c)
   space/       ZeroGPU Gradio app for the 7B engine — kept for a future HF PRO
                account (Gradio Spaces went PRO-only 2026-08-14); Kaggle is the
                active 7B path
@@ -164,6 +166,12 @@ Reference numbers (details in the worklog):
   pages: grounded 0.834 with v1's empty-value transcription pathology still
   present (one page emits 35 items, only 16 grounded) — the v2 prompt matters
   at 7B too. See §5b for how to reproduce.
+- **Gemini 3.7 Flash v2, all 12 pages (2026-08-15):** `mined_pair_recall
+  0.992`, `value_grounded_rate 1.00`, `gt_decimal_coverage 0.984`, unit/flag
+  leaks 0.0, **12/12 contract-valid** — essentially a solved benchmark on
+  printed pages, at 3–13 s/page. v1 control (first 3 pages, rest
+  quota-blocked): identical perfection — Gemini is prompt-insensitive where
+  the Qwen engines are not. See §5c.
 
 ### 5b. The 7B engine (Kaggle GPU kernel)
 
@@ -187,6 +195,35 @@ PyTorch. The kernel only generates (raw text + timing); parsing, box
 normalization, and validation replay locally through the same shared code as
 the 3B engine.
 
+### 5c. The Gemini engine (step 6 — direct API)
+
+Needs a free API key from <https://aistudio.google.com/apikey>. The runner
+looks for it in `GEMINI_API_KEY`, then a `GEMINI_API_KEY=` line in `vlm/.env`
+(gitignored — never commit it), then `~/.gemini/api_key`:
+
+```powershell
+uv run python gemini/run_bench.py --box-space norm1000              # v2, 12 pages
+uv run python gemini/run_bench.py --box-space norm1000 --prompt v1  # v1 control
+uv run python eval/score_benchmark.py --dir eval/results/bench-gemini-v2
+```
+
+Gotchas that cost a run each (2026-08-15):
+
+- **`gemini-2.5-flash` 404s for new accounts** ("no longer available to new
+  users") even though ListModels still shows it — the default is pinned to
+  `gemini-3.7-flash` (a fixed version, not `gemini-flash-latest`, so the
+  benchmark stays reproducible).
+- **The free tier is 20 requests/day per model** (measured from the 429 body;
+  the docs no longer publish numbers). One 12-page sweep plus retries burns a
+  day's budget for that model — plan a bench day per prompt version, or spread
+  across Flash variants. Resets midnight Pacific.
+- `--thinking-budget 0` is requested for parity with the greedy Qwen engines,
+  but 3.7 keeps a small thinking floor anyway (~60 tokens, recorded per page
+  in meta as `thoughts_tokens`).
+
+The runner is resumable exactly like the others: rate-limited pages get no
+meta file and are picked up by re-running the same command.
+
 ## 6. Eyeball the boxes
 
 Models return boxes in whatever space they like — the adapter normalizes them
@@ -195,7 +232,13 @@ overlay: the 3B (Ollama) emits **original-image pixel coords**; the 7B
 (transformers) emits pixel coords in the **processor-resized image** (Qwen's
 native grounding space — `ingest_remote_results.py` replicates the
 `smart_resize` math to recover the right divisor; normalizing against the
-original dims squashes every box toward the top-left). Stored result JSONs
+original dims squashes every box toward the top-left); Gemini emits
+**`[x0,y0,x1,y1]` order at 0–1000 scale** — the prompt's axis order but its
+own native normalized scale (`gemini/run_bench.py --box-space norm1000`;
+the adapter's `suspect_normalized` audit is what caught it). Three engines,
+three conventions — the per-engine overlay check is not optional. Gemini's
+boxes are also the tightest of the three: exact row spans, vs coarse row
+pointers from both Qwen engines. Stored result JSONs
 are therefore contract-space; to audit them, draw them on the page:
 
 ```powershell
@@ -230,7 +273,7 @@ suite.
 | 4. Mini-benchmark vs `manifest.jsonl` (`eval/benchmark.py`) | ✅ done — 12-page 3B baseline scored |
 | 4b. Prompt v2 + `num_ctx` experiment | ✅ done — v2+16k kills the repetition loops (recall 0.82 vs 0.59); format discipline still 7B territory |
 | 5. 7B engine (`kaggle/`, rerouted from the PRO-gated `space/`) | ✅ done — 12-page bench: recall 0.944, grounded 0.985, unit leak 0.059 |
-| 6. Three-engine parity test | next |
+| 6. Three-engine parity test (`gemini/`) | ✅ done — Gemini v2: recall 0.992, grounded 1.00, 12/12 valid; v1 control finishes after the daily quota reset |
 
 Conventions that bite if you don't know them: **never edit a benchmarked
 prompt** (fork to v2); **never let a grammar constrain box ranges** (it mangles

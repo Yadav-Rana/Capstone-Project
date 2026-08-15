@@ -102,6 +102,8 @@ Final gate: the **verify screen shows each field side-by-side with its cropped i
 
 Known limits (verify at build time — Google changes these): free tier is **Flash/Flash-Lite only** now (Pro moved behind billing, May 2026). Flash ≈ **10–15 RPM / 250K–1M TPM / ~1,000–1,500 requests/day**; daily quota resets midnight Pacific.
 
+> **Measured 2026-08-15 (vlm step 6):** the real free-tier cap is now **20 requests/day per model** (`GenerateRequestsPerDayPerProjectPerModel-FreeTier`, hit live on `gemini-3.7-flash`; docs no longer publish numbers). That is ~2 ten-page reports/day — the RPD row below no longer holds. Consequences: the quota is **per model**, so spreading across the Flash variants (3.5/3.6/3.7, lite) multiplies the daily budget a few ×; caching and pre-generation stop being optimizations and become the difference between working and not; and the **open-weight engines are effectively the volume path, with Gemini as the precision path** — the reverse of the original routing. Quality-wise Gemini earns the precision role: 0.992 recall / 1.0 grounding / 12-of-12 contract-valid on the vlm mini-benchmark, far ahead of both Qwen engines.
+
 | Threat | Design answer |
 |---|---|
 | RPM (burst) | Single-worker queue with a **token bucket pinned below the limit (e.g. 8 RPM)**; jobs get a status row in Postgres; UI shows "processing, ~N min" instead of spinning. On 429 → exponential backoff honoring `retry-after`. |
