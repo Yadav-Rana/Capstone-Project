@@ -669,3 +669,44 @@ but one flag per 139 items gates nothing. Gates stay box + count.
 Steps: this closes **step 6**. Open threads: 9 Gemini v1-control pages
 (tomorrow, ~2 min), handwritten Sugam fixture through the 7B kernel,
 3B v2@16k extension to 12 pages when CPU is cheap.
+
+## 2026-08-15 - Backend started: Neon Postgres schema live, FastAPI scaffold, Docker
+
+Kickoff of the real backend (`backend/` - FastAPI + SQLAlchemy 2.0 async +
+Alembic, uv-managed; everything stays in this repo per owner decision).
+
+**Neon setup verified:** two databases (prod = direct endpoint, dev =
+pooled/PgBouncer), Postgres 18.4. The passwords embedded in the .env URLs
+were stale - the standalone DB_PASSWORD values were correct; root .env
+rewritten with working URLs, `DB_PASSWORD-DEV` renamed (hyphen is invalid in
+env names), APP_ENV added. Neon Auth confirmed provisioned: managed
+`neon_auth` schema (user/session/account/jwks/...). App tables reference
+neon_auth."user".id as indexed text with NO cross-schema FK on purpose.
+
+**Schema v1 (contract-aligned), applied to BOTH dev and prod** via alembic
+(`20260815_925ebc500784_initial_schema`): reports (dedupe on user_id+sha256)
+-> pages (one page = one model request; image_sha256 for cache-by-hash) ->
+extractions (append-only engine runs; cache key page+engine+prompt_version;
+full contract JSON in JSONB) -> extracted_items (flattened, text-as-printed,
+loinc_code slot for the normalization phase) + quota_ledger (per provider
+model per Pacific day - load-bearing at Gemini's 20 RPD/model).
+
+**Windows gotcha that cost three debug rounds:** psycopg async cannot run on
+the ProactorEventLoop, and since uvicorn 0.36 the CLI builds its loop from
+its own factory - a policy set at import time is ignored. Fix:
+`app/winloop.py` selector-loop factory + `python -m app` entrypoint that
+passes it on win32 (also: a killed `uv run` wrapper leaves the child server
+orphaned on the port - the first "still broken" 500 was a stale process).
+Linux/Docker unaffected.
+
+**Docker ready and tested end-to-end:** `backend/Dockerfile` (uv image,
+lockfile layer caching, secrets only at runtime via env_file) + root
+`docker-compose.yml` (no local Postgres - DB is Neon). Verified: image
+builds, container /health does a real Neon round-trip
+(`{"status":"ok","env":"dev"}`), and the one-off in-container migration
+command exits 0.
+
+Next in backend: upload endpoint + ingestion pipeline (PyMuPDF page split,
+pdfplumber for digital pages), then VLMClient with quota-aware routing.
+Still pending in vlm: 9 Gemini v1-control pages after quota reset,
+handwriting probe.
