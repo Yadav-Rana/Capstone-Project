@@ -35,7 +35,8 @@ selector event loop on Windows and uvicorn builds its own loop (see
 ## Run in Docker
 
 ```powershell
-docker compose up --build backend      # from the repo root
+cd backend
+docker compose up --build
 ```
 
 The root `.env` is injected at runtime (`env_file`) and excluded from the
