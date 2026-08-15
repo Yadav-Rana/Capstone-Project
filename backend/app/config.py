@@ -1,0 +1,50 @@
+"""Settings - read from the GLOBAL repo-root .env (single source of truth,
+gitignored), with backend/.env as an optional local override. Extra keys in
+the env file (e.g. GEMINI_API_KEY) are ignored here, not errors.
+
+APP_ENV picks the database: dev -> DB_URL_DEV (Neon pooled endpoint),
+prod -> DB_URL (Neon direct endpoint). Passwords live embedded in the URLs.
+"""
+
+from functools import lru_cache
+from pathlib import Path
+from typing import Literal
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+BACKEND_DIR = Path(__file__).resolve().parents[1]
+REPO_ROOT = BACKEND_DIR.parent
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        # later files override earlier ones
+        env_file=(REPO_ROOT / ".env", BACKEND_DIR / ".env"),
+        env_file_encoding="utf-8",
+        extra="ignore",
+    )
+
+    app_env: Literal["dev", "prod"] = "dev"
+    db_url: str = ""
+    db_url_dev: str = ""
+
+    @property
+    def database_url(self) -> str:
+        """SQLAlchemy URL (psycopg3 driver) for the selected environment."""
+        url = self.db_url if self.app_env == "prod" else (self.db_url_dev or self.db_url)
+        if not url:
+            raise RuntimeError(
+                "no database URL configured - set DB_URL / DB_URL_DEV in the "
+                "repo-root .env")
+        return url.replace("postgresql://", "postgresql+psycopg://", 1)
+
+    @property
+    def is_pooled(self) -> bool:
+        """Neon's PgBouncer endpoints carry '-pooler' in the host; server-side
+        prepared statements must be disabled on them."""
+        return "-pooler" in self.database_url
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()

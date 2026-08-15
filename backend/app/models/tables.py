@@ -1,0 +1,174 @@
+"""Application tables (public schema), designed against the extraction
+contract (vlm/contract/schema.json): the DB stores what the contract
+guarantees, never any engine-specific shape - that is the whole point of the
+contract (vlm/PLAN.md section 1).
+
+Users are NOT modeled here. Neon Auth owns identity in its managed
+neon_auth schema (user/session/account/jwks tables, provisioned 2026-08-15).
+App rows carry user_id as indexed text matching neon_auth."user".id -
+deliberately NO cross-schema foreign key, so Neon's managed migrations can
+never deadlock or cascade into ours (their recommended pattern).
+
+Cache-by-hash design (PROJECT_OVERVIEW section 4b - critical at 20 requests/
+day/model): pages carry image_sha256; before any engine call, look up an
+existing valid extraction for (image_sha256, engine, prompt_version) via
+pages JOIN extractions - a re-uploaded report costs zero model requests.
+
+Extraction lineage is append-only: a page can hold many extractions (one per
+engine/prompt/re-run); extracted_items rows belong to ONE extraction, and
+the newest valid extraction wins at read time. Nothing is overwritten -
+that is both the audit story (thesis) and what makes re-running engines safe.
+"""
+
+import uuid
+from datetime import date
+
+from sqlalchemy import (BigInteger, Boolean, CheckConstraint, Date, Float,
+                        ForeignKey, Index, Integer, String, Text,
+                        UniqueConstraint, text)
+from sqlalchemy.dialects.postgresql import JSONB, UUID
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from .base import Base, TimestampMixin
+
+
+class Report(TimestampMixin, Base):
+    """One uploaded document (PDF or single image)."""
+    __tablename__ = "reports"
+
+    id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), primary_key=True,
+        server_default=text("gen_random_uuid()"))
+    user_id: Mapped[str] = mapped_column(String(64), index=True)  # neon_auth."user".id
+    filename: Mapped[str] = mapped_column(String(512))
+    mime_type: Mapped[str] = mapped_column(String(128))
+    byte_size: Mapped[int] = mapped_column(BigInteger)
+    sha256: Mapped[str] = mapped_column(String(64))
+    status: Mapped[str] = mapped_column(
+        String(16), server_default=text("'uploaded'"))
+    page_count: Mapped[int | None] = mapped_column(Integer)
+    error: Mapped[str | None] = mapped_column(Text)
+
+    pages: Mapped[list["Page"]] = relationship(
+        back_populates="report", cascade="all, delete-orphan")
+
+    __table_args__ = (
+        # same user re-uploading the same bytes = the same report row
+        UniqueConstraint("user_id", "sha256"),
+        CheckConstraint(
+            "status in ('uploaded','processing','done','failed')",
+            name="status"),
+    )
+
+
+class Page(TimestampMixin, Base):
+    """One page of a report - the unit of extraction (one page = one model
+    request, PROJECT_OVERVIEW section 4a)."""
+    __tablename__ = "pages"
+
+    id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), primary_key=True,
+        server_default=text("gen_random_uuid()"))
+    report_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("reports.id", ondelete="CASCADE"), index=True)
+    page_index: Mapped[int] = mapped_column(Integer)  # 0-based
+    kind: Mapped[str] = mapped_column(String(8))      # digital | scanned
+    width: Mapped[int | None] = mapped_column(Integer)   # rendered image px
+    height: Mapped[int | None] = mapped_column(Integer)
+    image_sha256: Mapped[str | None] = mapped_column(String(64), index=True)
+    text_chars: Mapped[int | None] = mapped_column(Integer)  # text-layer probe
+    status: Mapped[str] = mapped_column(
+        String(16), server_default=text("'pending'"))
+
+    report: Mapped[Report] = relationship(back_populates="pages")
+    extractions: Mapped[list["Extraction"]] = relationship(
+        back_populates="page", cascade="all, delete-orphan")
+
+    __table_args__ = (
+        UniqueConstraint("report_id", "page_index"),
+        CheckConstraint("kind in ('digital','scanned')", name="kind"),
+        CheckConstraint(
+            "status in ('pending','extracting','extracted','failed')",
+            name="status"),
+    )
+
+
+class Extraction(TimestampMixin, Base):
+    """One engine run over one page. Append-only: re-runs and other engines
+    add rows; the newest valid one wins at read time."""
+    __tablename__ = "extractions"
+
+    id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), primary_key=True,
+        server_default=text("gen_random_uuid()"))
+    page_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("pages.id", ondelete="CASCADE"))
+    engine: Mapped[str] = mapped_column(String(32))    # gemini | local-3b | kaggle-7b | pdfplumber
+    model_id: Mapped[str] = mapped_column(String(128))  # e.g. gemini-3.7-flash
+    prompt_version: Mapped[str] = mapped_column(String(8))    # v1 | v2 | ...
+    contract_version: Mapped[str] = mapped_column(String(8))  # from payload
+    is_valid: Mapped[bool] = mapped_column(Boolean)
+    seconds: Mapped[float | None] = mapped_column(Float)
+    payload: Mapped[dict] = mapped_column(JSONB)  # full contract JSON, boxes in 0-1000
+    contract_errors: Mapped[list | None] = mapped_column(JSONB)
+    box_audit: Mapped[dict | None] = mapped_column(JSONB)
+
+    page: Mapped[Page] = relationship(back_populates="extractions")
+    items: Mapped[list["ExtractedItem"]] = relationship(
+        back_populates="extraction", cascade="all, delete-orphan")
+
+    __table_args__ = (
+        # the cache-by-hash lookup path
+        Index("ix_extractions_cache", "page_id", "engine", "prompt_version"),
+    )
+
+
+class ExtractedItem(Base):
+    """One contract item, flattened for querying (trends, per-test history).
+    Values stay TEXT exactly as printed - the transcribe-never-normalize
+    contract rule; numeric casting is a read-time concern. loinc_code is the
+    normalization phase's slot, empty until then."""
+    __tablename__ = "extracted_items"
+
+    id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), primary_key=True,
+        server_default=text("gen_random_uuid()"))
+    extraction_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("extractions.id", ondelete="CASCADE"))
+    item_index: Mapped[int] = mapped_column(Integer)  # order within payload
+    kind: Mapped[str] = mapped_column(String(16))     # lab_test | medication | vital | note
+    name: Mapped[str] = mapped_column(Text)
+    value: Mapped[str | None] = mapped_column(Text)
+    unit: Mapped[str | None] = mapped_column(String(64))
+    ref_low: Mapped[str | None] = mapped_column(String(64))
+    ref_high: Mapped[str | None] = mapped_column(String(64))
+    box: Mapped[list] = mapped_column(JSONB)  # [x0,y0,x1,y1] contract 0-1000
+    confidence: Mapped[float | None] = mapped_column(Float)
+    raw_text: Mapped[str | None] = mapped_column(Text)
+    loinc_code: Mapped[str | None] = mapped_column(String(16), index=True)
+
+    extraction: Mapped[Extraction] = relationship(back_populates="items")
+
+    __table_args__ = (
+        UniqueConstraint("extraction_id", "item_index"),
+        CheckConstraint(
+            "kind in ('lab_test','medication','vital','note')", name="kind"),
+    )
+
+
+class QuotaLedger(Base):
+    """Daily request counter per provider model - the 20-requests/day/model
+    Gemini free tier makes this load-bearing, not bookkeeping. quota_date is
+    the PACIFIC calendar day (Gemini resets midnight Pacific)."""
+    __tablename__ = "quota_ledger"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    provider: Mapped[str] = mapped_column(String(32))   # gemini | groq | ...
+    model: Mapped[str] = mapped_column(String(64))
+    quota_date: Mapped[date] = mapped_column(Date)
+    requests_used: Mapped[int] = mapped_column(
+        Integer, server_default=text("0"))
+
+    __table_args__ = (
+        UniqueConstraint("provider", "model", "quota_date"),
+    )
