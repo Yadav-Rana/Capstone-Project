@@ -1,0 +1,24 @@
+{
+  "file": "train_00602.jpg",
+  "model": "gemini-3.7-flash",
+  "seconds": 43.8,
+  "eval_count": 988,
+  "thoughts_tokens": null,
+  "finish_reason": "STOP",
+  "image_size": [
+    1700,
+    2200
+  ],
+  "parse_error": null,
+  "box_audit": {
+    "boxes": 6,
+    "out_of_range": 0,
+    "unordered": 0,
+    "suspect_normalized": 0
+  },
+  "contract_errors": [],
+  "item_count": 6,
+  "prompt": "v2",
+  "box_space": "norm1000",
+  "engine": "gemini"
+}

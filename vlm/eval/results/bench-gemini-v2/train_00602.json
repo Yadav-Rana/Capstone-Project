@@ -1,0 +1,109 @@
+{
+  "contract_version": "1.0",
+  "page": {
+    "index": 5,
+    "source": "scan",
+    "lab_name": "ISHWAR MULTI SPECIALITY HOSPITAL LAB",
+    "report_date": "03/Apr/2025"
+  },
+  "items": [
+    {
+      "kind": "lab_test",
+      "name": "ALKALINE PHOSPHATASE",
+      "value": "112.00",
+      "unit": "U/L",
+      "ref_low": "56.0",
+      "ref_high": "119.0",
+      "box": [
+        64,
+        347,
+        768,
+        375
+      ],
+      "confidence": 0.95,
+      "raw_text": "ALKALINE PHOSPHATASE 112.00 U/L 56.0 - 119.0\nMethod: AMP"
+    },
+    {
+      "kind": "lab_test",
+      "name": "TOTAL PROTEIN",
+      "value": "7.22",
+      "unit": "g/dl",
+      "ref_low": "6.4",
+      "ref_high": "8.3",
+      "box": [
+        53,
+        374,
+        742,
+        403
+      ],
+      "confidence": 0.95,
+      "raw_text": "TOTAL PROTEIN 7.22 g/dl 6.4 - 8.3\nMethod: BIURET"
+    },
+    {
+      "kind": "lab_test",
+      "name": "ALBUMIN",
+      "value": "3.65",
+      "unit": "g/dl",
+      "ref_low": "3.2",
+      "ref_high": "4.6",
+      "box": [
+        66,
+        401,
+        742,
+        431
+      ],
+      "confidence": 0.95,
+      "raw_text": "ALBUMIN 3.65 g/dl 3.2 - 4.6\nMethod: Bromocresol Green"
+    },
+    {
+      "kind": "lab_test",
+      "name": "CREATININE",
+      "value": "0.98",
+      "unit": "mg/dl",
+      "ref_low": "0.7",
+      "ref_high": "1.4",
+      "box": [
+        67,
+        447,
+        741,
+        477
+      ],
+      "confidence": 0.95,
+      "raw_text": "CREATININE 0.98 mg/dl 0.7 - 1.4\nMethod: Kinetic Alkaline Picrate (Jaffe Reaction)"
+    },
+    {
+      "kind": "lab_test",
+      "name": "BLOOD UREA",
+      "value": "45.20",
+      "unit": "mg/dl",
+      "ref_low": "18.0",
+      "ref_high": "55.0",
+      "box": [
+        67,
+        474,
+        760,
+        503
+      ],
+      "confidence": 0.95,
+      "raw_text": "BLOOD UREA 45.20 mg/dl 18.0 - 55.0\nMethod: GLDH-UREASE"
+    },
+    {
+      "kind": "lab_test",
+      "name": "URIC ACID",
+      "value": "4.18",
+      "unit": "mg/dl",
+      "ref_low": "3.5",
+      "ref_high": "7.2",
+      "box": [
+        68,
+        502,
+        741,
+        529
+      ],
+      "confidence": 0.95,
+      "raw_text": "URIC ACID 4.18 mg/dl 3.5 - 7.2\nMethod: URICASE"
+    }
+  ],
+  "item_count_claimed": 6,
+  "warnings": []
+}

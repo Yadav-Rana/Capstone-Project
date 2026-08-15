@@ -1,0 +1,189 @@
+{
+  "contract_version": "1.0",
+  "page": {
+    "index": 1,
+    "source": "scan",
+    "lab_name": "Diagnostic Point Pathology Labs",
+    "report_date": null
+  },
+  "items": [
+    {
+      "kind": "lab_test",
+      "name": "BILIRUBIN TOTAL",
+      "value": "9.42",
+      "unit": "mg/dl",
+      "ref_low": "0.30",
+      "ref_high": "1.20",
+      "box": [
+        62,
+        361,
+        856,
+        386
+      ],
+      "confidence": 0.95,
+      "raw_text": "BILIRUBIN TOTAL 9.42 H mg/dl 0.30 - 1.20"
+    },
+    {
+      "kind": "lab_test",
+      "name": "CONJUGATED (D. BILIRUBIN)",
+      "value": "7.79",
+      "unit": "mg/dL",
+      "ref_low": "0.00",
+      "ref_high": "0.30",
+      "box": [
+        62,
+        394,
+        854,
+        417
+      ],
+      "confidence": 0.95,
+      "raw_text": "CONJUGATED (D. BILIRUBIN) 7.79 H mg/dL 0.00 - 0.30"
+    },
+    {
+      "kind": "lab_test",
+      "name": "UNCONJUGATED (I.D.BILIRUBIN)",
+      "value": "1.63",
+      "unit": "mg/dl",
+      "ref_low": "0.00",
+      "ref_high": "0.70",
+      "box": [
+        62,
+        423,
+        853,
+        444
+      ],
+      "confidence": 0.95,
+      "raw_text": "UNCONJUGATED (I.D.BILIRUBIN) 1.63 H mg/dl 0.00 - 0.70"
+    },
+    {
+      "kind": "lab_test",
+      "name": "SGOT",
+      "value": "162",
+      "unit": "IU/L",
+      "ref_low": "0.00",
+      "ref_high": "46.00",
+      "box": [
+        62,
+        452,
+        854,
+        473
+      ],
+      "confidence": 0.95,
+      "raw_text": "SGOT 162 H IU/L 0.00 - 46.00"
+    },
+    {
+      "kind": "lab_test",
+      "name": "SGPT",
+      "value": "86",
+      "unit": "IU/L",
+      "ref_low": "0.00",
+      "ref_high": "49.00",
+      "box": [
+        62,
+        480,
+        853,
+        502
+      ],
+      "confidence": 0.95,
+      "raw_text": "SGPT 86 H IU/L 0.00 - 49.00"
+    },
+    {
+      "kind": "lab_test",
+      "name": "ALKALINE PHOSPHATASE",
+      "value": "396",
+      "unit": "U/L",
+      "ref_low": "42.00",
+      "ref_high": "128.00",
+      "box": [
+        62,
+        510,
+        854,
+        530
+      ],
+      "confidence": 0.95,
+      "raw_text": "ALKALINE PHOSPHATASE 396 H U/L 42.00 - 128.00"
+    },
+    {
+      "kind": "lab_test",
+      "name": "TOTAL PROTEIN",
+      "value": "6.2",
+      "unit": "gm/dl",
+      "ref_low": "6.20",
+      "ref_high": "8.00",
+      "box": [
+        62,
+        539,
+        854,
+        559
+      ],
+      "confidence": 0.95,
+      "raw_text": "TOTAL PROTEIN 6.2 gm/dl 6.20 - 8.00"
+    },
+    {
+      "kind": "lab_test",
+      "name": "ALBUMIN",
+      "value": "3.7",
+      "unit": "gm/dl",
+      "ref_low": "3.80",
+      "ref_high": "5.40",
+      "box": [
+        62,
+        569,
+        854,
+        589
+      ],
+      "confidence": 0.95,
+      "raw_text": "ALBUMIN 3.7 L gm/dl 3.80 - 5.40"
+    },
+    {
+      "kind": "lab_test",
+      "name": "GLOBULIN",
+      "value": "2.5",
+      "unit": "gm/dl",
+      "ref_low": "1.50",
+      "ref_high": "3.60",
+      "box": [
+        62,
+        597,
+        853,
+        618
+      ],
+      "confidence": 0.95,
+      "raw_text": "GLOBULIN 2.5 gm/dl 1.50 - 3.60"
+    },
+    {
+      "kind": "lab_test",
+      "name": "A/G RATIO",
+      "value": "1.48",
+      "unit": null,
+      "ref_low": "1.0",
+      "ref_high": "2.0",
+      "box": [
+        62,
+        624,
+        854,
+        646
+      ],
+      "confidence": 0.9,
+      "raw_text": "A/G RATIO 1.48 1.0 - 2.0"
+    },
+    {
+      "kind": "lab_test",
+      "name": "GAMMAT-GT",
+      "value": "263",
+      "unit": "IU/L",
+      "ref_low": "11.00",
+      "ref_high": "50.00",
+      "box": [
+        62,
+        654,
+        854,
+        674
+      ],
+      "confidence": 0.95,
+      "raw_text": "GAMMAT-GT 263 H IU/L 11.00 - 50.00"
+    }
+  ],
+  "item_count_claimed": 11,
+  "warnings": []
+}

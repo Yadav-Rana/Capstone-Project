@@ -1,0 +1,35 @@
+{
+  "contract_version": "1.0",
+  "page": {
+    "index": 1,
+    "source": "scan",
+    "lab_name": "MAHARISHI MARKANDESHWAR COLLEGE OF MEDICAL SCIENCES AND RESEARCH",
+    "report_date": "16-Apr-2025 07:47 AM"
+  },
+  "items": [
+    {
+      "kind": "lab_test",
+      "name": "CRP QUANTITATIVE",
+      "value": "0.23",
+      "unit": "mg/dL",
+      "ref_low": null,
+      "ref_high": "0.50",
+      "box": [210, 309, 804, 332],
+      "confidence": 0.98,
+      "raw_text": "CRP QUANTITATIVE 0.23 mg/dL < 0.50 mg/dL"
+    },
+    {
+      "kind": "lab_test",
+      "name": "IONIC CALCIUM",
+      "value": "4.96",
+      "unit": "mg/dl",
+      "ref_low": "4.4",
+      "ref_high": "5.2",
+      "box": [211, 387, 809, 406],
+      "confidence": 0.98,
+      "raw_text": "IONIC CALCIUM 4.96 mg/dl 4.4 - 5.2 mg/dl"
+    }
+  ],
+  "item_count_claimed": 2,
+  "warnings": []
+}

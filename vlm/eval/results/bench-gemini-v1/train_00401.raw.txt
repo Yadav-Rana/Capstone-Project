@@ -1,0 +1,222 @@
+{
+  "contract_version": "1.0",
+  "page": {
+    "index": 1,
+    "source": "scan",
+    "lab_name": "Vishesh Jupiter Hospital",
+    "report_date": null
+  },
+  "items": [
+    {
+      "kind": "lab_test",
+      "name": "Hemoglobin",
+      "value": "16.0",
+      "unit": "g/dL",
+      "ref_low": "13.00",
+      "ref_high": "17.00",
+      "box": [95, 287, 898, 307],
+      "confidence": 0.95,
+      "raw_text": "Hemoglobin Cyanide free 16.0 g/dL 13.00 - 17.00"
+    },
+    {
+      "kind": "lab_test",
+      "name": "Red Cell Count",
+      "value": "5.13",
+      "unit": "10^6/ul",
+      "ref_low": "4.50",
+      "ref_high": "5.50",
+      "box": [96, 305, 882, 324],
+      "confidence": 0.95,
+      "raw_text": "Red Cell Count Flowcytometry 5.13 10^6/ul 4.50 - 5.50"
+    },
+    {
+      "kind": "lab_test",
+      "name": "Hematocrit",
+      "value": "47.7",
+      "unit": "%",
+      "ref_low": "40.00",
+      "ref_high": "50.00",
+      "box": [95, 323, 897, 342],
+      "confidence": 0.95,
+      "raw_text": "Hematocrit Calculated 47.7 % 40.00 - 50.00"
+    },
+    {
+      "kind": "lab_test",
+      "name": "MCV",
+      "value": "93.1",
+      "unit": "fl",
+      "ref_low": "83.00",
+      "ref_high": "101.00",
+      "box": [95, 340, 905, 359],
+      "confidence": 0.95,
+      "raw_text": "MCV Calculated 93.1 fl 83.00 - 101.00"
+    },
+    {
+      "kind": "lab_test",
+      "name": "MCH",
+      "value": "31.3",
+      "unit": "pg",
+      "ref_low": "27.00",
+      "ref_high": "32.00",
+      "box": [95, 358, 897, 377],
+      "confidence": 0.95,
+      "raw_text": "MCH Calculated 31.3 pg 27.00 - 32.00"
+    },
+    {
+      "kind": "lab_test",
+      "name": "MCHC",
+      "value": "33.6",
+      "unit": "g/dL",
+      "ref_low": "31.50",
+      "ref_high": "34.50",
+      "box": [96, 376, 897, 395],
+      "confidence": 0.95,
+      "raw_text": "MCHC Calculated 33.6 g/dL 31.50 - 34.50"
+    },
+    {
+      "kind": "lab_test",
+      "name": "RDW",
+      "value": "13.2",
+      "unit": "%",
+      "ref_low": "11.50",
+      "ref_high": "14.50",
+      "box": [96, 393, 896, 412],
+      "confidence": 0.95,
+      "raw_text": "RDW Calculated 13.2 % 11.50 - 14.50"
+    },
+    {
+      "kind": "lab_test",
+      "name": "WBC Count",
+      "value": "5.31",
+      "unit": "10^3/uL",
+      "ref_low": "4.00",
+      "ref_high": "10.00",
+      "box": [95, 429, 889, 448],
+      "confidence": 0.95,
+      "raw_text": "WBC Count Flowcytometry 5.31 10^3/uL 4.00 - 10.00"
+    },
+    {
+      "kind": "lab_test",
+      "name": "Neutrophils",
+      "value": "54",
+      "unit": "%",
+      "ref_low": "40.00",
+      "ref_high": "80.00",
+      "box": [95, 465, 896, 483],
+      "confidence": 0.95,
+      "raw_text": "Neutrophils Flowcytometry 54 % 40.00 - 80.00"
+    },
+    {
+      "kind": "lab_test",
+      "name": "Lymphocytes",
+      "value": "41",
+      "unit": "%",
+      "ref_low": "20.00",
+      "ref_high": "40.00",
+      "box": [96, 483, 896, 501],
+      "confidence": 0.95,
+      "raw_text": "Lymphocytes Flowcytometry 41 % 20.00 - 40.00"
+    },
+    {
+      "kind": "lab_test",
+      "name": "Monocytes",
+      "value": "03",
+      "unit": "%",
+      "ref_low": "2.00",
+      "ref_high": "10.00",
+      "box": [95, 500, 891, 519],
+      "confidence": 0.95,
+      "raw_text": "Monocytes Flowcytometry 03 % 2.00 - 10.00"
+    },
+    {
+      "kind": "lab_test",
+      "name": "Eosinophils",
+      "value": "02",
+      "unit": "%",
+      "ref_low": "1.00",
+      "ref_high": "6.00",
+      "box": [95, 518, 881, 537],
+      "confidence": 0.95,
+      "raw_text": "Eosinophils Flowcytometry 02 % 1.00 - 6.00"
+    },
+    {
+      "kind": "lab_test",
+      "name": "Basophils",
+      "value": "00",
+      "unit": "%",
+      "ref_low": "0.00",
+      "ref_high": "2.00",
+      "box": [95, 536, 880, 555],
+      "confidence": 0.95,
+      "raw_text": "Basophils Flowcytometry 00 % 0.00 - 2.00"
+    },
+    {
+      "kind": "lab_test",
+      "name": "Absolute Neutrophils",
+      "value": "2.87",
+      "unit": "10^3/uL",
+      "ref_low": "2.00",
+      "ref_high": "7.00",
+      "box": [95, 554, 880, 572],
+      "confidence": 0.95,
+      "raw_text": "Absolute Neutrophils Calculated 2.87 10^3/uL 2.00 - 7.00"
+    },
+    {
+      "kind": "lab_test",
+      "name": "Absolute Lymphocytes",
+      "value": "2.18",
+      "unit": "10^3/uL",
+      "ref_low": "1.00",
+      "ref_high": "3.00",
+      "box": [95, 572, 881, 590],
+      "confidence": 0.95,
+      "raw_text": "Absolute Lymphocytes Calculated 2.18 10^3/uL 1.00 - 3.00"
+    },
+    {
+      "kind": "lab_test",
+      "name": "Absolute Monocytes",
+      "value": "0.16",
+      "unit": "10^3/uL",
+      "ref_low": "0.20",
+      "ref_high": "1.00",
+      "box": [95, 590, 880, 608],
+      "confidence": 0.95,
+      "raw_text": "Absolute Monocytes Calculated 0.16 10^3/uL 0.20 - 1.00"
+    },
+    {
+      "kind": "lab_test",
+      "name": "Absolute Eosinophils",
+      "value": "0.11",
+      "unit": "10^3/uL",
+      "ref_low": "0.00",
+      "ref_high": "0.50",
+      "box": [95, 607, 880, 626],
+      "confidence": 0.95,
+      "raw_text": "Absolute Eosinophils Calculated 0.11 10^3/uL 0.00 - 0.50"
+    },
+    {
+      "kind": "lab_test",
+      "name": "Absolute Basophils",
+      "value": "0.00",
+      "unit": "10^3/uL",
+      "ref_low": "0.00",
+      "ref_high": "0.10",
+      "box": [95, 625, 880, 644],
+      "confidence": 0.95,
+      "raw_text": "Absolute Basophils Calculated 0.00 10^3/uL 0.00 - 0.10"
+    },
+    {
+      "kind": "lab_test",
+      "name": "Platelet Count",
+      "value": "197",
+      "unit": "10^3/uL",
+      "ref_low": "150.00",
+      "ref_high": "410.00",
+      "box": [95, 661, 910, 680],
+      "confidence": 0.95,
+      "raw_text": "Platelet Count Flowcytometry 197 10^3/uL 150.00 - 410.00"
+    }
+  ],
+  "item_count_claimed": 19,
+  "warnings": []
+}

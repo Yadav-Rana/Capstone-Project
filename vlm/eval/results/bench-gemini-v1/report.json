@@ -1,0 +1,101 @@
+{
+  "summary": {
+    "pages_scored": 3,
+    "value_grounded_rate": 1.0,
+    "items_with_a_value_rate": 1.0,
+    "value_flag_leak_rate": 0.0,
+    "value_unit_leak_rate": 0.0,
+    "name_grounded_rate": 1.0,
+    "pair_grounded_rate": 1.0,
+    "mined_pair_recall": 1.0,
+    "gt_decimal_coverage": 0.986,
+    "note_item_rate": 0.0,
+    "total_items": 45
+  },
+  "pages": {
+    "train_00002": {
+      "items": 2,
+      "value_items": 2,
+      "missing_value_items": 0,
+      "note_items": 0,
+      "value_grounded": 2,
+      "value_flag_leaks": 0,
+      "value_unit_leaks": 0,
+      "name_grounded": 2,
+      "pair_grounded": 2,
+      "mined_pairs": 2,
+      "mined_recalled": 2,
+      "count_claimed": 2,
+      "contract_valid": true,
+      "seconds": 2.7,
+      "box_audit": {
+        "boxes": 2,
+        "out_of_range": 0,
+        "unordered": 0,
+        "suspect_normalized": 0
+      },
+      "hallucination_candidates": [],
+      "missed_pairs": [],
+      "gt_decimals": 5,
+      "gt_decimals_covered": 5,
+      "duplicate_item_ratio": 0.0,
+      "failure_mode": null
+    },
+    "train_00188": {
+      "items": 24,
+      "value_items": 24,
+      "missing_value_items": 0,
+      "note_items": 0,
+      "value_grounded": 24,
+      "value_flag_leaks": 0,
+      "value_unit_leaks": 0,
+      "name_grounded": 24,
+      "pair_grounded": 24,
+      "mined_pairs": 24,
+      "mined_recalled": 24,
+      "count_claimed": 24,
+      "contract_valid": true,
+      "seconds": 11.5,
+      "box_audit": {
+        "boxes": 24,
+        "out_of_range": 0,
+        "unordered": 0,
+        "suspect_normalized": 0
+      },
+      "hallucination_candidates": [],
+      "missed_pairs": [],
+      "gt_decimals": 26,
+      "gt_decimals_covered": 25,
+      "duplicate_item_ratio": 0.0,
+      "failure_mode": null
+    },
+    "train_00401": {
+      "items": 19,
+      "value_items": 19,
+      "missing_value_items": 0,
+      "note_items": 0,
+      "value_grounded": 19,
+      "value_flag_leaks": 0,
+      "value_unit_leaks": 0,
+      "name_grounded": 19,
+      "pair_grounded": 19,
+      "mined_pairs": 18,
+      "mined_recalled": 18,
+      "count_claimed": 19,
+      "contract_valid": true,
+      "seconds": 46.4,
+      "box_audit": {
+        "boxes": 19,
+        "out_of_range": 0,
+        "unordered": 0,
+        "suspect_normalized": 0
+      },
+      "hallucination_candidates": [],
+      "missed_pairs": [],
+      "gt_decimals": 41,
+      "gt_decimals_covered": 41,
+      "duplicate_item_ratio": 0.0,
+      "failure_mode": null
+    }
+  }
+}

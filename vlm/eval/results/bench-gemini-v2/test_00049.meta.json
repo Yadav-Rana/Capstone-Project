@@ -1,0 +1,24 @@
+{
+  "file": "test_00049.jpg",
+  "model": "gemini-3.7-flash",
+  "seconds": 8.3,
+  "eval_count": 1667,
+  "thoughts_tokens": null,
+  "finish_reason": "STOP",
+  "image_size": [
+    1654,
+    2338
+  ],
+  "parse_error": null,
+  "box_audit": {
+    "boxes": 11,
+    "out_of_range": 0,
+    "unordered": 0,
+    "suspect_normalized": 0
+  },
+  "contract_errors": [],
+  "item_count": 11,
+  "prompt": "v2",
+  "box_space": "norm1000",
+  "engine": "gemini"
+}
