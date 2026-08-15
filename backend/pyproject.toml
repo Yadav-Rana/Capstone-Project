@@ -10,6 +10,10 @@ dependencies = [
     "psycopg[binary]>=3.2",
     "alembic>=1.14",
     "pydantic-settings>=2.6",
+    "pymupdf>=1.28.2",
+    "pdfplumber>=0.11.10",
+    "pillow>=12.3.0",
+    "python-multipart>=0.0.32",
 ]
 
 [tool.uv]

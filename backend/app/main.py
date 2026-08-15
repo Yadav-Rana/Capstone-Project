@@ -9,6 +9,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from sqlalchemy import text
 
+from .api.reports import router as reports_router
 from .config import get_settings
 from .db import engine
 
@@ -26,6 +27,8 @@ app = FastAPI(
                 "the vlm extraction contract.",
     lifespan=lifespan,
 )
+
+app.include_router(reports_router)
 
 
 @app.get("/health")

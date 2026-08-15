@@ -17,3 +17,6 @@ node_modules/
 # OS noise
 Thumbs.db
 .DS_Store
+
+# backend local file storage (uploads + rendered pages)
+backend/data/

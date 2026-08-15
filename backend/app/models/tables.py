@@ -1,4 +1,4 @@
-"""Application tables (public schema), designed against the extraction
+﻿"""Application tables (public schema), designed against the extraction
 contract (vlm/contract/schema.json): the DB stores what the contract
 guarantees, never any engine-specific shape - that is the whole point of the
 contract (vlm/PLAN.md section 1).
@@ -23,9 +23,12 @@ that is both the audit story (thesis) and what makes re-running engines safe.
 import uuid
 from datetime import date
 
+# sqlalchemy's text() is aliased: Page.text (the column) would shadow it
+# inside class bodies otherwise.
 from sqlalchemy import (BigInteger, Boolean, CheckConstraint, Date, Float,
                         ForeignKey, Index, Integer, String, Text,
-                        UniqueConstraint, text)
+                        UniqueConstraint)
+from sqlalchemy import text as sql
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -38,14 +41,14 @@ class Report(TimestampMixin, Base):
 
     id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True), primary_key=True,
-        server_default=text("gen_random_uuid()"))
+        server_default=sql("gen_random_uuid()"))
     user_id: Mapped[str] = mapped_column(String(64), index=True)  # neon_auth."user".id
     filename: Mapped[str] = mapped_column(String(512))
     mime_type: Mapped[str] = mapped_column(String(128))
     byte_size: Mapped[int] = mapped_column(BigInteger)
     sha256: Mapped[str] = mapped_column(String(64))
     status: Mapped[str] = mapped_column(
-        String(16), server_default=text("'uploaded'"))
+        String(16), server_default=sql("'uploaded'"))
     page_count: Mapped[int | None] = mapped_column(Integer)
     error: Mapped[str | None] = mapped_column(Text)
 
@@ -68,7 +71,7 @@ class Page(TimestampMixin, Base):
 
     id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True), primary_key=True,
-        server_default=text("gen_random_uuid()"))
+        server_default=sql("gen_random_uuid()"))
     report_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("reports.id", ondelete="CASCADE"), index=True)
     page_index: Mapped[int] = mapped_column(Integer)  # 0-based
@@ -77,8 +80,9 @@ class Page(TimestampMixin, Base):
     height: Mapped[int | None] = mapped_column(Integer)
     image_sha256: Mapped[str | None] = mapped_column(String(64), index=True)
     text_chars: Mapped[int | None] = mapped_column(Integer)  # text-layer probe
+    text: Mapped[str | None] = mapped_column(Text)  # digital pages: extracted text layer
     status: Mapped[str] = mapped_column(
-        String(16), server_default=text("'pending'"))
+        String(16), server_default=sql("'pending'"))
 
     report: Mapped[Report] = relationship(back_populates="pages")
     extractions: Mapped[list["Extraction"]] = relationship(
@@ -100,7 +104,7 @@ class Extraction(TimestampMixin, Base):
 
     id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True), primary_key=True,
-        server_default=text("gen_random_uuid()"))
+        server_default=sql("gen_random_uuid()"))
     page_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("pages.id", ondelete="CASCADE"))
     engine: Mapped[str] = mapped_column(String(32))    # gemini | local-3b | kaggle-7b | pdfplumber
@@ -132,7 +136,7 @@ class ExtractedItem(Base):
 
     id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True), primary_key=True,
-        server_default=text("gen_random_uuid()"))
+        server_default=sql("gen_random_uuid()"))
     extraction_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("extractions.id", ondelete="CASCADE"))
     item_index: Mapped[int] = mapped_column(Integer)  # order within payload
@@ -167,7 +171,7 @@ class QuotaLedger(Base):
     model: Mapped[str] = mapped_column(String(64))
     quota_date: Mapped[date] = mapped_column(Date)
     requests_used: Mapped[int] = mapped_column(
-        Integer, server_default=text("0"))
+        Integer, server_default=sql("0"))
 
     __table_args__ = (
         UniqueConstraint("provider", "model", "quota_date"),

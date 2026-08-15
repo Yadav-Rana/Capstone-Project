@@ -58,6 +58,19 @@ after model changes: `uv run alembic revision --autogenerate -m "..."` —
 review the generated file before applying (constraint names are
 deterministic via the naming convention in `app/models/base.py`).
 
+## API (so far)
+
+- `POST /reports` — upload a PDF/JPEG/PNG (≤25 MB). Dedupe by content hash:
+  re-uploading the same bytes returns the existing report with `200` instead
+  of `201`. Ingestion runs as a background task: text-layer probe per page,
+  digital pages store their text (no model call ever), scanned pages are
+  rendered to PNG at 200 DPI under `data/pages/<report_id>/` with an
+  `image_sha256` cache key, awaiting the extraction step.
+- `GET /reports` / `GET /reports/{id}` — list and detail (with per-page
+  status) for polling.
+- Identity is the `X-User-Id` header (default `dev-user`) until Neon Auth
+  JWT verification lands; the endpoint shapes won't change.
+
 ## Schema (v1)
 
 | Table | Purpose |

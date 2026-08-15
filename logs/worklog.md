@@ -710,3 +710,30 @@ Next in backend: upload endpoint + ingestion pipeline (PyMuPDF page split,
 pdfplumber for digital pages), then VLMClient with quota-aware routing.
 Still pending in vlm: 9 Gemini v1-control pages after quota reset,
 handwriting probe.
+
+## 2026-08-15 - Backend: upload + ingestion slice working end-to-end
+
+`POST /reports` -> hash dedupe -> background ingestion -> `GET /reports[/id]`.
+Compose moved into backend/ (owner call: per-component stacks, one dying
+must not stop the rest; vlm needs no docker).
+
+Ingestion per PROJECT_OVERVIEW 4a: PyMuPDF text-layer probe (>=50 chars =
+digital), digital pages store pdfplumber text in the new pages.text column
+(migration 45b4b3665135, applied dev+prod) and never cost a model call;
+scanned pages render to PNG at 200 DPI (A4 -> 1654x2339, exactly the page
+class the vlm bench validated) with image_sha256 as the future extraction
+cache key. Uploads are content-addressed (data/uploads/<sha256>), data/
+gitignored. Blocking work runs via asyncio.to_thread; the background task
+owns its own session; failures mark report.status=failed instead of
+crashing the app.
+
+Tested live against Neon dev: scanned jpg -> page row (scanned/pending,
+1648x2328); generated digital pdf -> digital/extracted, text stored;
+re-upload -> 200 + same report id (zero rework); text/plain -> 415.
+
+Gotchas: naming a column `text` shadows sqlalchemy.text() inside the class
+body ('MappedColumn' object is not callable at import) - the import is now
+aliased to `sql`; PyMuPDF deprecated `import fitz` -> `import pymupdf`.
+
+Next: VLMClient slice - extraction engines behind one interface, quota
+ledger enforcement, wire scanned pages from 'pending' to real items.

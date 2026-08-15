@@ -27,6 +27,9 @@ class Settings(BaseSettings):
     app_env: Literal["dev", "prod"] = "dev"
     db_url: str = ""
     db_url_dev: str = ""
+    # local file storage root (uploads + rendered page images); swap to a
+    # volume/object store at deploy time by pointing DATA_DIR elsewhere
+    data_dir: Path = BACKEND_DIR / "data"
 
     @property
     def database_url(self) -> str:
