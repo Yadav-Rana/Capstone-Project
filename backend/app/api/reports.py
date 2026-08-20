@@ -11,14 +11,16 @@ import uuid
 
 from fastapi import (APIRouter, BackgroundTasks, Depends, Header,
                      HTTPException, Response, UploadFile)
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from ..db import get_session
+from ..extract import extract_report
 from ..ingest import ingest_report
-from ..models import Report
-from ..schemas import ReportDetail, ReportOut
+from ..models import Extraction, Page, Report
+from ..schemas import (ExtractQueued, ItemOut, PageItemsOut, ReportDetail,
+                       ReportOut)
 from ..storage import save_upload
 
 router = APIRouter(prefix="/reports", tags=["reports"])
@@ -101,3 +103,65 @@ async def get_report(
         raise HTTPException(404, "report not found")
     report.pages.sort(key=lambda p: p.page_index)
     return report
+
+
+@router.post("/{report_id}/extract", response_model=ExtractQueued,
+             status_code=202)
+async def queue_extraction(
+    report_id: uuid.UUID,
+    background: BackgroundTasks,
+    session: AsyncSession = Depends(get_session),
+    user_id: str = Header("dev-user", alias="X-User-Id"),
+) -> ExtractQueued:
+    """Queue the extraction engine over every eligible scanned page (status
+    pending or failed - re-runs are safe, lineage is append-only). Digital
+    pages already carry their text and never cost a model call."""
+    report = await session.scalar(
+        select(Report).where(Report.id == report_id,
+                             Report.user_id == user_id))
+    if report is None:
+        raise HTTPException(404, "report not found")
+    if report.status != "done":
+        raise HTTPException(409, f"report is {report.status!r}; wait for "
+                                 "ingestion to finish before extracting")
+    eligible = await session.scalar(
+        select(func.count()).select_from(Page)
+        .where(Page.report_id == report_id, Page.kind == "scanned",
+               Page.status.in_(("pending", "failed"))))
+    if eligible:
+        background.add_task(extract_report, report_id)
+    return ExtractQueued(report_id=report_id, queued_pages=eligible or 0)
+
+
+@router.get("/{report_id}/items", response_model=list[PageItemsOut])
+async def get_report_items(
+    report_id: uuid.UUID,
+    session: AsyncSession = Depends(get_session),
+    user_id: str = Header("dev-user", alias="X-User-Id"),
+) -> list[PageItemsOut]:
+    """Structured items per page, each from the NEWEST valid extraction of
+    that page (append-only lineage: newest valid wins at read time)."""
+    report = await session.scalar(
+        select(Report).where(Report.id == report_id,
+                             Report.user_id == user_id))
+    if report is None:
+        raise HTTPException(404, "report not found")
+    extractions = await session.scalars(
+        select(Extraction)
+        .join(Page, Extraction.page_id == Page.id)
+        .where(Page.report_id == report_id, Extraction.is_valid.is_(True))
+        .order_by(Extraction.page_id, Extraction.created_at.desc())
+        .distinct(Extraction.page_id)   # Postgres DISTINCT ON: newest per page
+        .options(selectinload(Extraction.items),
+                 selectinload(Extraction.page)))
+    out = [
+        PageItemsOut(
+            page_id=e.page_id, page_index=e.page.page_index,
+            engine=e.engine, model_id=e.model_id,
+            prompt_version=e.prompt_version,
+            cached=e.cached_from is not None, extracted_at=e.created_at,
+            items=[ItemOut.model_validate(i)
+                   for i in sorted(e.items, key=lambda i: i.item_index)])
+        for e in extractions
+    ]
+    return sorted(out, key=lambda p: p.page_index)

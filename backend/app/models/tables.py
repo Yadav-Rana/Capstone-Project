@@ -116,6 +116,10 @@ class Extraction(TimestampMixin, Base):
     payload: Mapped[dict] = mapped_column(JSONB)  # full contract JSON, boxes in 0-1000
     contract_errors: Mapped[list | None] = mapped_column(JSONB)
     box_audit: Mapped[dict | None] = mapped_column(JSONB)
+    # cache-by-hash lineage: set when this row was copied from another page's
+    # extraction (same image_sha256/engine/prompt) instead of a model call
+    cached_from: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("extractions.id", ondelete="SET NULL"))
 
     page: Mapped[Page] = relationship(back_populates="extractions")
     items: Mapped[list["ExtractedItem"]] = relationship(

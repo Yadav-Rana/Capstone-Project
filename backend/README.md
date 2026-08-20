@@ -13,6 +13,10 @@ truth (`backend/.env` can override locally, optional):
 - `DB_URL` — prod branch, **direct** Neon endpoint (use for migrations)
 - `DB_URL_DEV` — dev branch, **pooled** endpoint (PgBouncer; the engine
   disables prepared statements automatically when it sees `-pooler`)
+- `GEMINI_API_KEY` — optional; falls back to `~/.gemini/api_key` (same
+  lookup as the vlm bench runner, never committed)
+- `GEMINI_MODEL` (default `gemini-3.7-flash`), `GEMINI_DAILY_LIMIT`
+  (default 20 — the *measured* free tier, requests/day/model)
 
 Identity is **Neon Auth** (managed `neon_auth` schema — `user`, `session`,
 `jwks`, …). App tables reference `neon_auth."user".id` as plain indexed text,
@@ -68,8 +72,28 @@ deterministic via the naming convention in `app/models/base.py`).
   `image_sha256` cache key, awaiting the extraction step.
 - `GET /reports` / `GET /reports/{id}` — list and detail (with per-page
   status) for polling.
+- `POST /reports/{id}/extract` — queue the extraction engine over every
+  eligible scanned page (`pending`/`failed`). Per page, in cost order:
+  already-valid extraction → mark done; **cache-by-hash** (any page with the
+  same `image_sha256`, cross-report) → copy the payload with `cached_from`
+  lineage, zero requests; else spend one `quota_ledger` slot atomically and
+  call the engine. Quota exhausted leaves pages `pending` for a later run
+  (Pacific-midnight reset), never `failed`.
+- `GET /reports/{id}/items` — structured items per page from the **newest
+  valid extraction** (append-only lineage: re-runs add rows, newest wins).
 - Identity is the `X-User-Id` header (default `dev-user`) until Neon Auth
   JWT verification lands; the endpoint shapes won't change.
+
+## Extraction engines (`app/vlm/`)
+
+Engines sit behind one interface (`engines.Engine`): each owns its confirmed
+box convention and returns contract-space output; `app/extract.py` judges
+every engine with the same vendored contract (`app/vlm/contract.py`, copied
+from `vlm/contract/` — source of truth stays there, re-vendor deliberately
+on a contract version bump; parity is fixture-tested). `GeminiEngine` ports
+the step-6 bench runner (12/12 contract-valid): v2 prompt verbatim,
+`gemini-3.7-flash`, norm1000 boxes. Raw model text is kept on disk next to
+the page image as evidence (`<index>.<engine>.raw.txt`).
 
 ## Schema (v1)
 

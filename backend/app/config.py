@@ -27,6 +27,13 @@ class Settings(BaseSettings):
     app_env: Literal["dev", "prod"] = "dev"
     db_url: str = ""
     db_url_dev: str = ""
+    # Gemini (precision extraction path). Key lookup order matches the vlm
+    # bench runner: GEMINI_API_KEY env / .env -> ~/.gemini/api_key fallback
+    # (resolved in vlm/engines.py, never stored in the repo). The daily limit
+    # is the MEASURED free tier: 20 requests/day/model (vlm/README.md 5c).
+    gemini_api_key: str = ""
+    gemini_model: str = "gemini-3.7-flash"
+    gemini_daily_limit: int = 20
     # local file storage root (uploads + rendered page images); swap to a
     # volume/object store at deploy time by pointing DATA_DIR elsewhere
     data_dir: Path = BACKEND_DIR / "data"

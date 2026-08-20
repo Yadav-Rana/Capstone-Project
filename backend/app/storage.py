@@ -26,3 +26,12 @@ def page_image_path(report_id: str, page_index: int) -> Path:
     path = get_settings().data_dir / "pages" / str(report_id) / f"{page_index}.png"
     path.parent.mkdir(parents=True, exist_ok=True)
     return path
+
+
+def page_raw_path(report_id: str, page_index: int, engine: str) -> Path:
+    """Raw model text for a page extraction - pre-adapter evidence, same
+    practice as the vlm bench runners' .raw.txt files."""
+    path = (get_settings().data_dir / "pages" / str(report_id)
+            / f"{page_index}.{engine}.raw.txt")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    return path

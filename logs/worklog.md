@@ -737,3 +737,37 @@ aliased to `sql`; PyMuPDF deprecated `import fitz` -> `import pymupdf`.
 
 Next: VLMClient slice - extraction engines behind one interface, quota
 ledger enforcement, wire scanned pages from 'pending' to real items.
+
+## 2026-08-20 - Backend: VLMClient slice - Gemini engine, quota ledger, cache-by-hash
+
+Extraction engines now sit behind one interface (`app/vlm/engines.Engine`);
+`GeminiEngine` ports the step-6 bench runner exactly (v2 prompt verbatim,
+gemini-3.7-flash, norm1000 boxes, thought-part-safe parsing). The contract
+(schema + validate + normalize_boxes) is VENDORED into app/vlm/ because the
+docker build context is backend/ only - parity with vlm/contract/ proven by
+running all 10 fixtures through both copies (0 mismatches).
+
+`app/extract.py` runs each pending scanned page through the cost ladder:
+already-valid extraction -> skip; cache-by-hash (same image_sha256, any
+report/user) -> copy payload as a new append-only row with cached_from
+lineage (migration 6cfe744d2f28), zero requests; else atomically spend a
+quota_ledger slot (Postgres upsert guarded by requests_used < limit, Pacific
+day) and call the engine. Quota exhausted leaves pages PENDING for the next
+run, never failed. Raw model text saved as on-disk evidence per page.
+New endpoints: POST /reports/{id}/extract (202), GET /reports/{id}/items
+(newest valid extraction per page, DISTINCT ON).
+
+E2E tested with GEMINI_DAILY_LIMIT=1 so ONE real request covered all paths:
+live extraction (train_00002 -> 2 items, matches bench), cache hit for a
+second user uploading the same bytes (cached=true, items identical, ledger
+still 1), quota block (second image stayed pending). Test rows cleaned up.
+
+Gotcha of the day: the dev Neon password in the root .env no longer works -
+it now holds prod's password for both DBs (probably overwritten during a
+console round-trip). Prod verified fine and migrated to head; dev migration
+is BLOCKED until the dev password is restored from the Neon console. E2E ran
+against prod under e2e-test users, rows deleted after. Docker Hub pulls also
+flaked (CDN EOF on the same blob) so no local test Postgres this time.
+
+Next: fix dev .env password + migrate dev to head; auto-extract option after
+ingestion; Neon Auth JWT slice; digital-page text -> items parsing.

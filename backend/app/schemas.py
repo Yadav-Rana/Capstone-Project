@@ -34,3 +34,36 @@ class ReportOut(BaseModel):
 
 class ReportDetail(ReportOut):
     pages: list[PageOut]
+
+
+class ExtractQueued(BaseModel):
+    report_id: uuid.UUID
+    queued_pages: int
+
+
+class ItemOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    item_index: int
+    kind: str
+    name: str
+    value: str | None
+    unit: str | None
+    ref_low: str | None
+    ref_high: str | None
+    box: list[int]           # [x0,y0,x1,y1] contract space 0-1000
+    confidence: float | None
+    raw_text: str | None
+    loinc_code: str | None   # empty until the normalization phase
+
+
+class PageItemsOut(BaseModel):
+    """Items of ONE page from its newest valid extraction."""
+    page_id: uuid.UUID
+    page_index: int
+    engine: str
+    model_id: str
+    prompt_version: str
+    cached: bool             # served from cache-by-hash, no model call
+    extracted_at: datetime
+    items: list[ItemOut]
