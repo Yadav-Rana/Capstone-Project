@@ -771,3 +771,7 @@ flaked (CDN EOF on the same blob) so no local test Postgres this time.
 
 Next: fix dev .env password + migrate dev to head; auto-extract option after
 ingestion; Neon Auth JWT slice; digital-page text -> items parsing.
+
+Addendum (same day): dev password restored in .env by owner - dev connects,
+migrated to head 6cfe744d2f28 (cached_from verified), /health ok on dev.
+Both environments back at head; the slice is fully live on dev and prod.
