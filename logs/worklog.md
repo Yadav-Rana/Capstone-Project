@@ -821,3 +821,10 @@ selling subscriptions (Rs 250/month individual) - the price tag the owner
 saw; never register there. Capstone dev + thesis demo fit the free PoC tier;
 Whisper local remains the zero-cost anchor beyond that. Register via the
 ULCA portal on bhashini.gov.in.
+
+Addendum (same day) - decision revised: ASR goes Bhashini-ONLY. Backend
+wraps up first; Bhashini is set up only if genuinely free for our use
+(verified: gov ULCA free PoC tier covers all capstone scope). Whisper/
+faster-whisper is NOT built - no local weights, no asr/ container; ASR
+becomes a thin API client in the backend. ASREngine interface stays so
+Whisper can slot in later only if Bhashini proves not-free or unreliable.
