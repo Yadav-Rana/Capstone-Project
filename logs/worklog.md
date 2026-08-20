@@ -812,3 +812,12 @@ for tests - same engine-swap pattern extraction already proved. Parse +
 confirm stays in the backend (POST /vitals/voice -> candidate, confirm
 commits; needs a vitals table). Owner is registering for the Bhashini API
 key in the meantime. Logged in PROJECT_OVERVIEW.md Decisions Log.
+
+Addendum (same day) - Bhashini pricing verified: two entities share the
+name. bhashini.gov.in = the government program (MeitY/ULCA) - free for PoC
+only per its API docs; "production systems or integrators charging
+end-users" need the paid version. bhashini.ai = an unrelated PRIVATE company
+selling subscriptions (Rs 250/month individual) - the price tag the owner
+saw; never register there. Capstone dev + thesis demo fit the free PoC tier;
+Whisper local remains the zero-cost anchor beyond that. Register via the
+ULCA portal on bhashini.gov.in.
