@@ -17,6 +17,7 @@ scale (norm1000) - confirmed by overlay on 2026-08-15.
 
 import asyncio
 import base64
+import copy
 import json
 import time
 from dataclasses import dataclass, field
@@ -158,3 +159,54 @@ class GeminiEngine:
                 "finish_reason": (body.get("candidates") or [{}])[0].get("finishReason"),
             },
         )
+
+
+# A canned, contract-valid document (passes validate(): ordered boxes, value
+# present in raw_text, count matches). Boxes are already contract-space.
+_STUB_DOC = {
+    "contract_version": "1.0",
+    "page": {"index": 1, "source": "scan",
+             "lab_name": "STUB LAB", "report_date": "01/01/2026"},
+    "items": [
+        {"kind": "lab_test", "name": "Haemoglobin", "value": "13.2",
+         "unit": "g/dL", "ref_low": "13.0", "ref_high": "17.0",
+         "box": [100, 200, 900, 240], "confidence": 0.99,
+         "raw_text": "Haemoglobin 13.2 g/dL 13.0 - 17.0"},
+        {"kind": "note", "name": "Impression", "value": None, "unit": None,
+         "ref_low": None, "ref_high": None, "box": [100, 300, 900, 340],
+         "confidence": 0.9,
+         "raw_text": "Impression: within normal limits"},
+    ],
+    "item_count_claimed": 2,
+    "warnings": [],
+}
+
+
+class StubEngine:
+    """No-network engine for dev and E2E testing: returns the same valid
+    contract document for every page, spends zero real quota, and still
+    exercises the full pipeline - quota ledger, validation, persistence,
+    cache-by-hash. Selected with EXTRACT_ENGINE=stub; never the default."""
+
+    name = "stub"
+    provider = "stub"
+    prompt_version = "v2"
+
+    def __init__(self) -> None:
+        settings = get_settings()
+        self.model_id = settings.stub_model
+        self.daily_limit = settings.stub_daily_limit
+
+    async def extract(self, image_bytes: bytes, mime_type: str,
+                      width: int, height: int) -> EngineResult:
+        doc = copy.deepcopy(_STUB_DOC)
+        audit = normalize_boxes(doc, 1000, 1000)
+        return EngineResult(raw=json.dumps(doc), parsed=doc, parse_error=None,
+                            box_audit=audit, seconds=0.0)
+
+
+def get_engine() -> Engine:
+    """The engine POST /reports/{id}/extract runs, per EXTRACT_ENGINE."""
+    if get_settings().extract_engine == "stub":
+        return StubEngine()
+    return GeminiEngine()

@@ -17,6 +17,11 @@ truth (`backend/.env` can override locally, optional):
   lookup as the vlm bench runner, never committed)
 - `GEMINI_MODEL` (default `gemini-3.7-flash`), `GEMINI_DAILY_LIMIT`
   (default 20 — the *measured* free tier, requests/day/model)
+- `EXTRACT_ENGINE` — `gemini` (default) or `stub` (canned no-network engine
+  for dev/E2E testing; exercises the full pipeline with zero quota spend)
+- `AUTO_EXTRACT` — `true` runs extraction right after ingestion (default
+  off so test uploads don't silently burn the daily quota)
+- `PORT` — server port for `python -m app` (default 8000)
 
 Identity is **Neon Auth** (managed `neon_auth` schema — `user`, `session`,
 `jwks`, …). App tables reference `neon_auth."user".id` as plain indexed text,
@@ -94,6 +99,15 @@ on a contract version bump; parity is fixture-tested). `GeminiEngine` ports
 the step-6 bench runner (12/12 contract-valid): v2 prompt verbatim,
 `gemini-3.7-flash`, norm1000 boxes. Raw model text is kept on disk next to
 the page image as evidence (`<index>.<engine>.raw.txt`).
+
+## Testing
+
+E2E API test scripts live in `backend/tests/` — **local only, gitignored by
+owner decision** (never committed). The suite spawns real servers per phase
+against the dev DB, covers upload/ingestion edge cases, every extraction
+path (stub engine → zero quota), quota blocking, and auto-extract, then
+deletes everything it created. `uv run python tests/e2e_api.py` (add
+`--live` for one real Gemini request).
 
 ## Schema (v1)
 

@@ -775,3 +775,26 @@ ingestion; Neon Auth JWT slice; digital-page text -> items parsing.
 Addendum (same day): dev password restored in .env by owner - dev connects,
 migrated to head 6cfe744d2f28 (cached_from verified), /health ok on dev.
 Both environments back at head; the slice is fully live on dev and prod.
+
+## 2026-08-20 - Backend: stub engine, auto-extract, gitignored E2E suite
+
+StubEngine joins GeminiEngine behind the Engine interface (EXTRACT_ENGINE
+setting, gemini default): canned contract-valid doc, zero network, zero
+quota - proves the interface with a second implementation and lets tests
+exercise the FULL pipeline (ledger, validation, persistence, cache) free.
+AUTO_EXTRACT=true chains extraction straight after ingestion (default off -
+manual trigger protects the 20/day quota during testing). PORT env for the
+dev entrypoint so test servers run on side ports.
+
+E2E suite at backend/tests/e2e_api.py - LOCAL ONLY, gitignored (owner call:
+test scripts stay uncommitted). Five phases, each spawning its own server
+process with its own env against dev Neon: (A) upload/ingestion edges - 415/
+413/422, corrupt pdf and image -> failed with error, mixed digital+scanned
+pdf, dedupe, cross-user isolation; (B) extraction - 409/404s, stub success,
+idempotent re-queue, cross-user cache hit; (C) quota at limit=1 - cache
+spends nothing, over-limit stays pending, re-queue eligible; (D) auto-
+extract; (E, --live flag) one real Gemini request. Unique STUB_MODEL nonce
+per run = fresh ledger row = repeatable same-day. Full DB cleanup at exit.
+
+Result: 34/34 passed (incl. live Gemini: same CRP + Ionic Calcium items as
+the step-6 bench). Dev DB left clean.

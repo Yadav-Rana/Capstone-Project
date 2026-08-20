@@ -26,6 +26,7 @@ import pdfplumber
 import pymupdf
 from PIL import Image
 
+from .config import get_settings
 from .db import SessionLocal
 from .models import Page, Report
 from .storage import page_image_path
@@ -123,3 +124,11 @@ async def ingest_report(report_id, upload_path: Path, mime_type: str) -> None:
             report.status = "failed"
             report.error = f"{type(e).__name__}: {e}"[:2000]
         await session.commit()
+        done = report.status == "done"
+
+    # AUTO_EXTRACT chains extraction straight after ingestion (opt-in - the
+    # default stays manual so test uploads don't burn the 20/day quota).
+    # Imported here: ingest -> extract only on this path, no import cycle.
+    if done and get_settings().auto_extract:
+        from .extract import extract_report
+        await extract_report(report_id)

@@ -20,3 +20,6 @@ Thumbs.db
 
 # backend local file storage (uploads + rendered pages)
 backend/data/
+
+# local-only API test scripts (never committed - owner call)
+backend/tests/

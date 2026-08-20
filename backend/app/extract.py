@@ -28,7 +28,7 @@ from .db import SessionLocal
 from .models import ExtractedItem, Extraction, Page
 from .storage import page_image_path, page_raw_path
 from .vlm.contract import CONTRACT_VERSION, validate
-from .vlm.engines import Engine, EngineResult, GeminiEngine, QuotaExhaustedError
+from .vlm.engines import Engine, EngineResult, QuotaExhaustedError, get_engine
 from .vlm.quota import try_acquire
 
 log = logging.getLogger(__name__)
@@ -159,7 +159,7 @@ async def _extract_page(session, page: Page, engine: Engine) -> None:
 async def extract_report(report_id, engine: Engine | None = None) -> None:
     """Background task: run every eligible page of a report through the
     engine. Failed pages are re-eligible (append-only makes re-runs safe)."""
-    engine = engine or GeminiEngine()
+    engine = engine or get_engine()
     async with SessionLocal() as session:
         pages = list(await session.scalars(
             select(Page)

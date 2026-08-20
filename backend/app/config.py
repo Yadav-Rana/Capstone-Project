@@ -34,6 +34,16 @@ class Settings(BaseSettings):
     gemini_api_key: str = ""
     gemini_model: str = "gemini-3.7-flash"
     gemini_daily_limit: int = 20
+    # which engine POST /reports/{id}/extract runs. "stub" is the canned
+    # no-network engine for dev/E2E testing - never spends real quota.
+    extract_engine: Literal["gemini", "stub"] = "gemini"
+    # run extraction automatically when ingestion finishes (default off so
+    # test uploads don't silently burn the 20/day precision quota)
+    auto_extract: bool = False
+    # stub engine knobs - a unique STUB_MODEL per test run gives the run a
+    # fresh quota_ledger row, keeping quota tests repeatable within one day
+    stub_model: str = "stub-v1"
+    stub_daily_limit: int = 1_000_000
     # local file storage root (uploads + rendered page images); swap to a
     # volume/object store at deploy time by pointing DATA_DIR elsewhere
     data_dir: Path = BACKEND_DIR / "data"
