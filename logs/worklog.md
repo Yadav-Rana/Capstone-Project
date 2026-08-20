@@ -798,3 +798,17 @@ per run = fresh ledger row = repeatable same-day. Full DB cleanup at exit.
 
 Result: 34/34 passed (incl. live Gemini: same CRP + Ionic Calcium items as
 the step-6 bench). Dev DB left clean.
+
+## 2026-08-20 - Decision: voice slice scheduled after backend, before frontend
+
+Voice logging (the plan's differentiator #3) is now explicitly ordered:
+finish the backend (Neon Auth JWT, digital text->items, extracting-recovery
+sweep), then build the voice slice, THEN start frontend - so the frontend
+builds against the full API surface in one pass. Shape: `asr/` as its own
+component (own docker stack) behind an ASREngine interface - WhisperEngine
+(faster-whisper, local, dev+demo) first, BhashiniEngine for hosted deploys
+(whisper `medium` ~2-3 GB RAM doesn't fit Render/Railway free tiers), stub
+for tests - same engine-swap pattern extraction already proved. Parse +
+confirm stays in the backend (POST /vitals/voice -> candidate, confirm
+commits; needs a vitals table). Owner is registering for the Bhashini API
+key in the meantime. Logged in PROJECT_OVERVIEW.md Decisions Log.

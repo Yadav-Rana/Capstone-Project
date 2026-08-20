@@ -241,6 +241,7 @@ Key flow principles:
 | 2026-08-03 | Per-page text-layer detection (PyMuPDF) + page-by-page vision calls | Real reports mix digital and scanned pages; per-page calls survive rate limits and partial failures |
 | 2026-08-03 | Quota strategy: queue below RPM + hash cache + Groq text offload + Ollama fallback at 80% RPD | Gemini free tier is now Flash-only (~10–15 RPM, ~1,000–1,500 req/day); no API-key rotation (ToS) |
 | 2026-08-03 | Handwritten path: box-grounded extraction + line-aware chunking + dual audits + crop-vs-value verify UI (§4a.1) | Blind tile chunk-and-stitch slices words and invites seam duplicates; bounding-box evidence is what actually guarantees "nothing missed, nothing added" |
+| 2026-08-20 | **Voice slice ordering: after backend is complete, BEFORE frontend.** ASR runs as its own component (`asr/`, own docker stack) behind an `ASREngine` interface: WhisperEngine (faster-whisper, local — dev + demo) first, BhashiniEngine for the hosted deployment; parse+confirm stays in the backend (`POST /vitals/voice` returns a candidate, separate confirm commits it). Owner is registering for the Bhashini API key meanwhile | faster-whisper `medium` (the Hindi-capable one) needs ~2-3 GB RAM — doesn't fit Render/Railway free tiers, so hosted defaults to Bhashini while the interface keeps Whisper first-class; same proven engine-swap pattern as extraction (Gemini/stub). Frontend then builds against the full API surface incl. voice, in one pass |
 | | *(add decisions as we go)* | |
 
 ## 11. Open Questions / TODO
