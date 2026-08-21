@@ -1,20 +1,20 @@
 """Report upload + status endpoints.
 
-Auth note: Neon Auth JWT verification is a later slice - until then the
-caller identifies via the X-User-Id header (defaults to "dev-user"). The
-endpoint shapes won't change when real auth replaces the header, only where
-user_id comes from.
+Every endpoint is scoped to the caller: user_id comes from the verified
+Neon Auth bearer token (app/auth.py) and every query filters on it, so a
+foreign report id is a 404, never a leak.
 """
 
 import hashlib
 import uuid
 
-from fastapi import (APIRouter, BackgroundTasks, Depends, Header,
-                     HTTPException, Response, UploadFile)
+from fastapi import (APIRouter, BackgroundTasks, Depends, HTTPException,
+                     Response, UploadFile)
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
+from ..auth import current_user_id
 from ..db import get_session
 from ..extract import extract_report
 from ..ingest import ingest_report
@@ -39,7 +39,7 @@ async def upload_report(
     background: BackgroundTasks,
     response: Response,
     session: AsyncSession = Depends(get_session),
-    user_id: str = Header("dev-user", alias="X-User-Id"),
+    user_id: str = Depends(current_user_id),
 ) -> Report:
     if file.content_type not in ALLOWED_MIME:
         raise HTTPException(415, f"unsupported type {file.content_type!r}; "
@@ -81,7 +81,7 @@ async def upload_report(
 @router.get("", response_model=list[ReportOut])
 async def list_reports(
     session: AsyncSession = Depends(get_session),
-    user_id: str = Header("dev-user", alias="X-User-Id"),
+    user_id: str = Depends(current_user_id),
 ) -> list[Report]:
     result = await session.scalars(
         select(Report).where(Report.user_id == user_id)
@@ -93,7 +93,7 @@ async def list_reports(
 async def get_report(
     report_id: uuid.UUID,
     session: AsyncSession = Depends(get_session),
-    user_id: str = Header("dev-user", alias="X-User-Id"),
+    user_id: str = Depends(current_user_id),
 ) -> Report:
     report = await session.scalar(
         select(Report)
@@ -111,7 +111,7 @@ async def queue_extraction(
     report_id: uuid.UUID,
     background: BackgroundTasks,
     session: AsyncSession = Depends(get_session),
-    user_id: str = Header("dev-user", alias="X-User-Id"),
+    user_id: str = Depends(current_user_id),
 ) -> ExtractQueued:
     """Queue the extraction engine over every eligible scanned page (status
     pending or failed - re-runs are safe, lineage is append-only). Digital
@@ -137,7 +137,7 @@ async def queue_extraction(
 async def get_report_items(
     report_id: uuid.UUID,
     session: AsyncSession = Depends(get_session),
-    user_id: str = Header("dev-user", alias="X-User-Id"),
+    user_id: str = Depends(current_user_id),
 ) -> list[PageItemsOut]:
     """Structured items per page, each from the NEWEST valid extraction of
     that page (append-only lineage: newest valid wins at read time)."""

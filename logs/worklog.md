@@ -828,3 +828,60 @@ wraps up first; Bhashini is set up only if genuinely free for our use
 faster-whisper is NOT built - no local weights, no asr/ container; ASR
 becomes a thin API client in the backend. ASREngine interface stays so
 Whisper can slot in later only if Bhashini proves not-free or unreliable.
+
+## 2026-08-21 - Backend wrap-up 1/3: Neon Auth JWT verification live
+
+Backend wrap-up started (owner: slow and steady, verify everything before
+frontend). First slice: real identity. X-User-Id is gone from the API -
+every /reports* endpoint now takes `Authorization: Bearer <jwt>` through
+one dependency (`app/auth.py`, `current_user_id`).
+
+**Facts established empirically before writing code** (dev branch,
+sign-up -> /token -> decode): Neon Auth here is the Better-Auth-based
+flavour with ONE auth server PER BRANCH at
+`https://<endpoint>.neonauth.<region>/<db>/auth` (prod = ep-rough-
+wildflower, dev = ep-dark-rice, different signing keys; both serve
+`/.well-known/jwks.json`). Tokens: EdDSA/Ed25519, 15-min `exp`, `iss` AND
+`aud` = the auth host ORIGIN (no path), `sub` = `neon_auth."user".id`
+uuid, `kid` matches the JWKS. Email+password sign-up is enabled with no
+email verification and localhost allowed; the session comes back as the
+`__Secure-neon-auth.session_token` cookie (bearer session tokens are NOT
+accepted by /token). A user created on the dev auth server lands in the dev
+branch's `neon_auth."user"` - dev/prod identity is fully separated.
+
+**Implementation:** PyJWT (`pyjwt[crypto]`) + PyJWKClient (set cached 1 h,
+auto-refetch on unknown kid -> rotation needs no restart; the blocking
+fetch runs in a worker thread). Checks: signature, alg pinned to EdDSA,
+iss/aud = issuer origin, exp/iat/sub required, 30 s leeway; `banned` claim
+-> 403; bad/missing token -> 401 + `WWW-Authenticate: Bearer`; JWKS
+unreachable -> 503 (not 401 - the token may be fine). Config: auth URL is
+DERIVED from the selected DB URL (same endpoint id + region, `-pooler`
+stripped) with `NEON_AUTH_URL` / `NEON_AUTH_URL_DEV` overrides;
+`AUTH_MODE=header` keeps X-User-Id for local curl/Swagger poking and the
+app REFUSES to start with it under APP_ENV=prod (lifespan guard). /health
+now reports the auth mode.
+
+**Verification (gitignored suite, 52/52):** new Phase 0 signs REAL users
+up on the dev auth server (`tests/neon_auth.py`, emails
+`e2e-<label>-<nonce>@sehatsathi.test`, deleted at teardown - cascades to
+session/account) and every later phase runs under real JWTs (refreshed
+before the 15-min expiry). Negative cases: no header, X-User-Id alone,
+Basic scheme, garbage, tampered signature, payload swapped to another
+user's id, forged token with valid claims + the REAL kid signed by our own
+Ed25519 key, unknown kid (exercises the JWKS refresh path), alg=none -
+all 401. Positive: real token 200, upload owned by `sub`, spoofed
+X-User-Id next to a valid token ignored (404 on the other user's report),
+token from a separate sign-in session works, header mode works in dev,
+prod+header refuses to start (rc != 0, message checked).
+
+**Test-harness gotcha (Windows):** the venv `python.exe` is a launcher
+that runs the real interpreter as a child, so `Popen.terminate()` orphaned
+a server from an earlier crashed run; it kept port 8123 (Windows lets a
+second listener bind) and answered the next run's requests with the wrong
+env -> 9 phantom failures that looked like auth bugs. Fixed in the harness:
+port-busy pre-check, `taskkill /T` tree kill, wait-until-port-free after
+stop. Also psycopg needs `%%` for a literal `%` inside a parameterized
+`like`. Dev DB left clean (e2e pages 0, extractions 0).
+
+Remaining wrap-up: digital-page text -> items (zero model cost), then the
+extracting-status recovery sweep.

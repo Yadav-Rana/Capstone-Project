@@ -9,11 +9,28 @@ prod -> DB_URL (Neon direct endpoint). Passwords live embedded in the URLs.
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
+from urllib.parse import urlsplit
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 REPO_ROOT = BACKEND_DIR.parent
+
+
+def derive_auth_url(db_url: str) -> str:
+    """Neon Auth server for the branch a DB URL points at: same endpoint id
+    and region, host prefix `neonauth`, path `/<db>/auth`. Verified against
+    both branches on 2026-08-21 (e.g. ep-x.c-11.us-east-1.aws.neon.tech ->
+    https://ep-x.neonauth.c-11.us-east-1.aws.neon.tech/neondb/auth)."""
+    u = urlsplit(db_url)
+    endpoint, _, region = (u.hostname or "").partition(".")
+    endpoint = endpoint.removesuffix("-pooler")
+    db = u.path.lstrip("/")
+    if not (endpoint.startswith("ep-") and region.endswith("neon.tech") and db):
+        raise RuntimeError(
+            "cannot derive the Neon Auth URL from the DB URL - set "
+            "NEON_AUTH_URL / NEON_AUTH_URL_DEV explicitly")
+    return f"https://{endpoint}.neonauth.{region}/{db}/auth"
 
 
 class Settings(BaseSettings):
@@ -44,6 +61,14 @@ class Settings(BaseSettings):
     # fresh quota_ledger row, keeping quota tests repeatable within one day
     stub_model: str = "stub-v1"
     stub_daily_limit: int = 1_000_000
+    # Neon Auth (app/auth.py). One auth server PER BRANCH, so it follows
+    # APP_ENV like the DB URL; derived from the DB endpoint unless set.
+    neon_auth_url: str = ""
+    neon_auth_url_dev: str = ""
+    # "jwt" verifies Neon Auth bearer tokens (the only mode prod accepts);
+    # "header" trusts X-User-Id for local curl/Swagger poking - startup
+    # refuses it under APP_ENV=prod
+    auth_mode: Literal["jwt", "header"] = "jwt"
     # local file storage root (uploads + rendered page images); swap to a
     # volume/object store at deploy time by pointing DATA_DIR elsewhere
     data_dir: Path = BACKEND_DIR / "data"
@@ -57,6 +82,22 @@ class Settings(BaseSettings):
                 "no database URL configured - set DB_URL / DB_URL_DEV in the "
                 "repo-root .env")
         return url.replace("postgresql://", "postgresql+psycopg://", 1)
+
+    @property
+    def auth_url(self) -> str:
+        explicit = (self.neon_auth_url if self.app_env == "prod"
+                    else self.neon_auth_url_dev)
+        return (explicit or derive_auth_url(self.database_url)).rstrip("/")
+
+    @property
+    def auth_issuer(self) -> str:
+        """Neon Auth sets iss AND aud to the auth host origin (no path)."""
+        u = urlsplit(self.auth_url)
+        return f"{u.scheme}://{u.netloc}"
+
+    @property
+    def auth_jwks_url(self) -> str:
+        return f"{self.auth_url}/.well-known/jwks.json"
 
     @property
     def is_pooled(self) -> bool:

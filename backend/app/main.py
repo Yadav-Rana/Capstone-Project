@@ -16,6 +16,11 @@ from .db import engine
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
+    settings = get_settings()
+    if settings.app_env == "prod" and settings.auth_mode == "header":
+        raise RuntimeError("AUTH_MODE=header is a local dev convenience; "
+                           "prod must verify Neon Auth JWTs (AUTH_MODE=jwt)")
+    settings.auth_url  # fail fast if the auth URL cannot be derived
     yield
     await engine.dispose()
 
@@ -36,4 +41,5 @@ async def health() -> dict:
     """Liveness + a real DB round-trip (Neon may need a cold-start moment)."""
     async with engine.connect() as conn:
         await conn.execute(text("select 1"))
-    return {"status": "ok", "env": get_settings().app_env}
+    s = get_settings()
+    return {"status": "ok", "env": s.app_env, "auth": s.auth_mode}

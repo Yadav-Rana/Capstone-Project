@@ -22,11 +22,31 @@ truth (`backend/.env` can override locally, optional):
 - `AUTO_EXTRACT` — `true` runs extraction right after ingestion (default
   off so test uploads don't silently burn the daily quota)
 - `PORT` — server port for `python -m app` (default 8000)
+- `NEON_AUTH_URL` / `NEON_AUTH_URL_DEV` — optional; Neon Auth runs **one
+  auth server per branch**, and the URL is derived from the selected DB
+  endpoint (`https://<endpoint>.neonauth.<region>/<db>/auth`) unless set
+- `AUTH_MODE` — `jwt` (default: verify Neon Auth bearer tokens) or `header`
+  (trust `X-User-Id`, for local curl/Swagger poking only — the app refuses
+  to start with it under `APP_ENV=prod`)
 
 Identity is **Neon Auth** (managed `neon_auth` schema — `user`, `session`,
 `jwks`, …). App tables reference `neon_auth."user".id` as plain indexed text,
 deliberately without a cross-schema FK, so Neon's managed migrations never
 block ours.
+
+## Authentication
+
+Every `/reports*` call needs `Authorization: Bearer <jwt>` where the JWT
+comes from Neon Auth's `/token` endpoint (frontend: `authClient.token()`,
+or the `set-auth-jwt` header of `getSession()`). `app/auth.py` verifies it
+against the branch's JWKS (`<auth_url>/.well-known/jwks.json`, EdDSA/
+Ed25519, cached an hour, auto-refreshed on an unknown `kid`), checks
+`iss`/`aud` (= the auth host origin) and `exp`, and takes the user id from
+`sub`. Bad/missing token → `401` + `WWW-Authenticate: Bearer`; banned user →
+`403`; JWKS unreachable → `503` (retry, the token may be fine). Tokens live
+15 minutes — the client refreshes via `/token`, the API never mints tokens.
+Email+password sign-up is enabled on both branches (no email verification
+step), so a test user + token is a two-request script (see `tests/`).
 
 ## Run locally (Windows)
 
@@ -86,8 +106,8 @@ deterministic via the naming convention in `app/models/base.py`).
   (Pacific-midnight reset), never `failed`.
 - `GET /reports/{id}/items` — structured items per page from the **newest
   valid extraction** (append-only lineage: re-runs add rows, newest wins).
-- Identity is the `X-User-Id` header (default `dev-user`) until Neon Auth
-  JWT verification lands; the endpoint shapes won't change.
+- Identity is the verified bearer token's `sub` (see Authentication); every
+  query is scoped to it, so another user's report id is a `404`.
 
 ## Extraction engines (`app/vlm/`)
 
@@ -104,9 +124,12 @@ the page image as evidence (`<index>.<engine>.raw.txt`).
 
 E2E API test scripts live in `backend/tests/` — **local only, gitignored by
 owner decision** (never committed). The suite spawns real servers per phase
-against the dev DB, covers upload/ingestion edge cases, every extraction
-path (stub engine → zero quota), quota blocking, and auto-extract, then
-deletes everything it created. `uv run python tests/e2e_api.py` (add
+against the dev DB **with real Neon Auth users and JWTs** (signed up on the
+dev branch's auth server, deleted afterwards), covers bearer verification
+(missing/garbage/tampered/forged-key/alg=none/unknown-kid/spoofed header,
+header-mode and the prod guard), upload/ingestion edge cases, every
+extraction path (stub engine → zero quota), quota blocking, and
+auto-extract, then deletes everything it created. `uv run python tests/e2e_api.py` (add
 `--live` for one real Gemini request).
 
 ## Schema (v1)
