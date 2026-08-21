@@ -4,11 +4,13 @@ Run (from backend/):
     uv run uvicorn app.main:app --reload
 """
 
-from contextlib import asynccontextmanager
+import asyncio
+from contextlib import asynccontextmanager, suppress
 
 from fastapi import FastAPI
 from sqlalchemy import text
 
+from . import recovery
 from .api.reports import router as reports_router
 from .config import get_settings
 from .db import engine
@@ -20,8 +22,18 @@ async def lifespan(_: FastAPI):
     if settings.app_env == "prod" and settings.auth_mode == "header":
         raise RuntimeError("AUTH_MODE=header is a local dev convenience; "
                            "prod must verify Neon Auth JWTs (AUTH_MODE=jwt)")
+    if (settings.app_env == "prod"
+            and settings.stale_after_s <= recovery.ENGINE_CALL_TIMEOUT_S):
+        raise RuntimeError(
+            f"STALE_AFTER_S={settings.stale_after_s} must exceed the engine "
+            f"call timeout ({recovery.ENGINE_CALL_TIMEOUT_S}s) or the sweep "
+            "could release a page mid-call")
     settings.auth_url  # fail fast if the auth URL cannot be derived
+    sweeper = asyncio.create_task(recovery.periodic_sweep())
     yield
+    sweeper.cancel()
+    with suppress(asyncio.CancelledError):
+        await sweeper
     await engine.dispose()
 
 

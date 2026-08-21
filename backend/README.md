@@ -21,6 +21,9 @@ truth (`backend/.env` can override locally, optional):
   for dev/E2E testing; exercises the full pipeline with zero quota spend)
 - `AUTO_EXTRACT` — `true` runs extraction right after ingestion (default
   off so test uploads don't silently burn the daily quota)
+- `STALE_AFTER_S` (default 900) / `RECOVERY_INTERVAL_S` (default 60) —
+  recovery sweep thresholds (see below); `STALE_AFTER_S` must exceed the
+  engine call timeout (300 s), enforced at startup in prod
 - `PORT` — server port for `python -m app` (default 8000)
 - `NEON_AUTH_URL` / `NEON_AUTH_URL_DEV` — optional; Neon Auth runs **one
   auth server per branch**, and the URL is derived from the selected DB
@@ -125,6 +128,22 @@ on a contract version bump; parity is fixture-tested). `GeminiEngine` ports
 the step-6 bench runner (12/12 contract-valid): v2 prompt verbatim,
 `gemini-3.7-flash`, norm1000 boxes. Raw model text is kept on disk next to
 the page image as evidence (`<index>.<engine>.raw.txt`).
+
+### Recovery sweep (`app/recovery.py`)
+
+Two states are written before slow work and cleared after it, so a crash
+in between would strand them forever: a page `extracting` (set with the
+quota slot right before the model call) and a report `processing` (set
+before ingestion). The sweep releases pages `extracting` for longer than
+`STALE_AFTER_S` (default 900 s) back to `pending` — the spent slot stays
+spent, the ledger is honest — and re-runs ingestion from the stored upload
+for reports `processing` (or still `uploaded`: the task died before its
+first commit) that long; their partial pages are dropped, the upload is
+content-addressed on disk. It runs at startup, every
+`RECOVERY_INTERVAL_S` (60 s), and scoped to one report on
+`POST /reports/{id}/extract`, which answers `409 "ingestion had stalled and
+was re-queued"` when it re-queues. `STALE_AFTER_S` must exceed the longest
+legitimate engine call (Gemini: 300 s); prod refuses to start otherwise.
 
 ### Digital pages: `pdftext` (`app/digital.py`)
 

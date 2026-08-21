@@ -14,6 +14,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
+from .. import recovery
 from ..auth import current_user_id
 from ..db import get_session
 from ..extract import (digital_pages_needing_parse, extract_report,
@@ -120,9 +121,18 @@ async def queue_extraction(
                              Report.user_id == user_id))
     if report is None:
         raise HTTPException(404, "report not found")
+    if report.status in ("uploaded", "processing"):
+        # a crash around ingestion strands the report here; past the stale
+        # threshold the sweep re-runs ingestion from the stored upload
+        swept = await recovery.sweep(report_id)
+        if swept["reports_requeued"]:
+            raise HTTPException(409, "ingestion had stalled and was "
+                                     "re-queued; poll the report, then retry")
     if report.status != "done":
         raise HTTPException(409, f"report is {report.status!r}; wait for "
                                  "ingestion to finish before extracting")
+    # pages stranded in 'extracting' by a crash become eligible again
+    await recovery.release_stale_pages(session, report_id)
     eligible = 0
     for stmt in (scanned_pages_eligible(report_id),
                  digital_pages_needing_parse(report_id)):

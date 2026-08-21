@@ -927,3 +927,37 @@ extracting-status recovery sweep.
   lets the UI show a "text layer" badge, and digital pages now have a PNG +
   width/height for the same overlay component as scanned pages.
 - Next: wrap-up 3/3 extracting-status recovery sweep; then Bhashini voice.
+
+## 2026-08-21 - Backend wrap-up 3/3: recovery sweep for stranded work
+
+- New `backend/app/recovery.py`. Two states are written before slow work
+  and cleared after it, so a crash in between stranded them forever:
+  pages 'extracting' (set with the quota slot before the model call) and
+  reports 'processing' (set before ingestion). Sweep: pages extracting
+  longer than STALE_AFTER_S (900 s) -> pending (the spent slot stays spent -
+  honest ledger; the next /extract re-runs, append-only lineage); reports
+  processing OR still uploaded that long -> drop partial pages, reset, and
+  re-run ingestion from the content-addressed upload on disk.
+- Runs at startup, every RECOVERY_INTERVAL_S (60 s) as a lifespan task, and
+  scoped to one report on POST /extract; that endpoint answers 409
+  "ingestion had stalled and was re-queued" when it re-queues. Re-ingestion
+  is scheduled with asyncio tasks, not FastAPI BackgroundTasks (those are
+  dropped when the request ends in an HTTPException).
+- Safety: STALE_AFTER_S must exceed the engine call timeout (Gemini 300 s)
+  so a live call is never flipped; prod refuses to start otherwise.
+- Verification: E2E phase G (15 checks) - stale extracting released by
+  /extract and re-run (ledger +1 exactly), fresh extracting left alone,
+  startup sweep releases with no API call, stale processing -> 409
+  re-queued -> re-ingested with pdftext items, fresh processing -> plain
+  409 untouched, startup sweep re-ingests, stale 'uploaded' recovered,
+  periodic sweep with short thresholds releases within seconds. Full suite
+  93/93 in 669 s; dev DB clean.
+- Run 2 had one transient failure ("corrupt image -> report failed") on a
+  crawling Neon dev branch (2-5 s per call); reproduced the path in
+  isolation (uploaded -> processing -> failed in 8 s, correct). Root-cause
+  candidate: ingest_report's first commit is outside its try/except, so a
+  DB hiccup there kills the task and leaves the report 'uploaded' - added
+  that state to the sweep. Harness now keeps each server's stdout/stderr
+  under backend/tests/logs/ (gitignored) so the next oddity has a trace.
+- Backend wrap-up complete (JWT, pdftext, recovery). Next: Bhashini voice
+  slice (gov ULCA registration first), then frontend.

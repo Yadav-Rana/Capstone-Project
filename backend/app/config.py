@@ -57,6 +57,11 @@ class Settings(BaseSettings):
     # run extraction automatically when ingestion finishes (default off so
     # test uploads don't silently burn the 20/day precision quota)
     auto_extract: bool = False
+    # recovery sweep (app/recovery.py): a page 'extracting' or a report
+    # 'processing' for longer than this is considered stranded by a crash.
+    # Must exceed the longest legitimate engine call (Gemini: 300 s).
+    stale_after_s: int = 900
+    recovery_interval_s: int = 60
     # stub engine knobs - a unique STUB_MODEL per test run gives the run a
     # fresh quota_ledger row, keeping quota tests repeatable within one day
     stub_model: str = "stub-v1"
