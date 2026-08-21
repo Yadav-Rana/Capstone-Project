@@ -885,3 +885,45 @@ stop. Also psycopg needs `%%` for a literal `%` inside a parameterized
 
 Remaining wrap-up: digital-page text -> items (zero model cost), then the
 extracting-status recovery sweep.
+
+## 2026-08-21 - Backend wrap-up 2/3: digital pages -> items (pdftext, zero model cost)
+
+- New `backend/app/digital.py`: the "pdftext" engine. pdfplumber text lines
+  (with char positions) -> contract items. Precision-first v1 grammar:
+  scan each line for row tails `<value> [flag] [unit] [ref range]` with
+  finditer (multi-column lines give one row per tail); a tail is a result
+  only with a whitelisted unit OR a reference range; ref-only rows must have
+  the value inside [low/10, high*10] (phone/id guard); a META_NAME list
+  (age, page, reg no, patient id, tel, ...) never becomes an item. Values are
+  strings exactly as printed, flags go to raw_text, header lab_name /
+  report_date taken as printed. Qualitative results and wrapped names are a
+  recorded v1 limit (page warning), never a guess. PARSER_VERSION sits in
+  the prompt_version slot; MODEL_ID = pdfplumber-<version>.
+- Boxes are real: built from char spans, normalised through the vendored
+  normalize_boxes. Verified against the PyMuPDF render: parsed box vs ink
+  bbox within 2/1000 on a portrait page AND on a landscape page drawn with
+  rotate=90 + /Rotate 90 (pdfplumber reports chars in displayed space, same
+  as the renderer). Lesson: a page with horizontal text plus /Rotate 90
+  displays vertical text - that is not the rotated-report case.
+- Ingestion now renders EVERY page to PNG (uniform viewer: image + boxes for
+  any page kind) and parses digital pages in the same pass; the page status
+  comes from the contract verdict, not hardcoded "extracted". Evidence file
+  `<index>.pdftext.raw.txt` like the VLM engines.
+- extract_report(): digital pages lacking a valid pdftext row at the current
+  PARSER_VERSION are re-parsed from the stored upload first (crash recovery
+  and parser-upgrade path, still zero cost), then the scanned ladder runs.
+  `digital_pages_needing_parse` / `scanned_pages_eligible` statement
+  builders are shared by the API count and the worker so `queued_pages`
+  can never disagree with what the worker does.
+- Verification: tests/parser_cases.py (gitignored) 72/72 - 60 text cases
+  drawn from the 553 distinct raw_text lines in the bench ground truth plus
+  metadata traps, pdfplumber round trip, cover page, rotation/ink alignment.
+  E2E suite phase F (26 checks) 78/78 in 523 s: ingest-time items without
+  /extract, exact rows, box order, two-column split, evidence gate, header
+  payload, cover-page warning, queued_pages semantics, idempotence, deleted
+  row -> re-parse, v0 row -> v1 appended (lineage kept, newest served),
+  user isolation. Dev DB clean after teardown.
+- Frontend implication: /items is engine-agnostic; `engine` = "pdftext"
+  lets the UI show a "text layer" badge, and digital pages now have a PNG +
+  width/height for the same overlay component as scanned pages.
+- Next: wrap-up 3/3 extracting-status recovery sweep; then Bhashini voice.

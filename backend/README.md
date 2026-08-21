@@ -91,21 +91,27 @@ deterministic via the naming convention in `app/models/base.py`).
 
 - `POST /reports` — upload a PDF/JPEG/PNG (≤25 MB). Dedupe by content hash:
   re-uploading the same bytes returns the existing report with `200` instead
-  of `201`. Ingestion runs as a background task: text-layer probe per page,
-  digital pages store their text (no model call ever), scanned pages are
-  rendered to PNG at 200 DPI under `data/pages/<report_id>/` with an
-  `image_sha256` cache key, awaiting the extraction step.
+  of `201`. Ingestion runs as a background task: every page is rendered to
+  PNG at 200 DPI under `data/pages/<report_id>/` (uniform page viewer) with
+  an `image_sha256`; the text-layer probe decides the kind per page.
+  **Digital pages are parsed into items right there** (`app/digital.py`,
+  engine `pdftext`, zero model cost) and come back `extracted`; scanned
+  pages wait `pending` for the extraction step.
 - `GET /reports` / `GET /reports/{id}` — list and detail (with per-page
   status) for polling.
-- `POST /reports/{id}/extract` — queue the extraction engine over every
-  eligible scanned page (`pending`/`failed`). Per page, in cost order:
-  already-valid extraction → mark done; **cache-by-hash** (any page with the
-  same `image_sha256`, cross-report) → copy the payload with `cached_from`
-  lineage, zero requests; else spend one `quota_ledger` slot atomically and
-  call the engine. Quota exhausted leaves pages `pending` for a later run
-  (Pacific-midnight reset), never `failed`.
+- `POST /reports/{id}/extract` — queue extraction over every eligible page:
+  scanned pages (`pending`/`failed`) go to the VLM engine; digital pages
+  are re-parsed only if they lack a valid `pdftext` row at the current
+  parser version (crash recovery / parser upgrade, still zero cost). Per
+  scanned page, in cost order: already-valid extraction → mark done;
+  **cache-by-hash** (any page with the same `image_sha256`, cross-report) →
+  copy the payload with `cached_from` lineage, zero requests; else spend one
+  `quota_ledger` slot atomically and call the engine. Quota exhausted leaves
+  pages `pending` for a later run (Pacific-midnight reset), never `failed`.
 - `GET /reports/{id}/items` — structured items per page from the **newest
   valid extraction** (append-only lineage: re-runs add rows, newest wins).
+  The `engine` field tells the client where a page's items came from
+  (`pdftext` text layer vs a VLM); the shape is identical.
 - Identity is the verified bearer token's `sub` (see Authentication); every
   query is scoped to it, so another user's report id is a `404`.
 
@@ -119,6 +125,25 @@ on a contract version bump; parity is fixture-tested). `GeminiEngine` ports
 the step-6 bench runner (12/12 contract-valid): v2 prompt verbatim,
 `gemini-3.7-flash`, norm1000 boxes. Raw model text is kept on disk next to
 the page image as evidence (`<index>.<engine>.raw.txt`).
+
+### Digital pages: `pdftext` (`app/digital.py`)
+
+A page with a real text layer never costs a request. pdfplumber yields the
+exact printed lines with character positions, so boxes are real (the parsed
+box of a line coincides with the rendered ink, portrait and `/Rotate`d
+landscape alike). The parser is precision-first: a line is scanned for row
+tails `<value> [flag] [unit] [reference range]`; a tail is a result only
+when it carries a whitelisted unit **or** a reference range (so `Age : 45
+Years`, `Page 1 of 2`, ids, dates and phone numbers are never items), and
+multi-column lines yield one row per tail. Values stay strings exactly as
+printed, flags (`H`/`L`) go to `raw_text`, header `lab_name`/`report_date`
+are taken as printed. Known v1 limits (qualitative results such as
+`Non-Reactive`, names wrapped onto their own line) are recorded as page
+warnings rather than guessed. The output goes through the same
+`contract.validate()` and lineage tables as every engine; `PARSER_VERSION`
+is the `prompt_version` slot — bump it after a rule change and
+`POST /extract` re-parses digital pages, appending rows and keeping the old
+ones as lineage.
 
 ## Testing
 

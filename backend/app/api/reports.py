@@ -16,20 +16,17 @@ from sqlalchemy.orm import selectinload
 
 from ..auth import current_user_id
 from ..db import get_session
-from ..extract import extract_report
+from ..extract import (digital_pages_needing_parse, extract_report,
+                       scanned_pages_eligible)
 from ..ingest import ingest_report
 from ..models import Extraction, Page, Report
 from ..schemas import (ExtractQueued, ItemOut, PageItemsOut, ReportDetail,
                        ReportOut)
-from ..storage import save_upload
+from ..storage import MIME_SUFFIX, save_upload
 
 router = APIRouter(prefix="/reports", tags=["reports"])
 
-ALLOWED_MIME = {
-    "application/pdf": ".pdf",
-    "image/jpeg": ".jpg",
-    "image/png": ".png",
-}
+ALLOWED_MIME = MIME_SUFFIX
 MAX_UPLOAD_BYTES = 25 * 1024 * 1024
 
 
@@ -113,9 +110,11 @@ async def queue_extraction(
     session: AsyncSession = Depends(get_session),
     user_id: str = Depends(current_user_id),
 ) -> ExtractQueued:
-    """Queue the extraction engine over every eligible scanned page (status
-    pending or failed - re-runs are safe, lineage is append-only). Digital
-    pages already carry their text and never cost a model call."""
+    """Queue extraction over every eligible page: scanned pages in status
+    pending or failed go to the VLM engine (re-runs are safe, lineage is
+    append-only); digital pages are parsed from their text layer at
+    ingestion and are only re-queued when they lack a valid pdftext
+    extraction at the current parser version (zero model cost)."""
     report = await session.scalar(
         select(Report).where(Report.id == report_id,
                              Report.user_id == user_id))
@@ -124,13 +123,14 @@ async def queue_extraction(
     if report.status != "done":
         raise HTTPException(409, f"report is {report.status!r}; wait for "
                                  "ingestion to finish before extracting")
-    eligible = await session.scalar(
-        select(func.count()).select_from(Page)
-        .where(Page.report_id == report_id, Page.kind == "scanned",
-               Page.status.in_(("pending", "failed"))))
+    eligible = 0
+    for stmt in (scanned_pages_eligible(report_id),
+                 digital_pages_needing_parse(report_id)):
+        eligible += await session.scalar(
+            select(func.count()).select_from(stmt.subquery())) or 0
     if eligible:
         background.add_task(extract_report, report_id)
-    return ExtractQueued(report_id=report_id, queued_pages=eligible or 0)
+    return ExtractQueued(report_id=report_id, queued_pages=eligible)
 
 
 @router.get("/{report_id}/items", response_model=list[PageItemsOut])

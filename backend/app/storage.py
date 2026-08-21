@@ -14,8 +14,19 @@ from pathlib import Path
 from .config import get_settings
 
 
+MIME_SUFFIX = {
+    "application/pdf": ".pdf",
+    "image/jpeg": ".jpg",
+    "image/png": ".png",
+}
+
+
+def upload_path(sha256: str, suffix: str) -> Path:
+    return get_settings().data_dir / "uploads" / f"{sha256}{suffix}"
+
+
 def save_upload(sha256: str, suffix: str, data: bytes) -> Path:
-    path = get_settings().data_dir / "uploads" / f"{sha256}{suffix}"
+    path = upload_path(sha256, suffix)
     path.parent.mkdir(parents=True, exist_ok=True)
     if not path.exists():  # content-addressed: same bytes = same file
         path.write_bytes(data)

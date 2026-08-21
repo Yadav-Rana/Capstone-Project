@@ -1,13 +1,15 @@
 """Report ingestion: uploaded file -> page rows (PROJECT_OVERVIEW section 4a).
 
 Per page:
-- text-layer probe via PyMuPDF: >= TEXT_LAYER_MIN_CHARS -> digital, else
-  scanned. Digital pages get their text stored (pdfplumber, the tool the
-  plan names for digital extraction) and NEVER cost a model call.
-- scanned pages are rendered to PNG at RENDER_DPI (A4 @ 200 DPI is about
+- every page is rendered to PNG at RENDER_DPI (A4 @ 200 DPI is about
   1654x2339 px - the exact page class the vlm benchmark validated engines
-  on) and hashed: image_sha256 is the cache key the extraction step will
-  dedupe on before spending any model request.
+  on) and hashed, so the page viewer is uniform (image + boxes) whatever
+  the page kind; for scanned pages image_sha256 is also the cache key the
+  extraction step dedupes on before spending any model request.
+- text-layer probe via PyMuPDF: >= TEXT_LAYER_MIN_CHARS -> digital, else
+  scanned. Digital pages get their text stored and parsed into contract
+  items right here (pdfplumber + app/digital.py, the "pdftext" engine) and
+  NEVER cost a model call; scanned pages wait for the extraction step.
 
 Image uploads (jpg/png) are a single scanned page; the upload itself serves
 as the page image, re-encoded to PNG only for a uniform on-disk format.
@@ -19,6 +21,7 @@ asyncio.to_thread; only the DB writes touch the event loop.
 import asyncio
 import hashlib
 import io
+import time
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -26,8 +29,10 @@ import pdfplumber
 import pymupdf
 from PIL import Image
 
+from . import digital
 from .config import get_settings
 from .db import SessionLocal
+from .extract import persist_digital
 from .models import Page, Report
 from .storage import page_image_path
 
@@ -44,6 +49,8 @@ class PageResult:
     text: str | None
     text_chars: int
     image_sha256: str | None
+    digital_doc: dict | None = None    # pdftext contract doc (digital only)
+    parse_seconds: float | None = None
 
 
 def _ingest_image(data: bytes, report_id: str) -> list[PageResult]:
@@ -66,22 +73,28 @@ def _ingest_pdf(data: bytes, report_id: str) -> list[PageResult]:
         with pymupdf.open(stream=data, filetype="pdf") as doc:
             for i, page in enumerate(doc):
                 chars = len(page.get_text().strip())
+                pix = page.get_pixmap(dpi=RENDER_DPI)
+                png = pix.tobytes("png")
+                page_image_path(report_id, i).write_bytes(png)
+                sha = hashlib.sha256(png).hexdigest()
                 if chars >= TEXT_LAYER_MIN_CHARS:
                     if plumber is None:
                         plumber = pdfplumber.open(io.BytesIO(data))
-                    text = plumber.pages[i].extract_text() or ""
+                    t0 = time.perf_counter()
+                    pl_page = plumber.pages[i]
+                    text = pl_page.extract_text() or ""
+                    parsed = digital.parse_page(pl_page, i)
                     results.append(PageResult(
-                        index=i, kind="digital", width=None, height=None,
-                        text=text, text_chars=chars, image_sha256=None))
+                        index=i, kind="digital",
+                        width=pix.width, height=pix.height,
+                        text=text, text_chars=chars, image_sha256=sha,
+                        digital_doc=parsed,
+                        parse_seconds=time.perf_counter() - t0))
                 else:
-                    pix = page.get_pixmap(dpi=RENDER_DPI)
-                    png = pix.tobytes("png")
-                    page_image_path(report_id, i).write_bytes(png)
                     results.append(PageResult(
                         index=i, kind="scanned",
                         width=pix.width, height=pix.height,
-                        text=None, text_chars=chars,
-                        image_sha256=hashlib.sha256(png).hexdigest()))
+                        text=None, text_chars=chars, image_sha256=sha))
     finally:
         if plumber is not None:
             plumber.close()
@@ -109,14 +122,19 @@ async def ingest_report(report_id, upload_path: Path, mime_type: str) -> None:
             pages = await asyncio.to_thread(
                 process_document, upload_path, mime_type, str(report_id))
             for p in pages:
-                session.add(Page(
+                page = Page(
                     report_id=report_id, page_index=p.index, kind=p.kind,
                     width=p.width, height=p.height, text=p.text,
                     text_chars=p.text_chars, image_sha256=p.image_sha256,
-                    # digital pages are complete here; scanned ones wait for
-                    # the extraction step (VLMClient slice)
-                    status="extracted" if p.kind == "digital" else "pending",
-                ))
+                    status="pending")
+                session.add(page)
+                if p.digital_doc is not None:
+                    # digital pages complete right here (pdftext lineage
+                    # row + items, status set by the contract verdict);
+                    # scanned ones wait for the extraction step
+                    await session.flush()
+                    await persist_digital(session, page, p.digital_doc,
+                                          p.parse_seconds)
             report.page_count = len(pages)
             report.status = "done"
             report.error = None

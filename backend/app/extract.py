@@ -14,6 +14,12 @@ avoid the next, because the precision path is 20 requests/day):
    three engines) -> extraction row + flattened extracted_items. Raw model
    text is kept on disk as evidence, like the bench runners' .raw.txt.
 
+Digital pages (a real text layer) never enter that ladder: app/digital.py
+parses the text layer into the same contract at ingestion time, zero
+requests, stored as engine "pdftext". extract_report() also re-parses any
+digital page that lacks a valid pdftext extraction at the current
+PARSER_VERSION - the upgrade and crash-recovery path for that engine.
+
 Extraction lineage is append-only: re-runs add rows, the newest valid one
 wins at read time (see the /reports/{id}/items query).
 """
@@ -22,11 +28,13 @@ import asyncio
 import logging
 import uuid
 
-from sqlalchemy import select
+import pdfplumber
+from sqlalchemy import select, update
 
+from . import digital
 from .db import SessionLocal
-from .models import ExtractedItem, Extraction, Page
-from .storage import page_image_path, page_raw_path
+from .models import ExtractedItem, Extraction, Page, Report
+from .storage import MIME_SUFFIX, page_image_path, page_raw_path, upload_path
 from .vlm.contract import CONTRACT_VERSION, validate
 from .vlm.engines import Engine, EngineResult, QuotaExhaustedError, get_engine
 from .vlm.quota import try_acquire
@@ -43,6 +51,77 @@ def _add_items(session, extraction_id: uuid.UUID, payload: dict) -> None:
             ref_high=item.get("ref_high"), box=item["box"],
             confidence=item.get("confidence"), raw_text=item.get("raw_text"),
         ))
+
+
+# ------------------------------------------------------------ digital pages
+async def persist_digital(session, page: Page, doc: dict,
+                          seconds: float | None = None) -> bool:
+    """Store a pdftext contract doc (digital.parse_page output) as a new
+    extraction row + items for `page`, judged by the same validate() as
+    every engine; sets page.status. Flushes, never commits."""
+    audit = doc.pop("_box_audit", None)
+    raw = doc.pop("_raw", "")
+    errors = validate(doc)
+    is_valid = not errors
+    extraction = Extraction(
+        page_id=page.id, engine=digital.ENGINE_NAME,
+        model_id=digital.MODEL_ID, prompt_version=digital.PARSER_VERSION,
+        contract_version=str(doc.get("contract_version") or CONTRACT_VERSION),
+        is_valid=is_valid, seconds=seconds, payload=doc,
+        contract_errors=errors or None, box_audit=audit)
+    session.add(extraction)
+    await session.flush()
+    if is_valid:
+        _add_items(session, extraction.id, doc)
+    page.status = "extracted" if is_valid else "failed"
+    raw_path = page_raw_path(str(page.report_id), page.page_index,
+                             digital.ENGINE_NAME)
+    await asyncio.to_thread(raw_path.write_text, raw, encoding="utf-8")
+    return is_valid
+
+
+def digital_pages_needing_parse(report_id):
+    """Digital pages of a report with no valid pdftext extraction at the
+    current parser version (never parsed, crashed mid-ingest, or parsed by
+    an older version). Shared by the API count and the worker."""
+    parsed = (select(Extraction.id)
+              .where(Extraction.page_id == Page.id,
+                     Extraction.engine == digital.ENGINE_NAME,
+                     Extraction.prompt_version == digital.PARSER_VERSION,
+                     Extraction.is_valid.is_(True)))
+    return (select(Page)
+            .where(Page.report_id == report_id, Page.kind == "digital",
+                   ~parsed.exists())
+            .order_by(Page.page_index))
+
+
+def scanned_pages_eligible(report_id):
+    return (select(Page)
+            .where(Page.report_id == report_id, Page.kind == "scanned",
+                   Page.status.in_(("pending", "failed")))
+            .order_by(Page.page_index))
+
+
+async def _reparse_digital(session, report_id, pages: list[Page]) -> None:
+    report = await session.get(Report, report_id)
+    path = upload_path(report.sha256, MIME_SUFFIX[report.mime_type])
+    indexes = [p.page_index for p in pages]
+    ids = [p.id for p in pages]   # captured before any rollback expires them
+
+    def parse_all() -> dict[int, dict]:
+        with pdfplumber.open(path) as pdf:
+            return {i: digital.parse_page(pdf.pages[i], i) for i in indexes}
+
+    try:
+        docs = await asyncio.to_thread(parse_all)
+        for page in pages:
+            await persist_digital(session, page, docs[page.page_index])
+    except Exception:
+        log.exception("pdftext re-parse failed for report %s", report_id)
+        await session.rollback()
+        await session.execute(
+            update(Page).where(Page.id.in_(ids)).values(status="failed"))
+    await session.commit()
 
 
 async def _has_valid_extraction(session, page_id, engine: Engine) -> bool:
@@ -157,16 +236,16 @@ async def _extract_page(session, page: Page, engine: Engine) -> None:
 
 
 async def extract_report(report_id, engine: Engine | None = None) -> None:
-    """Background task: run every eligible page of a report through the
-    engine. Failed pages are re-eligible (append-only makes re-runs safe)."""
+    """Background task: re-parse digital pages that need it (zero cost),
+    then run every eligible scanned page through the engine. Failed pages
+    are re-eligible (append-only makes re-runs safe)."""
     engine = engine or get_engine()
     async with SessionLocal() as session:
-        pages = list(await session.scalars(
-            select(Page)
-            .where(Page.report_id == report_id,
-                   Page.kind == "scanned",
-                   Page.status.in_(("pending", "failed")))
-            .order_by(Page.page_index)))
+        digital_pages = list(await session.scalars(
+            digital_pages_needing_parse(report_id)))
+        if digital_pages:
+            await _reparse_digital(session, report_id, digital_pages)
+        pages = list(await session.scalars(scanned_pages_eligible(report_id)))
         for page in pages:
             try:
                 await _extract_page(session, page, engine)
