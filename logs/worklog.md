@@ -961,3 +961,64 @@ extracting-status recovery sweep.
   under backend/tests/logs/ (gitignored) so the next oddity has a trace.
 - Backend wrap-up complete (JWT, pdftext, recovery). Next: Bhashini voice
   slice (gov ULCA registration first), then frontend.
+
+## 2026-08-22 - Frontend slice 1: Next.js PWA, Neon Auth, upload -> report viewer with evidence boxes
+
+Owner call: start the frontend now while the Bhashini (ULCA) registration
+is pending; voice stays a placeholder tile. Design from PLAN.md section 1
+(the Dribbble reference itself is unreachable - CDN blocks every fetch
+route - so the written spec was the source: sage + cream palette, rounded
+cards, pill rows, four big home actions, raised contrast, 48 px targets).
+
+- Backend additions a browser cannot live without: CORS allow-list
+  (`CORS_ORIGINS`, bearer-only so no credentials mode) and
+  `GET /reports/{id}/pages/{index}/image` (rendered PNG, ownership through
+  the report, private cache). E2E phase H (10 checks): preflight allowed
+  from localhost:3000 / refused for a foreign origin, PNG size matches the
+  advertised width x height for a digital and a scanned page, 401/404s.
+- `frontend/`: Next.js 16.3 (App Router, Turbopack), Tailwind 4 tokens,
+  TanStack Query 5, lucide icons, PWA manifest + generated icons. Auth via
+  `@neondatabase/auth/next` 0.5 beta: first-party HttpOnly+Secure cookie
+  session through `/api/auth/[...path]`, `proxy.ts` guards `/` and
+  `/reports/*`, sign-in/up as server actions. API calls carry the 15-min
+  EdDSA JWT. PLAN's "Auth: Clerk" line superseded (Neon Auth, decided with
+  the backend JWT slice). Feature-driven layout (lib/api, features/*,
+  components/ui); every string in `lib/strings.ts` for the Hindi pass.
+- Screens: home (greeting, 4 action tiles, recent reports), upload
+  (type/size checks, duplicate -> existing report), reports list, report
+  detail: 2 s polling while busy, page tabs, page PNG with 0-1000 evidence
+  boxes hover-linked to the item rows, value-as-printed + printed range +
+  above/below-range by arithmetic only, confidence hints, source line
+  (text layer vs AI engine, cached), "Read with AI" for scanned pages,
+  409 re-queued surfaced as a restart, disclaimer on every items list.
+- Verification (frontend/tests/, gitignored like backend/tests/):
+  `run.py` part 1 = HTTP auth chain through the Next handler (12 checks:
+  Secure cookies, /api/auth/token JWT with the dev branch iss/aud, backend
+  accepts it / rejects a tampered one, proxy redirects, sign-out revokes
+  the token). Part 2 = Playwright (Chromium under D:\apps\playwright) on
+  Pixel 7 + 1280x800 desktop: sign-up -> upload the 3-page fixture ->
+  5 text-layer items with 5 boxes, bilirubin flagged above range -> AI
+  read of the scanned page (stub engine; second viewport hit cache-by-hash
+  and the UI showed "from an identical page read earlier") -> duplicate
+  upload lands on the same report -> sign-out locks pages -> sign-in ->
+  wrong password refused. Green on both; dev DB cleaned.
+- Three real bugs the browser run caught, all fixed: (1) Neon Auth
+  answers "Invalid origin" for http://127.0.0.1:3000 - only the
+  `localhost` origin is allowed in dev, so that is the dev URL;
+  (2) polling race - POST /extract answers 202 before its background task
+  flips pages to `extracting`, the refetch saw `pending`, nothing looked
+  busy, polling stopped and the finished read never appeared -> bounded
+  2-minute grace window after queueing; (3) `authClient.token()` is routed
+  through the adapter's get-session cache (`/token` and `/get-session`
+  map to the same hook), so after `useSession()` warmed it the call
+  returned the session object with no token = "session ended" on every
+  fresh page load -> the client fetches `/api/auth/token` directly with
+  the cookie. Also noted: the proxy trusts its signed session_data cache
+  cookie for up to 5 min after sign-out (sessionDataTtl); data access is
+  dead immediately because no JWT is issued.
+- Harness gotcha: httpx's cookie jar refuses Secure cookies over plain
+  http (browsers treat loopback as secure) - the HTTP part sends the
+  Cookie header itself.
+- Next: voice slice once the ULCA key exists (tile already reserved);
+  trends/doctor tiles need the LOINC + summary slices; Serwist offline
+  shell; Hindi strings table; report delete endpoint + UI.

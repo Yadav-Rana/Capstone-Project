@@ -25,6 +25,9 @@ truth (`backend/.env` can override locally, optional):
   recovery sweep thresholds (see below); `STALE_AFTER_S` must exceed the
   engine call timeout (300 s), enforced at startup in prod
 - `PORT` — server port for `python -m app` (default 8000)
+- `CORS_ORIGINS` — comma-separated browser origins allowed to call the API
+  directly with a bearer token (default `http://localhost:3000,
+  http://127.0.0.1:3000`; add the Vercel URL at deploy time)
 - `NEON_AUTH_URL` / `NEON_AUTH_URL_DEV` — optional; Neon Auth runs **one
   auth server per branch**, and the URL is derived from the selected DB
   endpoint (`https://<endpoint>.neonauth.<region>/<db>/auth`) unless set
@@ -111,6 +114,10 @@ deterministic via the naming convention in `app/models/base.py`).
   copy the payload with `cached_from` lineage, zero requests; else spend one
   `quota_ledger` slot atomically and call the engine. Quota exhausted leaves
   pages `pending` for a later run (Pacific-midnight reset), never `failed`.
+- `GET /reports/{id}/pages/{index}/image` — the rendered PNG of one page
+  (any kind), `Cache-Control: private`; ownership checked through the
+  report, so a foreign or unrendered page is a `404`. Needs the bearer
+  header like everything else (the frontend fetches it into an object URL).
 - `GET /reports/{id}/items` — structured items per page from the **newest
   valid extraction** (append-only lineage: re-runs add rows, newest wins).
   The `engine` field tells the client where a page's items came from
@@ -173,7 +180,8 @@ dev branch's auth server, deleted afterwards), covers bearer verification
 (missing/garbage/tampered/forged-key/alg=none/unknown-kid/spoofed header,
 header-mode and the prod guard), upload/ingestion edge cases, every
 extraction path (stub engine → zero quota), quota blocking, and
-auto-extract, then deletes everything it created. `uv run python tests/e2e_api.py` (add
+auto-extract, plus the frontend surface (CORS preflight from the Next.js
+origin, page images), then deletes everything it created. `uv run python tests/e2e_api.py` (add
 `--live` for one real Gemini request).
 
 ## Schema (v1)

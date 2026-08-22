@@ -74,6 +74,9 @@ class Settings(BaseSettings):
     # "header" trusts X-User-Id for local curl/Swagger poking - startup
     # refuses it under APP_ENV=prod
     auth_mode: Literal["jwt", "header"] = "jwt"
+    # browser origins allowed to call the API directly (the Next.js dev
+    # server by default; the Vercel URL at deploy time). Comma-separated.
+    cors_origins: str = "http://localhost:3000,http://127.0.0.1:3000"
     # local file storage root (uploads + rendered page images); swap to a
     # volume/object store at deploy time by pointing DATA_DIR elsewhere
     data_dir: Path = BACKEND_DIR / "data"
@@ -103,6 +106,11 @@ class Settings(BaseSettings):
     @property
     def auth_jwks_url(self) -> str:
         return f"{self.auth_url}/.well-known/jwks.json"
+
+    @property
+    def cors_origin_list(self) -> list[str]:
+        return [o.strip().rstrip("/") for o in self.cors_origins.split(",")
+                if o.strip()]
 
     @property
     def is_pooled(self) -> bool:

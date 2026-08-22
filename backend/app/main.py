@@ -8,6 +8,7 @@ import asyncio
 from contextlib import asynccontextmanager, suppress
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 
 from . import recovery
@@ -43,6 +44,16 @@ app = FastAPI(
     description="Health-literacy and record-keeping backend - built against "
                 "the vlm extraction contract.",
     lifespan=lifespan,
+)
+
+# the browser calls the API directly with a bearer token (no cookies), so
+# a plain allow-list of origins is enough; credentials stay off
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=get_settings().cors_origin_list,
+    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type"],
+    max_age=600,
 )
 
 app.include_router(reports_router)

@@ -1,0 +1,70 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens - PLAN.md section 1: soft sage-green + cream/warm-neutral
+ * palette, rounded cards, pill rows; text contrast raised above the
+ * reference (every text/background pair below clears WCAG AA).
+ */
+@theme {
+  --color-sage-50: #f3f7f1;
+  --color-sage-100: #e4ecdf;
+  --color-sage-200: #c9d9c0;
+  --color-sage-300: #a8c19b;
+  --color-sage-400: #87a879;
+  --color-sage-500: #6b8f5e;
+  --color-sage-600: #557347;
+  --color-sage-700: #455c3a;
+  --color-sage-800: #374a30;
+  --color-sage-900: #2b3a26;
+
+  --color-cream-50: #fcfaf5;
+  --color-cream-100: #f6f2e9;
+  --color-cream-200: #ece6d6;
+  --color-cream-300: #ddd4bf;
+
+  --color-ink-900: #1e2519;
+  --color-ink-700: #3a4536;
+  --color-ink-500: #58654f;
+
+  --color-warn-100: #fdf0e1;
+  --color-warn-700: #9a4a07;
+  --color-bad-100: #fde8e6;
+  --color-bad-700: #a3261b;
+  --color-info-100: #e6f0f7;
+  --color-info-700: #1f5a86;
+
+  --radius-card: 1.25rem;
+  --radius-tile: 1.5rem;
+}
+
+@theme inline {
+  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+html {
+  color-scheme: light;
+}
+
+body {
+  background: var(--color-cream-50);
+  color: var(--color-ink-900);
+  font-family: var(--font-sans);
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* large, visible focus for keyboard + low-vision users */
+:focus-visible {
+  outline: 3px solid var(--color-sage-500);
+  outline-offset: 2px;
+  border-radius: 0.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

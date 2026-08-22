@@ -10,6 +10,7 @@ import uuid
 
 from fastapi import (APIRouter, BackgroundTasks, Depends, HTTPException,
                      Response, UploadFile)
+from fastapi.responses import FileResponse
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
@@ -23,7 +24,7 @@ from ..ingest import ingest_report
 from ..models import Extraction, Page, Report
 from ..schemas import (ExtractQueued, ItemOut, PageItemsOut, ReportDetail,
                        ReportOut)
-from ..storage import MIME_SUFFIX, save_upload
+from ..storage import MIME_SUFFIX, page_image_path, save_upload
 
 router = APIRouter(prefix="/reports", tags=["reports"])
 
@@ -141,6 +142,32 @@ async def queue_extraction(
     if eligible:
         background.add_task(extract_report, report_id)
     return ExtractQueued(report_id=report_id, queued_pages=eligible)
+
+
+@router.get("/{report_id}/pages/{page_index}/image",
+            response_class=FileResponse, responses={404: {}})
+async def get_page_image(
+    report_id: uuid.UUID,
+    page_index: int,
+    session: AsyncSession = Depends(get_session),
+    user_id: str = Depends(current_user_id),
+) -> FileResponse:
+    """The rendered PNG of one page (every page kind is rendered at
+    ingestion) - the canvas the 0-1000 item boxes are drawn on. Ownership
+    is checked through the report; a page not rendered yet is a 404 the
+    client should re-poll, not an error."""
+    page = await session.scalar(
+        select(Page)
+        .join(Report, Page.report_id == Report.id)
+        .where(Report.id == report_id, Report.user_id == user_id,
+               Page.page_index == page_index))
+    if page is None or page.width is None:
+        raise HTTPException(404, "page image not found")
+    path = page_image_path(str(report_id), page_index)
+    if not path.is_file():
+        raise HTTPException(404, "page image not found")
+    return FileResponse(path, media_type="image/png",
+                        headers={"Cache-Control": "private, max-age=3600"})
 
 
 @router.get("/{report_id}/items", response_model=list[PageItemsOut])

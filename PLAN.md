@@ -19,7 +19,7 @@
 - **Next.js (TypeScript)** — PWA setup from day one
 - **Tailwind CSS**, **Recharts** (trends), **TanStack Query** (server state / caching)
 - **Lenis** (smooth scroll), **anime.js** (micro-interactions only — used sparingly)
-- **Auth: Clerk** (free tier is 10k MAU — plenty). If it ever doesn't fit → free alternative (Auth.js / Supabase Auth).
+- **Auth: Neon Auth** (superseded Clerk on 2026-08-21 when the backend went to JWT verification: identity lives next to the data, one auth server per Neon branch, free). Frontend: `@neondatabase/auth/next` — first-party cookie session, 15-min EdDSA JWT as the API bearer.
 - **Admin panel (GOD mode):** owner-only, role-gated route group, fully separated from the user surface — manage users, view extraction jobs/quota usage, moderate glossary content, feature flags.
 
 ## 3. Backend & Database
@@ -62,7 +62,7 @@
 2. **Storage** — pick object storage for report files (Cloudflare R2 vs Supabase Storage) and set it up
 3. **`database/`** — schema v1 designed from the real extraction output (users, reports, extracted_values, vitals_logs, medications); create Neon project; draft schema docs/seed data in `database/`, formalized as Alembic migration 001 the moment backend scaffolds
 4. **`backend/`** — FastAPI + Alembic init (migration 001 = schema v1), Docker compose up, Clerk auth + role model (user/admin)
-5. **`frontend/`** — Next.js TS PWA scaffold, talking to backend
+5. **`frontend/`** — Next.js TS PWA scaffold, talking to backend — ✅ first slice live 2026-08-22 (auth, upload, report viewer with evidence boxes; browser E2E on mobile + desktop)
 6. README — pending
 - HF account: ✅ ZeroGPU eligibility confirmed (2026-08-04) — VLM host is available from day one
 
@@ -70,6 +70,6 @@
 
 - [ ] README.md
 - [ ] Final call: feature-driven vs DDD structure (at scaffold time)
-- [ ] Verify Clerk free tier at signup; else pick alternative
+- [x] ~~Verify Clerk free tier~~ — Neon Auth instead (see §2)
 - [ ] VLM deploy: build the ZeroGPU Space once local pipeline is stable (HF account must be 30+ days old — create/verify the account NOW so the clock runs)
 - [ ] Pick object storage for report files (Cloudflare R2 vs Supabase Storage) at build time
