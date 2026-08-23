@@ -3,11 +3,11 @@ import { cn } from "@/lib/cn";
 export type Tone = "neutral" | "sage" | "info" | "warn" | "bad";
 
 const tones: Record<Tone, string> = {
-  neutral: "bg-cream-200 text-ink-700",
-  sage: "bg-sage-100 text-sage-800",
-  info: "bg-info-100 text-info-700",
-  warn: "bg-warn-100 text-warn-700",
-  bad: "bg-bad-100 text-bad-700",
+  neutral: "bg-surface-2 text-fg/80",
+  sage: "bg-accent-soft text-accent-strong",
+  info: "bg-info-soft text-info",
+  warn: "bg-warn-soft text-warn",
+  bad: "bg-bad-soft text-bad",
 };
 
 export function Badge({

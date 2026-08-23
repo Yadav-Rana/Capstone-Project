@@ -1,12 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { FileText, Home, LineChart, LogOut, Mic, Stethoscope } from "lucide-react";
 import { authClient } from "@/lib/auth/client";
 import { forgetToken } from "@/lib/api/client";
 import { strings } from "@/lib/strings";
 import { cn } from "@/lib/cn";
+import { Wordmark } from "./logo";
+import { ThemeToggle } from "./theme-toggle";
 
 const tabs = [
   { href: "/", label: strings.nav.home, icon: Home },
@@ -18,31 +20,29 @@ const tabs = [
 
 function Logo() {
   return (
-    <Link href="/" className="flex items-center gap-2 font-bold text-sage-800 text-lg">
-      <span aria-hidden className="size-8 rounded-xl bg-sage-600 grid place-items-center">
-        <span className="size-3.5 rounded-full bg-cream-50" />
-      </span>
-      {strings.appName}
+    <Link href="/" className="rounded-full">
+      <Wordmark />
     </Link>
   );
 }
 
 function UserMenu() {
-  const router = useRouter();
   const { data } = authClient.useSession();
   const name = data?.user?.name ?? data?.user?.email ?? "";
   async function signOut() {
     forgetToken();
     await authClient.signOut();
-    router.replace("/auth/sign-in");
-    router.refresh();
+    // hard navigation: drops every client cache (queries, object URLs, the
+    // SDK's session cache) along with the session
+    window.location.assign("/auth/sign-in");
   }
   return (
-    <div className="flex items-center gap-3">
-      <span className="hidden sm:inline text-sm text-ink-700 max-w-40 truncate">{name}</span>
+    <div className="flex items-center gap-1 sm:gap-2">
+      <ThemeToggle />
+      <span className="hidden sm:inline text-sm text-fg/80 max-w-40 truncate">{name}</span>
       <button
         onClick={signOut}
-        className="min-h-11 min-w-11 inline-flex items-center gap-2 rounded-full px-3 text-sm font-semibold text-ink-700 hover:bg-cream-200"
+        className="min-h-11 min-w-11 inline-flex items-center gap-2 rounded-full px-3 text-sm font-semibold text-fg/80 hover:bg-surface-2"
       >
         <LogOut className="size-4" aria-hidden />
         <span className="hidden sm:inline">{strings.auth.signOut}</span>
@@ -59,7 +59,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const active = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
   return (
     <div className="min-h-dvh flex flex-col">
-      <header className="sticky top-0 z-20 bg-cream-50/90 backdrop-blur border-b border-cream-200">
+      <header className="sticky top-0 z-20 bg-bg/85 backdrop-blur border-b border-border">
         <div className="mx-auto max-w-6xl px-4 h-16 flex items-center justify-between gap-4">
           <Logo />
           <nav className="hidden md:flex items-center gap-1" aria-label="Primary">
@@ -67,7 +67,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               t.soon ? (
                 <span
                   key={t.href}
-                  className="min-h-11 inline-flex items-center gap-2 px-3 rounded-full text-sm text-ink-500"
+                  className="min-h-11 inline-flex items-center gap-2 px-3 rounded-full text-sm text-muted"
                   title={strings.home.comingSoon}
                 >
                   <t.icon className="size-4" aria-hidden /> {t.label}
@@ -79,7 +79,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   aria-current={active(t.href) ? "page" : undefined}
                   className={cn(
                     "min-h-11 inline-flex items-center gap-2 px-3 rounded-full text-sm font-semibold",
-                    active(t.href) ? "bg-sage-100 text-sage-900" : "text-ink-700 hover:bg-cream-200",
+                    active(t.href) ? "bg-accent-soft text-accent-strong" : "text-fg/80 hover:bg-surface-2",
                   )}
                 >
                   <t.icon className="size-4" aria-hidden /> {t.label}
@@ -95,13 +95,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       <nav
         aria-label="Primary"
-        className="md:hidden fixed bottom-0 inset-x-0 z-20 bg-white border-t border-cream-200 pb-[env(safe-area-inset-bottom)]"
+        className="md:hidden fixed bottom-0 inset-x-0 z-20 bg-surface border-t border-border pb-[env(safe-area-inset-bottom)]"
       >
         <ul className="grid grid-cols-5">
           {tabs.map((t) => (
             <li key={t.href}>
               {t.soon ? (
-                <span className="flex flex-col items-center gap-1 py-2 min-h-16 text-[11px] text-ink-500">
+                <span className="flex flex-col items-center gap-1 py-2 min-h-16 text-[11px] text-muted">
                   <t.icon className="size-6" aria-hidden />
                   {t.label}
                 </span>
@@ -111,10 +111,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   aria-current={active(t.href) ? "page" : undefined}
                   className={cn(
                     "flex flex-col items-center gap-1 py-2 min-h-16 text-[11px] font-semibold",
-                    active(t.href) ? "text-sage-700" : "text-ink-700",
+                    active(t.href) ? "text-accent-strong" : "text-fg/80",
                   )}
                 >
-                  <t.icon className={cn("size-6", active(t.href) && "fill-sage-100")} aria-hidden />
+                  <t.icon className={cn("size-6", active(t.href) && "fill-accent-soft")} aria-hidden />
                   {t.label}
                 </Link>
               )}

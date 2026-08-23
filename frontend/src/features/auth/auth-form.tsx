@@ -4,26 +4,29 @@ import Link from "next/link";
 import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
 import { strings } from "@/lib/strings";
+import { LogoMark } from "@/components/logo";
+import { ThemeToggle } from "@/components/theme-toggle";
+import { useReveal } from "@/lib/motion";
 
 export type AuthState = { error: string } | null;
 type Action = (prev: AuthState, formData: FormData) => Promise<AuthState>;
 
 const field =
-  "min-h-12 w-full rounded-2xl border border-cream-300 bg-white px-4 text-base placeholder:text-ink-500/70 " +
-  "focus:border-sage-500";
+  "min-h-12 w-full rounded-2xl border border-border bg-surface px-4 text-base placeholder:text-muted/70 " +
+  "focus:border-accent";
 
 export function AuthForm({ mode, action }: { mode: "sign-in" | "sign-up"; action: Action }) {
   const [state, formAction, pending] = useActionState(action, null);
+  const reveal = useReveal<HTMLFormElement>(mode);
   const signUp = mode === "sign-up";
   return (
     <main className="min-h-dvh flex items-center justify-center p-6">
-      <form action={formAction} className="w-full max-w-sm flex flex-col gap-4" noValidate={false}>
+      <ThemeToggle className="fixed top-3 right-3" />
+      <form ref={reveal} action={formAction} className="w-full max-w-sm flex flex-col gap-4" noValidate={false}>
         <div className="text-center mb-2">
-          <div aria-hidden className="mx-auto size-14 rounded-2xl bg-sage-600 grid place-items-center mb-3">
-            <span className="size-6 rounded-full bg-cream-50" />
-          </div>
+          <LogoMark className="mx-auto size-16 mb-3" decorative />
           <h1 className="text-2xl font-bold">{strings.appName}</h1>
-          <p className="text-ink-500 text-sm mt-1">{strings.tagline}</p>
+          <p className="text-muted text-sm mt-1">{strings.tagline}</p>
         </div>
 
         {signUp && (
@@ -48,11 +51,11 @@ export function AuthForm({ mode, action }: { mode: "sign-in" | "sign-up"; action
             className={field}
             suppressHydrationWarning
           />
-          {signUp && <span className="text-xs font-normal text-ink-500">{strings.auth.passwordHint}</span>}
+          {signUp && <span className="text-xs font-normal text-muted">{strings.auth.passwordHint}</span>}
         </label>
 
         {state?.error && (
-          <p role="alert" className="rounded-2xl bg-bad-100 text-bad-700 px-4 py-3 text-sm font-medium">
+          <p role="alert" className="rounded-2xl bg-bad-soft text-bad px-4 py-3 text-sm font-medium">
             {state.error}
           </p>
         )}
@@ -61,9 +64,9 @@ export function AuthForm({ mode, action }: { mode: "sign-in" | "sign-up"; action
           {pending ? strings.auth.working : signUp ? strings.auth.signUp : strings.auth.signIn}
         </Button>
 
-        <p className="text-center text-sm text-ink-500">
+        <p className="text-center text-sm text-muted">
           {signUp ? strings.auth.haveAccount : strings.auth.noAccount}{" "}
-          <Link href={signUp ? "/auth/sign-in" : "/auth/sign-up"} className="font-semibold text-sage-700">
+          <Link href={signUp ? "/auth/sign-in" : "/auth/sign-up"} className="font-semibold text-accent-strong">
             {signUp ? strings.auth.signIn : strings.auth.signUp}
           </Link>
         </p>

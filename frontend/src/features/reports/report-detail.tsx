@@ -37,14 +37,14 @@ function PageTabs({
           onClick={() => onSelect(p.page_index)}
           className={cn(
             "min-h-12 shrink-0 rounded-full border px-4 text-sm font-semibold inline-flex items-center gap-2",
-            p.page_index === selected ? "bg-sage-600 text-white border-sage-600" : "bg-white border-cream-200 text-ink-700",
+            p.page_index === selected ? "bg-accent text-accent-fg border-accent" : "bg-surface border-border text-fg/80",
           )}
         >
           {strings.detail.page(p.page_index)}
           <span
             className={cn(
               "size-2 rounded-full",
-              p.status === "extracted" ? "bg-sage-300" : p.status === "failed" ? "bg-bad-700" : "bg-warn-700",
+              p.status === "extracted" ? "bg-accent" : p.status === "failed" ? "bg-bad" : "bg-warn",
             )}
             aria-hidden
           />
@@ -92,14 +92,14 @@ export function ReportDetail({ id }: { id: string }) {
 
   return (
     <div className="flex flex-col gap-5">
-      <Link href="/reports" className="inline-flex items-center gap-1 text-sm font-semibold text-sage-700 min-h-11">
+      <Link href="/reports" className="inline-flex items-center gap-1 text-sm font-semibold text-accent-strong min-h-11">
         <ArrowLeft className="size-4" aria-hidden /> {strings.reports.back}
       </Link>
 
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <h1 className="text-2xl font-bold break-words">{r.filename}</h1>
-          <p className="text-sm text-ink-500">
+          <p className="text-sm text-muted">
             {formatDate(r.created_at)}
             {r.page_count != null && ` · ${strings.reports.pages(r.page_count)}`}
             {` · ${formatBytes(r.byte_size)}`}
@@ -115,16 +115,16 @@ export function ReportDetail({ id }: { id: string }) {
       )}
 
       {r.status === "failed" && (
-        <Card className="p-5 border-bad-100">
-          <p className="font-semibold text-bad-700">{strings.detail.failed}</p>
-          {r.error && <p className="text-sm text-ink-500 mt-1 break-words">{r.error}</p>}
+        <Card className="p-5 border-bad/30">
+          <p className="font-semibold text-bad">{strings.detail.failed}</p>
+          {r.error && <p className="text-sm text-muted mt-1 break-words">{r.error}</p>}
         </Card>
       )}
 
       {r.status === "done" && page && (
         <>
           {eligible > 0 && (
-            <Card className="p-4 flex flex-wrap items-center justify-between gap-3 bg-sage-50 border-sage-200">
+            <Card className="p-4 flex flex-wrap items-center justify-between gap-3 bg-accent-soft/50 border-accent/30">
               <p className="font-medium">{strings.status.page.pending}: {strings.reports.pages(eligible)}</p>
               <Button onClick={runExtract} disabled={extract.isPending || busy} data-testid="extract-button">
                 <Sparkles className="size-5" aria-hidden /> {strings.detail.readAll(eligible)}
@@ -132,7 +132,7 @@ export function ReportDetail({ id }: { id: string }) {
             </Card>
           )}
           {shownNotice && (
-            <p role="status" className="text-sm font-medium text-ink-700">
+            <p role="status" className="text-sm font-medium text-fg/80">
               {shownNotice}
             </p>
           )}
@@ -141,7 +141,7 @@ export function ReportDetail({ id }: { id: string }) {
 
           <div className="grid gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] items-start">
             <div className="flex flex-col gap-2">
-              <div className="flex items-center gap-2 text-sm text-ink-500">
+              <div className="flex items-center gap-2 text-sm text-muted">
                 <span>{strings.detail.kind[page.kind] ?? page.kind}</span>
                 <PageStatusPill status={page.status} />
               </div>
@@ -159,7 +159,7 @@ export function ReportDetail({ id }: { id: string }) {
               {page.status === "extracting" && <Spinner label={strings.detail.extracting} />}
               {page.status === "failed" && (
                 <Card className="p-4 flex flex-col gap-3">
-                  <p className="text-bad-700 font-medium">{strings.detail.pageFailed}</p>
+                  <p className="text-bad font-medium">{strings.detail.pageFailed}</p>
                   <Button variant="secondary" onClick={runExtract} disabled={extract.isPending}>
                     {strings.detail.tryAgain}
                   </Button>
@@ -167,7 +167,7 @@ export function ReportDetail({ id }: { id: string }) {
               )}
               {page.status === "pending" && page.kind === "scanned" && (
                 <Card className="p-4 flex flex-col gap-3">
-                  <p className="text-ink-700">{strings.status.page.pending}</p>
+                  <p className="text-fg/80">{strings.status.page.pending}</p>
                   <Button onClick={runExtract} disabled={extract.isPending || busy}>
                     <Sparkles className="size-5" aria-hidden /> {strings.detail.readWithAi}
                   </Button>

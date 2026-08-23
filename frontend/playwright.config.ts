@@ -6,8 +6,8 @@ import { defineConfig, devices } from "@playwright/test";
 // dev DB afterwards.
 export default defineConfig({
   testDir: "./tests",
-  timeout: 180_000,
-  expect: { timeout: 15_000 },
+  timeout: 420_000, // slow Neon days: every step is a real network round-trip
+  expect: { timeout: 60_000 }, // each assertion may sit behind a Neon round-trip
   retries: 0,
   workers: 1,
   reporter: "list",

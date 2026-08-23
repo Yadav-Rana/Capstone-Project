@@ -7,7 +7,7 @@ export function Card({
 }: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={cn("bg-white rounded-card border border-cream-200 shadow-[0_1px_2px_rgba(30,37,25,0.04)]", className)}
+      className={cn("bg-surface rounded-card border border-border shadow-card", className)}
       {...rest}
     >
       {children}

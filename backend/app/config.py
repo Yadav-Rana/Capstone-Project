@@ -77,6 +77,11 @@ class Settings(BaseSettings):
     # browser origins allowed to call the API directly (the Next.js dev
     # server by default; the Vercel URL at deploy time). Comma-separated.
     cors_origins: str = "http://localhost:3000,http://127.0.0.1:3000"
+    # resolve an IPv4 address for the DB host at every connect (app/db.py).
+    # On networks with a broken IPv6 path, libpq tries the AAAA record first
+    # and stalls ~45 s per connection before falling back; forcing the A
+    # record keeps connects at ~2 s. TLS still verifies the hostname.
+    db_prefer_ipv4: bool = True
     # local file storage root (uploads + rendered page images); swap to a
     # volume/object store at deploy time by pointing DATA_DIR elsewhere
     data_dir: Path = BACKEND_DIR / "data"

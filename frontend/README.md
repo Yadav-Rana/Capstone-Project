@@ -52,6 +52,32 @@ through the same cache as `/get-session`, so after `useSession()` has
 populated it the call returns the session object instead of a token —
 a silent "signed out" on every fresh page load (found by the browser E2E).
 
+## Look, theme, motion
+
+- **Tokens, not colours, in components.** `src/app/globals.css` defines the
+  semantic set (`bg`, `surface`, `surface-2`, `border`, `fg`, `muted`,
+  `accent`, `accent-strong`, `accent-soft`, `accent-fg`, `warn`, `bad`,
+  `info` + `-soft`) for `:root` (light: bright cream + sage) and `.dark`
+  (green-charcoal, lifted sage). Tailwind 4 exposes them as `bg-surface`,
+  `text-muted`, `border-border`, `bg-accent` … so a component never knows
+  which theme it is in. Every text/surface pair clears WCAG AA.
+- **Dark mode is the user's choice, never the OS's.** `next-themes` with
+  `enableSystem=false`, `defaultTheme="light"`, persisted in
+  `localStorage["sehat-theme"]`; the toggle lives in the header and on the
+  auth screens (`src/components/theme-toggle.tsx`) and also updates the
+  browser `theme-color`. `@custom-variant dark` keys Tailwind's `dark:` on
+  the `.dark` class, not on `prefers-color-scheme`.
+- **Logo.** One SVG (`src/components/logo.tsx` for React, `src/app/icon.svg`
+  as the favicon source). `node scripts/render-icons.mjs` renders the PNG
+  set (`public/icons/*`, `apple-touch-icon.png`; maskable variant with the
+  safe-zone padding) with the Playwright Chromium; `favicon.ico` is built
+  from the 64 px PNG with Pillow (see the worklog).
+- **Motion.** Lenis smooth scrolling (`ReactLenis root` in `providers.tsx`,
+  touch stays native). anime.js v4 for micro-interactions only:
+  `useReveal()` (`src/lib/motion.ts`) staggers a list's children in on
+  mount; the theme toggle spins its icon. Everything respects
+  `prefers-reduced-motion` and the layout never depends on an animation.
+
 ## Structure (feature-driven)
 
 ```
@@ -63,6 +89,9 @@ src/lib/api/        client.ts (bearer + fetch) · reports.ts (TanStack hooks)
 src/lib/strings.ts  every user-facing string (Hindi pass = second table)
 src/lib/format.ts   printed-range comparison, confidence levels, dates
 src/components/     ui/ (button, card, badge, spinner) · app-shell.tsx
+                    · logo.tsx · theme-toggle.tsx
+src/lib/motion.ts   useReveal / pressFeedback (anime.js)
+scripts/            render-icons.mjs (PNG icon set from icon.svg)
 src/features/       home/ · reports/ (upload, list, detail, page-viewer,
                     items-list) · auth/
 ```
@@ -97,7 +126,10 @@ backend accepting it and rejecting a tampered one, proxy redirects,
 sign-out revocation; (2) Playwright (`tests/app.spec.ts`) on a Pixel 7 and
 a 1280×800 desktop: sign-up → upload the 3-page fixture → text-layer items
 with boxes → AI read of the scanned page (stub engine, zero quota) →
-duplicate upload → sign-out/in → wrong password; (3) deletes every e2e
+duplicate upload → sign-out/in → wrong password, with the OS set to
+prefer dark (the app must stay light), the toggle persisting across reload
+and full navigations, and **zero console errors/warnings** (a hydration
+mismatch fails the run); (3) deletes every e2e
 user/report on the dev branch. Browsers live under `D:\apps\playwright`
 (`PLAYWRIGHT_BROWSERS_PATH`).
 

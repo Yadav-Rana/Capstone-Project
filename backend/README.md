@@ -25,6 +25,10 @@ truth (`backend/.env` can override locally, optional):
   recovery sweep thresholds (see below); `STALE_AFTER_S` must exceed the
   engine call timeout (300 s), enforced at startup in prod
 - `PORT` — server port for `python -m app` (default 8000)
+- `DB_PREFER_IPV4` (default true) — pin every new DB connection to the
+  host's A record (`app/db.py`). Networks with a broken IPv6 path make
+  libpq stall ~45 s per connect on the AAAA record before falling back;
+  TLS still verifies the hostname. Set false where IPv4 is unavailable.
 - `CORS_ORIGINS` — comma-separated browser origins allowed to call the API
   directly with a bearer token (default `http://localhost:3000,
   http://127.0.0.1:3000`; add the Vercel URL at deploy time)

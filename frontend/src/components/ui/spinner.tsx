@@ -5,9 +5,9 @@ export function Spinner({ className, label }: { className?: string; label?: stri
     <span role="status" aria-live="polite" className={cn("inline-flex items-center gap-2", className)}>
       <span
         aria-hidden
-        className="size-5 rounded-full border-[3px] border-sage-200 border-t-sage-600 animate-spin"
+        className="size-5 rounded-full border-[3px] border-accent/30 border-t-accent animate-spin"
       />
-      {label ? <span className="text-ink-700">{label}</span> : <span className="sr-only">Loading</span>}
+      {label ? <span className="text-fg/80">{label}</span> : <span className="sr-only">Loading</span>}
     </span>
   );
 }

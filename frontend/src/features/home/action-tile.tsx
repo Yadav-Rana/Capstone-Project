@@ -23,22 +23,22 @@ export function ActionTile({
         aria-hidden
         className={cn(
           "size-14 rounded-2xl grid place-items-center",
-          soon ? "bg-cream-200 text-ink-500" : "bg-sage-600 text-white",
+          soon ? "bg-surface-2 text-muted" : "bg-accent text-accent-fg",
         )}
       >
         <Icon className="size-7" />
       </span>
       <span className="flex flex-col gap-0.5">
         <span className="text-lg font-bold leading-tight">{title}</span>
-        <span className="text-sm text-ink-500">{soon ? strings.home.comingSoon : hint}</span>
+        <span className="text-sm text-muted">{soon ? strings.home.comingSoon : hint}</span>
       </span>
     </>
   );
   const cls =
-    "flex items-center gap-4 p-5 min-h-24 rounded-tile border bg-white transition-colors " +
+    "flex items-center gap-4 p-5 min-h-24 rounded-tile border bg-surface transition-colors " +
     (soon
-      ? "border-cream-200 text-ink-500 cursor-default"
-      : "border-cream-200 hover:border-sage-300 hover:bg-sage-50 active:bg-sage-100");
+      ? "border-border text-muted cursor-default"
+      : "border-border hover:border-accent/50 hover:bg-accent-soft/40 active:bg-accent-soft");
   return soon ? (
     <div className={cls} aria-disabled>
       {inner}

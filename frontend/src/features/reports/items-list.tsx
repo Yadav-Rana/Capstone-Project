@@ -6,12 +6,13 @@ import type { Item, PageItems } from "@/lib/api/types";
 import { confidenceLevel, printedRange, rangeStatus } from "@/lib/format";
 import { strings } from "@/lib/strings";
 import { cn } from "@/lib/cn";
+import { useReveal } from "@/lib/motion";
 
 function SourceLine({ page }: { page: PageItems }) {
   const text =
     page.engine === "pdftext" ? strings.detail.source.pdftext : strings.detail.source.ai(page.model_id);
   return (
-    <p className="text-sm text-ink-500">
+    <p className="text-sm text-muted">
       {text}
       {page.cached && ` · ${strings.detail.source.cached}`}
     </p>
@@ -41,7 +42,7 @@ function ItemRow({
       onMouseLeave={() => onActivate(null)}
       className={cn(
         "rounded-2xl border px-4 py-3 transition-colors",
-        active ? "border-sage-500 bg-sage-50" : "border-cream-200 bg-white",
+        active ? "border-accent bg-accent-soft/50" : "border-border bg-surface",
       )}
       data-testid="item-row"
     >
@@ -49,16 +50,16 @@ function ItemRow({
         <span className="font-semibold leading-snug">{item.name}</span>
         <span className="text-right whitespace-nowrap">
           <span className="text-xl font-bold tabular-nums">{item.value ?? "—"}</span>
-          {item.unit && <span className="ml-1 text-sm text-ink-500">{item.unit}</span>}
+          {item.unit && <span className="ml-1 text-sm text-muted">{item.unit}</span>}
         </span>
       </div>
       <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs">
         {printed ? (
-          <span className="text-ink-500">
+          <span className="text-muted">
             {strings.detail.rangeLabel}: {printed}
           </span>
         ) : (
-          <span className="text-ink-500">{strings.detail.range.none}</span>
+          <span className="text-muted">{strings.detail.range.none}</span>
         )}
         {range === "low" || range === "high" ? (
           <Badge tone="warn">{strings.detail.range[range]}</Badge>
@@ -80,24 +81,25 @@ export function ItemsList({
   activeIndex: number | null;
   onActivate: (i: number | null) => void;
 }) {
+  const list = useReveal<HTMLUListElement>(page.page_id + page.extracted_at);
   return (
     <section className="flex flex-col gap-3" aria-label={strings.detail.values}>
       <div>
         <h2 className="text-lg font-bold">
-          {strings.detail.values} <span className="text-ink-500 font-normal">({page.items.length})</span>
+          {strings.detail.values} <span className="text-muted font-normal">({page.items.length})</span>
         </h2>
         <SourceLine page={page} />
       </div>
       {page.items.length === 0 ? (
-        <p className="text-ink-500">{strings.detail.noItems}</p>
+        <p className="text-muted">{strings.detail.noItems}</p>
       ) : (
-        <ul className="flex flex-col gap-2">
+        <ul ref={list} className="flex flex-col gap-2">
           {page.items.map((it) => (
             <ItemRow key={it.item_index} item={it} active={it.item_index === activeIndex} onActivate={onActivate} />
           ))}
         </ul>
       )}
-      <p className="text-xs text-ink-500">{strings.detail.disclaimer}</p>
+      <p className="text-xs text-muted">{strings.detail.disclaimer}</p>
     </section>
   );
 }

@@ -1022,3 +1022,50 @@ cards, pill rows, four big home actions, raised contrast, 48 px targets).
 - Next: voice slice once the ULCA key exists (tile already reserved);
   trends/doctor tiles need the LOINC + summary slices; Serwist offline
   shell; Hindi strings table; report delete endpoint + UI.
+
+## 2026-08-23 - Frontend wrap-up: logo + icons, explicit dark mode, tokens, Lenis + anime.js
+
+Owner asks: a proper icon everywhere + favicon, nicer colour profile,
+dark mode the user switches explicitly (must NOT follow the OS; light must
+not look dull), anime.js + Lenis set up properly, Playwright usable for
+frontend checks (device-local only).
+
+- Logo: one SVG mark (leaf with a pulse-line midrib) in
+  `src/components/logo.tsx` and `src/app/icon.svg` (favicon). PNG set
+  rendered from it with the Playwright Chromium (`scripts/render-icons.mjs`:
+  192/512, maskable with safe-zone padding, apple-touch 180, 64/32);
+  favicon.ico built from the 64 px PNG with Pillow. Wordmark in the header;
+  SVG marked decorative next to text (the header link read "Sehat Sathi
+  Sehat Sathi" to screen readers before).
+- Colour: semantic tokens in globals.css (bg/surface/surface-2/border/fg/
+  muted/accent/-strong/-soft/-fg/warn/bad/info + -soft) for :root (bright
+  cream + sage, AA everywhere) and .dark (green-charcoal, lifted sage);
+  Tailwind 4 `@theme inline` maps them to utilities, `@custom-variant dark`
+  keys on the .dark class. Every component migrated off the raw palette.
+- Dark mode: next-themes, attribute=class, defaultTheme=light,
+  enableSystem=false (OS preference ignored on purpose), storageKey
+  sehat-theme; toggle in the header + auth screens, spins its icon, keeps
+  the browser theme-color in sync. Fixed a real hydration mismatch the new
+  console-error assertion caught (toggle's aria-label derived from the
+  stored theme before mount -> now light until mounted).
+- Motion: Lenis root smooth scroll (touch native); anime.js v4 useReveal()
+  stagger on tiles, report cards, item rows; reduced-motion respected.
+- Sign-out is now a hard navigation (drops query/object-URL/SDK caches).
+- Backend: DB_PREFER_IPV4 (default on) - `do_connect` hook pins each new
+  connection to the A record. Found because today this machine's IPv6
+  path to Neon stalls: 47 s per connect (async and sync alike), 1.9 s with
+  hostaddr IPv4; /health was timing out at 180 s. Per-connect DNS so an IP
+  change can't strand the pool; lookup failure falls back to libpq.
+- Verification: Playwright (Pixel 7 + desktop) green with the new checks:
+  OS dark emulated -> app stays light; toggle -> .dark, localStorage,
+  survives reload and full navigations; light restored; favicon link is
+  icon.svg; zero console errors/warnings. Suite budgets raised (expect
+  60 s, test 420 s) because every step is a Neon round-trip on a slow day
+  - the two "failures" on the way were 15 s waits on 18 s renders, not
+  bugs. `next build` clean; backend suite re-run after the db.py change.
+- Harness: Bash heredocs here turn `
+` inside quoted strings into real
+  newlines (twice now) - write such lines with chr(10)/Edit instead.
+- Playwright stays device-local: browsers in D:pps\playwright, specs in
+  gitignored frontend/tests/; only the inert devDependency + config are in
+  git.

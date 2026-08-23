@@ -10,14 +10,14 @@ export function ReportCard({ report }: { report: Report }) {
   return (
     <Link
       href={`/reports/${report.id}`}
-      className="flex items-center gap-4 p-4 min-h-20 rounded-card bg-white border border-cream-200 hover:border-sage-300 hover:bg-sage-50"
+      className="flex items-center gap-4 p-4 min-h-20 rounded-card bg-surface border border-border hover:border-accent/50 hover:bg-accent-soft/40"
     >
-      <span aria-hidden className="size-12 rounded-2xl bg-sage-100 text-sage-800 grid place-items-center shrink-0">
+      <span aria-hidden className="size-12 rounded-2xl bg-accent-soft text-accent-strong grid place-items-center shrink-0">
         <Icon className="size-6" />
       </span>
       <span className="min-w-0 flex-1">
         <span className="block font-semibold truncate">{report.filename}</span>
-        <span className="block text-sm text-ink-500">
+        <span className="block text-sm text-muted">
           {formatDate(report.created_at)}
           {report.page_count != null && ` · ${strings.reports.pages(report.page_count)}`}
           {` · ${formatBytes(report.byte_size)}`}

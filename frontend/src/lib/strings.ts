@@ -92,6 +92,7 @@ export const strings = {
     signOut: "Sign out",
     working: "Please wait…",
   },
+  theme: { toDark: "Switch to dark mode", toLight: "Switch to light mode" },
   errors: {
     generic: "Something went wrong. Please try again.",
     offline: "You seem to be offline.",

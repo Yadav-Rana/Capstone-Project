@@ -8,10 +8,10 @@ const base =
   "inline-flex items-center justify-center gap-2 font-semibold rounded-full transition-colors select-none " +
   "disabled:opacity-50 disabled:pointer-events-none";
 const variants: Record<Variant, string> = {
-  primary: "bg-sage-600 text-white hover:bg-sage-700 active:bg-sage-800",
-  secondary: "bg-sage-100 text-sage-900 hover:bg-sage-200 active:bg-sage-300",
-  ghost: "bg-transparent text-ink-700 hover:bg-cream-200 active:bg-cream-300",
-  danger: "bg-bad-100 text-bad-700 hover:bg-red-200",
+  primary: "bg-accent text-accent-fg hover:bg-accent-strong active:bg-accent-strong",
+  secondary: "bg-accent-soft text-accent-strong hover:bg-accent-soft/70 active:bg-accent-soft/60",
+  ghost: "bg-transparent text-fg/80 hover:bg-surface-2 active:bg-surface-2",
+  danger: "bg-bad-soft text-bad hover:bg-bad-soft/70",
 };
 // 48px minimum touch target everywhere (PLAN: larger targets for our users)
 const sizes: Record<Size, string> = {

@@ -27,7 +27,7 @@ export function PageViewer({
   const ratio = page.width && page.height ? `${page.width} / ${page.height}` : "3 / 4";
   return (
     <div
-      className="relative w-full rounded-card overflow-hidden bg-cream-100 border border-cream-200"
+      className="relative w-full rounded-card overflow-hidden bg-surface-2 border border-border"
       style={{ aspectRatio: ratio }}
       data-testid="page-viewer"
     >
@@ -54,7 +54,7 @@ export function PageViewer({
             onClick={() => onActivate(active ? null : it.item_index)}
             className={cn(
               "absolute rounded-sm border-2 transition-colors",
-              active ? "border-sage-600 bg-sage-500/25" : "border-sage-500/60 bg-sage-400/10 hover:bg-sage-400/25",
+              active ? "border-accent bg-accent/30" : "border-accent/60 bg-accent/10 hover:bg-accent/25",
             )}
             style={{
               left: `${x0 / 10}%`,
@@ -67,7 +67,7 @@ export function PageViewer({
         );
       })}
       {busy && (
-        <div className="absolute inset-0 bg-cream-50/70 grid place-items-center">
+        <div className="absolute inset-0 bg-bg/70 grid place-items-center">
           <Spinner />
         </div>
       )}

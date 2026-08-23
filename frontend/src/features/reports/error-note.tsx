@@ -14,7 +14,7 @@ export function errorMessage(error: unknown): string {
 
 export function ErrorNote({ error }: { error: unknown }) {
   return (
-    <p role="alert" className="rounded-2xl bg-bad-100 text-bad-700 px-4 py-3 text-sm font-medium">
+    <p role="alert" className="rounded-2xl bg-bad-soft text-bad px-4 py-3 text-sm font-medium">
       {errorMessage(error)}
     </p>
   );

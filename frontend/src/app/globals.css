@@ -1,63 +1,109 @@
 @import "tailwindcss";
 
+/* Dark mode is an explicit, persisted choice (next-themes puts .dark on <html>);
+   the OS preference is deliberately ignored - PLAN: the app decides its look. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 /*
- * Design tokens - PLAN.md section 1: soft sage-green + cream/warm-neutral
- * palette, rounded cards, pill rows; text contrast raised above the
- * reference (every text/background pair below clears WCAG AA).
+ * Semantic tokens. Components only use these (bg-surface, text-fg, text-muted,
+ * bg-accent ...), so both themes live here and nowhere else.
+ * Light: warm cream + sage, kept bright (no beige-on-cream); every text/surface
+ * pair clears WCAG AA. Dark: deep green-charcoal, sage accents lifted for
+ * contrast, cream text.
  */
-@theme {
-  --color-sage-50: #f3f7f1;
-  --color-sage-100: #e4ecdf;
-  --color-sage-200: #c9d9c0;
-  --color-sage-300: #a8c19b;
-  --color-sage-400: #87a879;
-  --color-sage-500: #6b8f5e;
-  --color-sage-600: #557347;
-  --color-sage-700: #455c3a;
-  --color-sage-800: #374a30;
-  --color-sage-900: #2b3a26;
+:root {
+  color-scheme: light;
+  --bg: #faf8f2;
+  --surface: #ffffff;
+  --surface-2: #f0eee6;
+  --border: #e3dfd2;
+  --fg: #1a2119;
+  --muted: #5b6756;
+  --accent: #4f7a45;
+  --accent-strong: #3b5f33;
+  --accent-soft: #e5efdf;
+  --accent-fg: #ffffff;
+  --warn: #9a4a07;
+  --warn-soft: #fdeedc;
+  --bad: #a3261b;
+  --bad-soft: #fde7e4;
+  --info: #1f5a86;
+  --info-soft: #e4eff8;
+  --ring: #6b9a5e;
+  --shadow: 0 1px 2px rgba(26, 33, 25, 0.05), 0 8px 24px -16px rgba(26, 33, 25, 0.18);
+}
 
-  --color-cream-50: #fcfaf5;
-  --color-cream-100: #f6f2e9;
-  --color-cream-200: #ece6d6;
-  --color-cream-300: #ddd4bf;
-
-  --color-ink-900: #1e2519;
-  --color-ink-700: #3a4536;
-  --color-ink-500: #58654f;
-
-  --color-warn-100: #fdf0e1;
-  --color-warn-700: #9a4a07;
-  --color-bad-100: #fde8e6;
-  --color-bad-700: #a3261b;
-  --color-info-100: #e6f0f7;
-  --color-info-700: #1f5a86;
-
-  --radius-card: 1.25rem;
-  --radius-tile: 1.5rem;
+.dark {
+  color-scheme: dark;
+  --bg: #111611;
+  --surface: #1a201a;
+  --surface-2: #232b23;
+  --border: #2f392f;
+  --fg: #eef1e8;
+  --muted: #a6b19f;
+  --accent: #8dbb7f;
+  --accent-strong: #b3d8a6;
+  --accent-soft: #26362a;
+  --accent-fg: #0f1a10;
+  --warn: #f2b76d;
+  --warn-soft: #3a2a14;
+  --bad: #f5a196;
+  --bad-soft: #3d1f1b;
+  --info: #8ec3ea;
+  --info-soft: #182a3a;
+  --ring: #a9d39b;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px -16px rgba(0, 0, 0, 0.6);
 }
 
 @theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-border: var(--border);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-fg: var(--accent-fg);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-bad: var(--bad);
+  --color-bad-soft: var(--bad-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-ring: var(--ring);
+
   --font-sans: var(--font-geist-sans), system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  --radius-card: 1.25rem;
+  --radius-tile: 1.5rem;
+  --shadow-card: var(--shadow);
 }
 
 html {
-  color-scheme: light;
+  background: var(--bg);
 }
 
 body {
-  background: var(--color-cream-50);
-  color: var(--color-ink-900);
+  background: var(--bg);
+  color: var(--fg);
   font-family: var(--font-sans);
   -webkit-tap-highlight-color: transparent;
+  transition: background-color 200ms ease, color 200ms ease;
 }
 
 /* large, visible focus for keyboard + low-vision users */
 :focus-visible {
-  outline: 3px solid var(--color-sage-500);
+  outline: 3px solid var(--ring);
   outline-offset: 2px;
   border-radius: 0.5rem;
+}
+
+::selection {
+  background: var(--accent-soft);
+  color: var(--fg);
 }
 
 @media (prefers-reduced-motion: reduce) {
