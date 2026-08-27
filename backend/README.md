@@ -6,8 +6,8 @@ DB stores what the contract guarantees, never an engine-specific shape.
 
 ## Configuration
 
-One global gitignored **`.env` at the repo root** is the single source of
-truth (`backend/.env` can override locally, optional):
+One gitignored **`backend/.env`** is the single source of truth (each
+component owns its env file: `frontend/.env.local`, `vlm/.env`, this one):
 
 - `APP_ENV` — `dev` (default) or `prod`, selects the database
 - `DB_URL` — prod branch, **direct** Neon endpoint (use for migrations)
@@ -78,8 +78,10 @@ cd backend
 docker compose up --build
 ```
 
-The root `.env` is injected at runtime (`env_file`) and excluded from the
-build context — secrets never enter the image. Linux containers don't need
+`backend/.env` is injected at runtime (`env_file`) and excluded from the
+build context — secrets never enter the image. Note the `~/.gemini/api_key`
+fallback does not exist inside the container, so `GEMINI_API_KEY` must be
+set in `backend/.env` for the Gemini engine to work under Docker. Linux containers don't need
 the loop shim.
 
 ## Migrations

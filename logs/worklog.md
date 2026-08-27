@@ -1069,3 +1069,26 @@ frontend checks (device-local only).
 - Playwright stays device-local: browsers in D:pps\playwright, specs in
   gitignored frontend/tests/; only the inert devDependency + config are in
   git.
+
+## 2026-08-27 - Docker image refreshed; env file moved to backend/.env
+
+**Env consistency:** the repo-root `.env` moved to `backend/.env` - every
+component now owns its env file (frontend/.env.local, vlm/.env, backend/.env).
+`app/config.py` reads only `backend/.env` (the two-file root+override chain is
+gone), compose's `env_file` is now `.env`, and all docstrings/READMEs updated.
+`GEMINI_API_KEY` added to backend/.env locally: the `~/.gemini/api_key`
+fallback does not exist inside a container, so Docker needs it in the env
+file (documented in backend/README.md).
+
+**Docker rebuilt + properly tested:** image was 5 commits stale (Neon Auth
+JWT, pdftext ingest, recovery sweep, CORS/page-image/DB_PREFER_IPV4 all
+missing). Rebuilt and verified with a new container smoke suite
+(`backend/tests/docker_smoke.py`, gitignored like the rest of tests/):
+starts the container itself via `docker compose run --service-ports` with
+the stub engine (zero Gemini spend), then over the published port: health
+(cold Neon connect from the Linux container - the IPv4 hook works there
+too), CORS preflight allow/refuse, 401 gate, real Neon Auth JWT, upload ->
+ingest -> stub extract -> items (Haemoglobin) -> page PNG with private
+cache, cross-user 404, `alembic current` as a one-off exec, and the default
+container env resolving dev + gemini engine + key present. 15/15; dev-DB
+rows and auth users cleaned up after.

@@ -65,7 +65,7 @@ def _load_prompt(version: str) -> str:
 
 
 def gemini_api_key() -> str:
-    """Env / root .env via settings, then ~/.gemini/api_key - the same order
+    """Env / backend/.env via settings, then ~/.gemini/api_key - the same order
     as the vlm runner, so one key setup serves both."""
     key = get_settings().gemini_api_key.strip()
     if not key:

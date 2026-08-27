@@ -1,4 +1,4 @@
-"""Alembic environment - reuses the app's settings (repo-root .env) and
+"""Alembic environment - reuses the app's settings (backend/.env) and
 metadata, so there is exactly one place URLs and models are defined.
 
 Uses a SYNC engine (psycopg works both ways). On Neon, prefer running

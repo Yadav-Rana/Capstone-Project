@@ -1,6 +1,7 @@
-"""Settings - read from the GLOBAL repo-root .env (single source of truth,
-gitignored), with backend/.env as an optional local override. Extra keys in
-the env file (e.g. GEMINI_API_KEY) are ignored here, not errors.
+"""Settings - read from backend/.env (single source of truth, gitignored).
+Every component owns its env file (frontend/.env.local, vlm/.env) - this is
+the backend's, and the ONLY one Docker injects (compose env_file). Extra
+keys in the env file are ignored here, not errors.
 
 APP_ENV picks the database: dev -> DB_URL_DEV (Neon pooled endpoint),
 prod -> DB_URL (Neon direct endpoint). Passwords live embedded in the URLs.
@@ -14,7 +15,6 @@ from urllib.parse import urlsplit
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
-REPO_ROOT = BACKEND_DIR.parent
 
 
 def derive_auth_url(db_url: str) -> str:
@@ -35,8 +35,7 @@ def derive_auth_url(db_url: str) -> str:
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
-        # later files override earlier ones
-        env_file=(REPO_ROOT / ".env", BACKEND_DIR / ".env"),
+        env_file=BACKEND_DIR / ".env",
         env_file_encoding="utf-8",
         extra="ignore",
     )
@@ -92,8 +91,8 @@ class Settings(BaseSettings):
         url = self.db_url if self.app_env == "prod" else (self.db_url_dev or self.db_url)
         if not url:
             raise RuntimeError(
-                "no database URL configured - set DB_URL / DB_URL_DEV in the "
-                "repo-root .env")
+                "no database URL configured - set DB_URL / DB_URL_DEV in "
+                "backend/.env")
         return url.replace("postgresql://", "postgresql+psycopg://", 1)
 
     @property

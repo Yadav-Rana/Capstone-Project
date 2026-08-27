@@ -1,5 +1,5 @@
 # Backend image - uv-managed, mirrors local dev exactly (same uv.lock).
-# Build/run via the root docker-compose.yml; secrets come from the root .env
+# Build/run via backend/docker-compose.yml; secrets come from backend/.env
 # at RUN time (env_file) and are never baked into the image.
 FROM ghcr.io/astral-sh/uv:python3.12-bookworm-slim
 
