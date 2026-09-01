@@ -1092,3 +1092,52 @@ ingest -> stub extract -> items (Haemoglobin) -> page PNG with private
 cache, cross-user 404, `alembic current` as a one-off exec, and the default
 container env resolving dev + gemini engine + key present. 15/15; dev-DB
 rows and auth users cleaned up after.
+
+## 2026-09-01 - Gemini key out of the URL; report page action panel; theme reveal
+
+**Security fix (found from the user's container log):** a Gemini 503 traceback
+printed the request URL, and the URL carried `?key=<api key>`. Both callers
+now send the key in the `x-goog-api-key` header (`backend/app/vlm/engines.py`,
+`vlm/gemini/run_bench.py`) - httpx/requests put the URL in every
+HTTPStatusError/HTTPError message, so the query string was a log leak by
+construction. The exposed key is being rotated by the owner (it also sat in
+this chat's transcript). Verified header auth with a quota-free `models.get`.
+The 503s themselves were Gemini "overloaded" - three retries with backoff
+(~2 min), then the page went `failed`, which the UI shows as "Couldn't read"
++ Try again. The running container needs `docker compose up --build` to pick
+up the fix.
+
+**Report page redesign (user: "ui looks very bad"):** the old page had two
+identical CTAs (banner + side card, both POST /extract), a page image sized
+to 3/5 of the width (~1500 px tall), and a right column that was empty or a
+lone spinner. Now: ONE action panel (`features/reports/read-panel.tsx`) that
+has real content in every page state - pending (what the read gives you +
+the button; "Read N pages with AI" when several are unread, since the API
+reads them together), reading (spinner + skeleton rows), failed (why + Try
+again), read (values list in a card, rows on surface-2). Layout is
+`1fr | 20-24rem` on desktop with the panel sticky and self-scrolling; the
+image is capped to the viewport height ("Fit to screen" / "Larger" toggle,
+CSS `min(100%, (100dvh - 9rem) * aspect)`); on phones the panel sits ABOVE
+the image until the page is read. "Needs reading: N pages" moved into the
+header as a warn badge (the local Playwright spec's text/role locators all
+still resolve: tabs, "Scanned", "Needs reading: 1 page", "Read this page
+with AI", "Read", item-row/item-box/page-viewer test ids).
+
+**Password show/hide:** `features/auth/password-field.tsx` - eye button
+inside the field, accessible name via sr-only text (NOT aria-label, so
+`getByLabel("Password")` keeps resolving to the input alone), 44 px target.
+
+**Theme switch animation (user request):** circular reveal from the click
+point using the View Transitions API - `startViewTransition` + a clip-path
+circle animated on `::view-transition-new(root)`; default cross-fade disabled
+in globals.css; a `theme-switching` class kills CSS transitions while the
+snapshots are taken (otherwise the new snapshot is captured mid-fade). The
+class is applied synchronously inside the transition callback (next-themes
+applies it in an effect - too late for the snapshot). Reduced-motion and
+browsers without the API get the plain swap.
+
+**Verification:** tsc + eslint clean; a local Playwright script
+(`frontend/tests/shot_redesign.mjs`, gitignored) signed up a throwaway user,
+uploaded a Kaggle scan (no AI read - zero quota), and screenshotted sign-in
+with the toggle, the report page light/dark/"Larger" and mobile - no console
+errors; test user + report deleted from the dev DB afterwards.

@@ -106,6 +106,27 @@ body {
   color: var(--fg);
 }
 
+/* Theme switch = circular reveal (components/theme-toggle.tsx drives the
+   clip-path on ::view-transition-new). The default cross-fade is turned off
+   so the two snapshots don't blend; the new one simply grows over the old. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-old(root) {
+  z-index: 1;
+}
+::view-transition-new(root) {
+  z-index: 2;
+}
+/* while the snapshots are captured, no element may still be mid-transition */
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+  transition: none !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
