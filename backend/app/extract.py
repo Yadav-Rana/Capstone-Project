@@ -224,6 +224,14 @@ async def _extract_page(session, page: Page, engine: Engine) -> None:
         page.status = "pending"  # provider knows better than our ledger
         await session.commit()
         raise
+    except FileNotFoundError as e:
+        # not an engine problem: the data dir is gone (container recreated
+        # without its volume). Re-uploading the same file rebuilds it.
+        log.error("page %s: image missing on disk (%s) - data dir lost? "
+                  "re-uploading the same file restores it", page.id, e.filename)
+        page.status = "failed"
+        await session.commit()
+        return
     except Exception:
         log.exception("engine %s failed on page %s", engine.name, page.id)
         page.status = "failed"

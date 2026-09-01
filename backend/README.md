@@ -84,6 +84,16 @@ fallback does not exist inside the container, so `GEMINI_API_KEY` must be
 set in `backend/.env` for the Gemini engine to work under Docker. Linux containers don't need
 the loop shim.
 
+Uploads and rendered page images live in the named volume `backend-data`
+(mounted at `/app/data`), so `docker compose up --build` and container
+recreates keep them; only `docker compose down -v` deletes them. After a code
+change, always `up --build` — a plain `up` reuses the old image.
+
+If the files are ever lost while the DB rows survive (a container run without
+the volume), the report shows "Couldn't read" and the log says *image missing
+on disk*. Re-uploading the same file restores it: the upload endpoint answers
+200 with the same report id and re-runs ingestion.
+
 ## Migrations
 
 ```powershell

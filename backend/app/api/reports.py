@@ -24,7 +24,7 @@ from ..ingest import ingest_report
 from ..models import Extraction, Page, Report
 from ..schemas import (ExtractQueued, ItemOut, PageItemsOut, ReportDetail,
                        ReportOut)
-from ..storage import MIME_SUFFIX, page_image_path, save_upload
+from ..storage import MIME_SUFFIX, page_image_path, save_upload, upload_path
 
 router = APIRouter(prefix="/reports", tags=["reports"])
 
@@ -50,17 +50,35 @@ async def upload_report(
         raise HTTPException(422, "empty file")
 
     sha256 = hashlib.sha256(data).hexdigest()
+    suffix = ALLOWED_MIME[file.content_type]
 
     # cache-by-hash: same user + same bytes = the existing report, no rework
     existing = await session.scalar(
         select(Report).where(Report.user_id == user_id,
-                             Report.sha256 == sha256))
+                             Report.sha256 == sha256)
+        .options(selectinload(Report.pages)))
     if existing is not None:
         response.status_code = 200
+        if _files_intact(existing, suffix):
+            return existing
+        # The row survived but its files did not (data dir lost - e.g. a
+        # container recreated without a volume, 2026-09-01). The user just
+        # handed us the bytes again, so rebuild: pages go (their PNGs and
+        # the extraction lineage hanging off them point at files that no
+        # longer exist), the upload is stored again and ingestion re-runs
+        # exactly like a fresh upload. Same report id, so links stay valid.
+        existing.pages.clear()  # delete-orphan cascade removes the rows
+        existing.status = "uploaded"
+        existing.page_count = None
+        existing.error = None
+        path = save_upload(sha256, suffix, data)
+        await session.commit()
+        await session.refresh(existing)
+        background.add_task(ingest_report, existing.id, path,
+                            file.content_type)
         return existing
 
-    suffix = ALLOWED_MIME[file.content_type]
-    upload_path = save_upload(sha256, suffix, data)
+    path = save_upload(sha256, suffix, data)
     report = Report(
         user_id=user_id,
         filename=file.filename or f"upload{suffix}",
@@ -72,9 +90,16 @@ async def upload_report(
     await session.commit()
     await session.refresh(report)
 
-    background.add_task(ingest_report, report.id, upload_path,
-                        file.content_type)
+    background.add_task(ingest_report, report.id, path, file.content_type)
     return report
+
+
+def _files_intact(report: Report, suffix: str) -> bool:
+    """True when the upload and every rendered page PNG are on disk."""
+    if not upload_path(report.sha256, suffix).exists():
+        return False
+    return all(page_image_path(str(report.id), p.page_index).exists()
+               for p in report.pages)
 
 
 @router.get("", response_model=list[ReportOut])

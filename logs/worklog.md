@@ -1141,3 +1141,30 @@ browsers without the API get the plain swap.
 uploaded a Kaggle scan (no AI read - zero quota), and screenshotted sign-in
 with the toggle, the report page light/dark/"Larger" and mobile - no console
 errors; test user + report deleted from the dev DB afterwards.
+
+## 2026-09-01 - Docker data volume; re-upload restores lost files
+
+**Bug (from the user's log after the rebuild):** `FileNotFoundError:
+/app/data/pages/<report>/0.png`. The container kept uploads and page PNGs in
+its own writable layer (DATA_DIR=/app/data, no volume), so recreating the
+container for the key fix wiped every file while the rows in Neon survived -
+"Read with AI" then failed on the file read, not on Gemini.
+
+**Fixes:** (1) `docker-compose.yml` mounts the named volume `backend-data`
+at `/app/data` - survives `up --build` and recreates, only `down -v` drops
+it. (2) `POST /reports` on a duplicate hash now checks the files are actually
+on disk; if not it clears the pages (delete-orphan cascade takes extractions
+and items with them - they pointed at files that no longer exist), stores the
+upload again and re-runs ingestion under the SAME report id, answering 200
+`uploaded`. So a user whose files vanished just uploads the same file again.
+(3) `extract.py` logs a missing page image as one clear error line with the
+recovery hint instead of a generic engine traceback. README documents both.
+
+**Verification:** local API suite 103/103; `docker_smoke.py` extended and
+green 22/22 - the new checks stop the container, start a second one and
+fetch the page image (volume works), then rm the page dir inside the volume,
+re-upload the same bytes (200, same id, status uploaded), wait for
+re-ingest and fetch the image again. Container rebuilt and running with the
+volume. Also confirmed during this session that Gemini's Flash tier itself
+was returning 503 "high demand" (3.7 and 3.5) even for a 5-token text
+prompt; only 3.1-flash-lite answered - not switched (unbenchmarked).

@@ -14,6 +14,12 @@ services:
     env_file: .env
     ports:
       - "8000:8000"
+    # uploads + rendered page PNGs (DATA_DIR = /app/data). A NAMED volume, so
+    # `up --build` / recreate keeps every user's files; only `down -v` drops
+    # them. Without this the files lived in the container's writable layer
+    # and vanished on the first rebuild while their DB rows survived.
+    volumes:
+      - backend-data:/app/data
     healthcheck:
       test: ["CMD", "uv", "run", "--no-sync", "python", "-c",
              "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=5)"]
@@ -22,3 +28,6 @@ services:
       retries: 3
       start_period: 15s
     restart: unless-stopped
+
+volumes:
+  backend-data:
