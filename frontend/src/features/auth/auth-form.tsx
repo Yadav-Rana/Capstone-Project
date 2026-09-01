@@ -7,6 +7,7 @@ import { strings } from "@/lib/strings";
 import { LogoMark } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { useReveal } from "@/lib/motion";
+import { PasswordField } from "./password-field";
 
 export type AuthState = { error: string } | null;
 type Action = (prev: AuthState, formData: FormData) => Promise<AuthState>;
@@ -19,6 +20,7 @@ export function AuthForm({ mode, action }: { mode: "sign-in" | "sign-up"; action
   const [state, formAction, pending] = useActionState(action, null);
   const reveal = useReveal<HTMLFormElement>(mode);
   const signUp = mode === "sign-up";
+  const passwordId = `${mode}-password`;
   return (
     <main className="min-h-dvh flex items-center justify-center p-6">
       <ThemeToggle className="fixed top-3 right-3" />
@@ -40,11 +42,11 @@ export function AuthForm({ mode, action }: { mode: "sign-in" | "sign-up"; action
           {/* suppressHydrationWarning: password managers / mail extensions decorate these inputs before React hydrates (seen: data-temp-mail-org) */}
           <input name="email" type="email" autoComplete="email" required inputMode="email" className={field} suppressHydrationWarning />
         </label>
-        <label className="flex flex-col gap-1 text-sm font-semibold">
-          {strings.auth.password}
-          <input
+        <div className="flex flex-col gap-1 text-sm font-semibold">
+          <label htmlFor={passwordId}>{strings.auth.password}</label>
+          <PasswordField
+            id={passwordId}
             name="password"
-            type="password"
             autoComplete={signUp ? "new-password" : "current-password"}
             required
             minLength={8}
@@ -52,7 +54,7 @@ export function AuthForm({ mode, action }: { mode: "sign-in" | "sign-up"; action
             suppressHydrationWarning
           />
           {signUp && <span className="text-xs font-normal text-muted">{strings.auth.passwordHint}</span>}
-        </label>
+        </div>
 
         {state?.error && (
           <p role="alert" className="rounded-2xl bg-bad-soft text-bad px-4 py-3 text-sm font-medium">

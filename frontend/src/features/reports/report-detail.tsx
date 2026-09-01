@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowLeft, Sparkles } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { ArrowLeft, Maximize2, Minimize2 } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Spinner } from "@/components/ui/spinner";
 import { ApiError } from "@/lib/api/client";
@@ -13,8 +13,8 @@ import { formatBytes, formatDate } from "@/lib/format";
 import { strings } from "@/lib/strings";
 import { cn } from "@/lib/cn";
 import { ErrorNote, errorMessage } from "./error-note";
-import { ItemsList } from "./items-list";
 import { PageViewer } from "./page-viewer";
+import { ReadPanel } from "./read-panel";
 import { PageStatusPill, ReportStatusPill } from "./status-pill";
 
 function PageTabs({
@@ -62,10 +62,13 @@ export function ReportDetail({ id }: { id: string }) {
   const extract = useExtract(id);
   const [selected, setSelected] = useState(0);
   const [active, setActive] = useState<number | null>(null);
-  // transient notices ("Reading 2 pages…") only show while a page is busy
-  const [notice, setNotice] = useState<{ text: string; transient: boolean } | null>(null);
+  // desktop: cap the page image to the viewport height ("fit") or let it
+  // take the full column ("larger") for reading fine print
+  const [fit, setFit] = useState(true);
+  // only notices that need a human's attention (errors, "nothing to read");
+  // progress is shown by the panel's reading state, not by text here
+  const [notice, setNotice] = useState<string | null>(null);
   const busy = report.data?.pages.some((p) => p.status === "extracting") ?? false;
-  const shownNotice = notice && (!notice.transient || busy) ? notice.text : null;
 
   if (report.isPending) return <Spinner label="Loading report…" />;
   if (report.error) return <ErrorNote error={report.error} />;
@@ -74,18 +77,19 @@ export function ReportDetail({ id }: { id: string }) {
   const page = pages.find((p) => p.page_index === selected) ?? pages[0];
   const pageItems: PageItems | undefined = items.data?.find((p) => p.page_index === page?.page_index);
   const eligible = eligiblePages(r);
+  const aspect = page?.width && page?.height ? page.width / page.height : 3 / 4;
 
   async function runExtract() {
     setNotice(null);
     try {
       const res = await extract.mutateAsync();
       if (res.queued_pages > 0) setPollUntil(Date.now() + 120_000);
-      setNotice({ text: strings.detail.queued(res.queued_pages), transient: res.queued_pages > 0 });
+      else setNotice(strings.detail.queued(0));
     } catch (e) {
       if (e instanceof ApiError && e.status === 409 && e.detail.includes("re-queued")) {
-        setNotice({ text: strings.detail.stalled, transient: false });
+        setNotice(strings.detail.stalled);
       } else {
-        setNotice({ text: errorMessage(e), transient: false });
+        setNotice(errorMessage(e));
       }
     }
   }
@@ -96,8 +100,8 @@ export function ReportDetail({ id }: { id: string }) {
         <ArrowLeft className="size-4" aria-hidden /> {strings.reports.back}
       </Link>
 
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
+      <header className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <div className="min-w-0 flex-1">
           <h1 className="text-2xl font-bold break-words">{r.filename}</h1>
           <p className="text-sm text-muted">
             {formatDate(r.created_at)}
@@ -105,7 +109,14 @@ export function ReportDetail({ id }: { id: string }) {
             {` · ${formatBytes(r.byte_size)}`}
           </p>
         </div>
-        <ReportStatusPill status={r.status} />
+        <div className="flex items-center gap-2">
+          {eligible > 0 && (
+            <Badge tone="warn">
+              {strings.status.page.pending}: {strings.reports.pages(eligible)}
+            </Badge>
+          )}
+          <ReportStatusPill status={r.status} />
+        </div>
       </header>
 
       {(r.status === "uploaded" || r.status === "processing") && (
@@ -122,29 +133,27 @@ export function ReportDetail({ id }: { id: string }) {
       )}
 
       {r.status === "done" && page && (
-        <>
-          {eligible > 0 && (
-            <Card className="p-4 flex flex-wrap items-center justify-between gap-3 bg-accent-soft/50 border-accent/30">
-              <p className="font-medium">{strings.status.page.pending}: {strings.reports.pages(eligible)}</p>
-              <Button onClick={runExtract} disabled={extract.isPending || busy} data-testid="extract-button">
-                <Sparkles className="size-5" aria-hidden /> {strings.detail.readAll(eligible)}
-              </Button>
-            </Card>
-          )}
-          {shownNotice && (
-            <p role="status" className="text-sm font-medium text-fg/80">
-              {shownNotice}
-            </p>
-          )}
-
-          <PageTabs pages={pages} selected={page.page_index} onSelect={(i) => { setSelected(i); setActive(null); }} />
-
-          <div className="grid gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] items-start">
-            <div className="flex flex-col gap-2">
+        <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(20rem,24rem)] items-start">
+          <section className="min-w-0 flex flex-col gap-3" aria-label={strings.detail.page(page.page_index)}>
+            <PageTabs pages={pages} selected={page.page_index} onSelect={(i) => { setSelected(i); setActive(null); }} />
+            <div className="flex items-center justify-between gap-2 min-h-11">
               <div className="flex items-center gap-2 text-sm text-muted">
                 <span>{strings.detail.kind[page.kind] ?? page.kind}</span>
                 <PageStatusPill status={page.status} />
               </div>
+              <button
+                type="button"
+                onClick={() => setFit((f) => !f)}
+                className="hidden lg:inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-sm font-semibold text-fg/80 hover:bg-surface-2"
+              >
+                {fit ? <Maximize2 className="size-4" aria-hidden /> : <Minimize2 className="size-4" aria-hidden />}
+                {fit ? strings.detail.larger : strings.detail.fit}
+              </button>
+            </div>
+            <div
+              className={cn("w-full", fit && "lg:w-[min(100%,calc((100dvh_-_9rem)*var(--ar)))]")}
+              style={{ "--ar": aspect.toFixed(4) } as React.CSSProperties}
+            >
               <PageViewer
                 reportId={r.id}
                 page={page}
@@ -154,33 +163,31 @@ export function ReportDetail({ id }: { id: string }) {
                 busy={page.status === "extracting"}
               />
             </div>
+          </section>
 
-            <div className="lg:sticky lg:top-20">
-              {page.status === "extracting" && <Spinner label={strings.detail.extracting} />}
-              {page.status === "failed" && (
-                <Card className="p-4 flex flex-col gap-3">
-                  <p className="text-bad font-medium">{strings.detail.pageFailed}</p>
-                  <Button variant="secondary" onClick={runExtract} disabled={extract.isPending}>
-                    {strings.detail.tryAgain}
-                  </Button>
-                </Card>
-              )}
-              {page.status === "pending" && page.kind === "scanned" && (
-                <Card className="p-4 flex flex-col gap-3">
-                  <p className="text-fg/80">{strings.status.page.pending}</p>
-                  <Button onClick={runExtract} disabled={extract.isPending || busy}>
-                    <Sparkles className="size-5" aria-hidden /> {strings.detail.readWithAi}
-                  </Button>
-                </Card>
-              )}
-              {items.error && <ErrorNote error={items.error} />}
-              {page.status === "extracted" && pageItems && (
-                <ItemsList page={pageItems} activeIndex={active} onActivate={setActive} />
-              )}
-              {page.status === "extracted" && !pageItems && items.isPending && <Spinner />}
-            </div>
-          </div>
-        </>
+          {/* on phones the next step sits above the tall image until the
+              page is read; once read, values follow the image naturally */}
+          <aside
+            className={cn(
+              "min-w-0 lg:sticky lg:top-20 lg:max-h-[calc(100dvh-6rem)] lg:overflow-y-auto",
+              page.status !== "extracted" && "order-first lg:order-none",
+            )}
+          >
+            <ReadPanel
+              page={page}
+              pageItems={pageItems}
+              itemsError={items.error}
+              itemsPending={items.isPending}
+              eligible={eligible}
+              busy={busy}
+              extractPending={extract.isPending}
+              onExtract={runExtract}
+              notice={notice}
+              activeIndex={active}
+              onActivate={setActive}
+            />
+          </aside>
+        </div>
       )}
     </div>
   );

@@ -79,6 +79,24 @@ export const strings = {
     disclaimer:
       "This shows what the report says, as printed. It is not a diagnosis - discuss results with your doctor.",
     stalled: "Reading had stalled and was restarted. Please wait, then try again.",
+    loadingValues: "Loading values…",
+    fit: "Fit to screen",
+    larger: "Larger",
+    panel: {
+      pendingTitle: "Values not read yet",
+      pendingLead: "AI reads the values printed on this page and shows where each one came from.",
+      pendingBullets: [
+        "Every value exactly as printed",
+        "Tap a value to see it on the page",
+        "Compared with the range the lab printed",
+      ],
+      pendingTime: "Usually under a minute.",
+      multi: (n: number) => `All ${n} unread pages are read together.`,
+      readingTitle: "Reading this page…",
+      readingLead: "Finding the values and where they sit on the page. Usually under a minute.",
+      failedLead: "The AI service was busy or the image was unclear. Trying again usually works.",
+      digitalPending: "Nothing to read here - values on this page come from its text layer.",
+    },
   },
   auth: {
     signIn: "Sign in",
@@ -91,6 +109,8 @@ export const strings = {
     noAccount: "New here?",
     signOut: "Sign out",
     working: "Please wait…",
+    showPassword: "Show password",
+    hidePassword: "Hide password",
   },
   theme: { toDark: "Switch to dark mode", toLight: "Switch to light mode" },
   errors: {

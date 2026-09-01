@@ -42,7 +42,7 @@ function ItemRow({
       onMouseLeave={() => onActivate(null)}
       className={cn(
         "rounded-2xl border px-4 py-3 transition-colors",
-        active ? "border-accent bg-accent-soft/50" : "border-border bg-surface",
+        active ? "border-accent bg-accent-soft/50" : "border-transparent bg-surface-2/60",
       )}
       data-testid="item-row"
     >
