@@ -101,13 +101,17 @@ def select_pages(n: int) -> list[dict]:
     return [rows[i * len(rows) // n] for i in range(n)]
 
 
-def post_with_retry(url: str, payload: dict, attempts: int = 4) -> requests.Response:
+def post_with_retry(url: str, payload: dict, key: str,
+                    attempts: int = 4) -> requests.Response:
     """429s are expected on the free tier - honor Retry-After; 5xx get a
-    fixed backoff. 4xx other than 429 are real errors and raise at once."""
+    fixed backoff. 4xx other than 429 are real errors and raise at once.
+    The key goes in the x-goog-api-key header, never the URL: requests puts
+    the URL in every HTTPError message and those get printed."""
     last: Exception | None = None
     for attempt in range(1, attempts + 1):
         try:
-            resp = requests.post(url, json=payload, timeout=300)
+            resp = requests.post(url, json=payload, timeout=300,
+                                 headers={"x-goog-api-key": key})
             if resp.status_code == 429 or resp.status_code >= 500:
                 wait = int(resp.headers.get("Retry-After", 0)) or 30
                 if attempt < attempts:
@@ -162,7 +166,7 @@ def run_page(entry: dict, prompt: str, args: argparse.Namespace, key: str) -> di
         },
     }
     t0 = time.time()
-    resp = post_with_retry(f"{API_URL.format(model=args.model)}?key={key}", payload)
+    resp = post_with_retry(API_URL.format(model=args.model), payload, key)
     elapsed = time.time() - t0
     body = resp.json()
     # Thinking models may interleave thought parts - keep only answer text.

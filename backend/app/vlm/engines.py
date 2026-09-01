@@ -73,8 +73,8 @@ def gemini_api_key() -> str:
         if key_file.exists():
             key = key_file.read_text(encoding="utf-8").strip()
     if not key:
-        raise RuntimeError("no Gemini API key: set GEMINI_API_KEY in the root "
-                           ".env or write it to ~/.gemini/api_key")
+        raise RuntimeError("no Gemini API key: set GEMINI_API_KEY in "
+                           "backend/.env or write it to ~/.gemini/api_key")
     return key
 
 
@@ -92,11 +92,15 @@ class GeminiEngine:
     async def _post(self, client: httpx.AsyncClient, payload: dict,
                     attempts: int = 3) -> httpx.Response:
         """5xx and per-minute 429s retry with backoff; a per-DAY 429 raises
-        QuotaExhaustedError immediately - at 20 RPD, waiting won't help."""
+        QuotaExhaustedError immediately - at 20 RPD, waiting won't help.
+
+        The key travels in the x-goog-api-key HEADER, never the query string:
+        httpx puts the URL in every HTTPStatusError message, and that message
+        lands in the logs (seen 2026-09-01: a 503 traceback printed the key)."""
         for attempt in range(1, attempts + 1):
             resp = await client.post(
                 GEMINI_URL.format(model=self.model_id),
-                params={"key": gemini_api_key()},
+                headers={"x-goog-api-key": gemini_api_key()},
                 json=payload, timeout=300)
             if resp.status_code == 429 and "PerDay" in resp.text:
                 raise QuotaExhaustedError(
