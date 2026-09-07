@@ -1168,3 +1168,36 @@ re-ingest and fetch the image again. Container rebuilt and running with the
 volume. Also confirmed during this session that Gemini's Flash tier itself
 was returning 503 "high demand" (3.7 and 3.5) even for a 5-token text
 prompt; only 3.1-flash-lite answered - not switched (unbenchmarked).
+
+## 2026-09-07 - Prediction & precaution layer planned; synopsis docx updated
+
+**Decision (owner):** the project adds a prediction layer on top of
+tracking/recording - graded, non-diagnostic precautions for a small set of
+conditions only: blood sugar (type 2 diabetes risk), blood pressure, common
+heart-disease risk. Plan recorded as PLAN.md section 7; the section 1 "no
+disease-risk framing" rule is narrowed (separated, banded precaution layer
+allowed; still no health scores, still no diagnosis).
+
+**Design:** two tiers behind one PredictionEngine interface, contract-first
+like extraction. Tier 1 (core): published risk scores as pure unit-tested
+functions - FINDRISC, WHO CVD risk charts 2019 - plus BP banding and a
+least-squares trend flag toward the printed-range boundary; verified against
+each score's published worked examples. Tier 2 (extended): scikit-learn
+logistic regression on public datasets (Pima diabetes, UCI heart) with
+AUROC + calibration reported. Inputs: user-confirmed values + optional
+profile + logged vitals; never unverified extractions. Storage: append-only
+risk_assessments rows (inputs snapshot, model id+version, score, band).
+UI: three bands only (no action / worth watching / discuss with your
+doctor), values that drove it, disclaimer. Builds after verify-and-correct
+and LOINC/trends. Migraine/thyroid/anaemia = future scope.
+
+**Synopsis docx** (D:\NOTES\MCA 3\capstone\...) updated in place via
+python-docx (backup kept in session scratchpad): new section 5.5 Prediction
+and Precaution Layer (old 5.5/5.6 renumbered 5.6/5.7); threaded through
+abstract, keywords, 1.1, 2.2, problem statement, objectives, 5.2 outputs,
+5.3 principles, deliverable scope, novelty (now five contributions), tech
+stack table, week plan, 6.4 testing, outcomes, limitations, future scope,
+conclusions. References added alphabetically with hyperlinks: Lindström &
+Tuomilehto 2003 (FINDRISC), WHO CVD Risk Chart Working Group 2019,
+Pedregosa et al. 2011 (scikit-learn). Index page numbers left as-is - Word
+repaginates; owner should refresh them before submission.

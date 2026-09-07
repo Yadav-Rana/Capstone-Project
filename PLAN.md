@@ -8,7 +8,7 @@
 - **Mobile-first PWA**, but desktop is a first-class citizen — web layout is the *expanded* version of mobile (multi-column dashboard), not a stretched phone screen.
 - **Visual reference:** [Dribbble health-dashboard concept](https://cdn.dribbble.com/userupload/45620195/file/372504ac7a9c68e2ffe580a5c292b8eb.png?resize=2048x1536&vertical=center) — soft sage-green + cream/warm-neutral palette, rounded cards, pill-shaped metric rows with icon + value + sparkline, calendar strip for history. Keep the palette and card structure; alter freely as we go.
 - **Deviations from the reference (deliberate, for our audience & safety):**
-  - No "health score" / "disease risk" style framing — that reference pattern implies diagnosis; we never do that.
+  - No "health score" / "disease risk" style framing — that reference pattern implies diagnosis; we never do that. *(2026-09-07: narrowed, not dropped — a separated, banded precaution layer is now planned, see §7. Still no health-score gamification, still no diagnosis.)*
   - Fewer items per screen, larger touch targets, icon + audio support everywhere (low-literacy users).
   - Bump text contrast above the reference's beige-on-cream (WCAG AA minimum).
 - **Button-first UI, not chat** (decided): 4 big home actions — Upload report / Speak to log / My trends / For the doctor. Guided question chips instead of a free-text box.
@@ -65,6 +65,19 @@
 5. **`frontend/`** — Next.js TS PWA scaffold, talking to backend — ✅ first slice live 2026-08-22 (auth, upload, report viewer with evidence boxes; browser E2E on mobile + desktop)
 6. README — pending
 - HF account: ✅ ZeroGPU eligibility confirmed (2026-08-04) — VLM host is available from day one
+
+## 7. Prediction & Precaution Layer (added 2026-09-07)
+
+Tracking/recording now feeds a prediction layer: graded, non-diagnostic **precautions** for a deliberately small set of conditions — blood sugar (type 2 diabetes risk), blood pressure, common heart-disease risk. Not all diseases; only where a validated public model + our data exist.
+
+- **Two tiers behind one `PredictionEngine` interface** (mirrors the extraction-engine pattern: contract-first, versioned output):
+  - **Tier 1 — deterministic (core scope):** published risk scores as pure, unit-tested functions — FINDRISC (diabetes; Lindström & Tuomilehto 2003), WHO CVD risk charts 2019 (heart; South-Asia tables), BP banding of logged vitals — plus a least-squares trend projection that flags a value drifting toward the edge of its printed range (needs ≥3 points). Verified against each score's published worked examples.
+  - **Tier 2 — learned (extended scope):** scikit-learn logistic regression trained on public datasets (Pima diabetes, UCI heart); interpretable coefficients surfaced as "what drives this"; AUROC + calibration reported honestly.
+- **Inputs:** user-confirmed lab values only (LOINC-normalised record) + a short optional profile (age, sex, height/weight, smoking) + vitals from the voice/manual logging slice. Never predicts from unverified extractions.
+- **Storage:** append-only `risk_assessments` table (user, condition, model id+version, inputs snapshot, score, band, created_at) — every precaution ever shown is auditable.
+- **API/UI:** `GET /predictions`; recompute when new confirmed values land. UI = one precaution card per condition on Trends: three bands only (*no action suggested / worth watching / discuss with your doctor*) + the values that drove it + glossary precaution text + disclaimer. Never a probability, never "you have X".
+- **Order:** after verify-and-correct + LOINC/trends land — it consumes confirmed longitudinal data. Migraine / thyroid / anaemia etc. = future scope (needs the symptom diary), not committed.
+- Synopsis docx updated 2026-09-07 (new §5.5; objectives, stack, week plan, outcomes, limitations, conclusions; refs added: Lindström & Tuomilehto 2003, WHO CVD Risk Chart Working Group 2019, Pedregosa et al. 2011).
 
 ## Open items
 
