@@ -13,8 +13,8 @@ import { ThemeToggle } from "./theme-toggle";
 const tabs = [
   { href: "/", label: strings.nav.home, icon: Home },
   { href: "/reports", label: strings.nav.reports, icon: FileText },
-  { href: "/speak", label: strings.nav.speak, icon: Mic, soon: true },
-  { href: "/trends", label: strings.nav.trends, icon: LineChart, soon: true },
+  { href: "/speak", label: strings.nav.speak, icon: Mic },
+  { href: "/trends", label: strings.nav.trends, icon: LineChart },
   { href: "/doctor", label: strings.nav.doctor, icon: Stethoscope, soon: true },
 ];
 

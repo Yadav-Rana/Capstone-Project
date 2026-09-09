@@ -13,6 +13,7 @@ import { formatBytes, formatDate } from "@/lib/format";
 import { strings } from "@/lib/strings";
 import { cn } from "@/lib/cn";
 import { ErrorNote, errorMessage } from "./error-note";
+import { PrecautionsSection } from "@/features/predictions/precautions-section";
 import { PageViewer } from "./page-viewer";
 import { ReadPanel } from "./read-panel";
 import { PageStatusPill, ReportStatusPill } from "./status-pill";
@@ -189,6 +190,9 @@ export function ReportDetail({ id }: { id: string }) {
           </aside>
         </div>
       )}
+
+      {/* once anything was read, show what the accumulated record implies */}
+      {r.status === "done" && pages.some((p) => p.status === "extracted") && <PrecautionsSection />}
     </div>
   );
 }

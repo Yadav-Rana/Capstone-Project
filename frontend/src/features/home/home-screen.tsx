@@ -26,8 +26,8 @@ export function HomeScreen() {
 
       <section ref={tiles} className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label={strings.home.prompt}>
         <ActionTile href="/reports/upload" icon={Upload} {...strings.home.upload} />
-        <ActionTile href="/speak" icon={Mic} {...strings.home.speak} soon />
-        <ActionTile href="/trends" icon={LineChart} {...strings.home.trends} soon />
+        <ActionTile href="/speak" icon={Mic} {...strings.home.speak} />
+        <ActionTile href="/trends" icon={LineChart} {...strings.home.trends} />
         <ActionTile href="/doctor" icon={Stethoscope} {...strings.home.doctor} soon />
       </section>
 

@@ -49,6 +49,76 @@ export interface Item {
   loinc_code: string | null;
 }
 
+// -- prediction & precaution layer + vitals ---------------------------------
+
+export interface Profile {
+  birth_year: number | null;
+  sex: "male" | "female" | null;
+  height_cm: number | null;
+  weight_kg: number | null;
+  waist_cm: number | null;
+  smoker: boolean | null;
+  diabetes: boolean | null;
+  bp_medication: boolean | null;
+  high_glucose_history: boolean | null;
+  physical_activity: boolean | null;
+  vegetables_daily: boolean | null;
+  family_diabetes: "none" | "second_degree" | "first_degree" | null;
+  updated_at?: string | null;
+}
+
+export type Band = "no_action" | "watch" | "discuss";
+
+export interface Prediction {
+  condition: "blood_sugar" | "heart" | "blood_pressure";
+  status: "computed" | "insufficient" | "not_applicable";
+  band: Band | null;
+  model_id: string;
+  model_version: string;
+  drivers: Array<{ name: string; value: string | number; at?: string; latest?: number }>;
+  missing: string[];
+  computed_at: string;
+}
+
+export type VitalKind = "bp" | "glucose" | "weight" | "pulse";
+
+export interface Vital {
+  id: string;
+  kind: VitalKind;
+  value: number;
+  value2: number | null; // BP diastolic
+  unit: string | null;
+  source: "manual" | "voice";
+  note: string | null;
+  measured_at: string;
+}
+
+export interface VitalIn {
+  kind: VitalKind;
+  value: number;
+  value2?: number | null;
+  unit?: string | null;
+  source?: "manual" | "voice";
+  note?: string | null;
+  measured_at?: string;
+}
+
+export interface VoiceCandidate {
+  kind: VitalKind;
+  value: number;
+  value2: number | null;
+  unit: string;
+  matched: string;
+}
+
+export interface VoiceParse {
+  transcript: string;
+  language: string;
+  engine: string;
+  model_id: string;
+  candidates: VoiceCandidate[];
+}
+
 export interface PageItems {
   page_id: string;
   page_index: number;
