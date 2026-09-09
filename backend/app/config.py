@@ -76,6 +76,15 @@ class Settings(BaseSettings):
     # browser origins allowed to call the API directly (the Next.js dev
     # server by default; the Vercel URL at deploy time). Comma-separated.
     cors_origins: str = "http://localhost:3000,http://127.0.0.1:3000"
+    # prediction layer (PLAN.md section 7). One engine today; the learned
+    # tier (extended scope) adds a "learned" literal the way stub did.
+    prediction_engine: Literal["deterministic"] = "deterministic"
+    # ASR for the voice slice. "whisper" = local faster-whisper on CPU (the
+    # demo path while the Bhashini ULCA key is pending, 2026-09-09);
+    # "stub" echoes uploaded text files back as the transcript for tests.
+    asr_engine: Literal["whisper", "stub"] = "whisper"
+    whisper_model: str = "small"    # ~460 MB download, cached in DATA_DIR
+    whisper_compute: str = "int8"   # CPU-friendly quantization
     # resolve an IPv4 address for the DB host at every connect (app/db.py).
     # On networks with a broken IPv6 path, libpq tries the AAAA record first
     # and stalls ~45 s per connection before falling back; forcing the A

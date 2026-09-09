@@ -18,6 +18,7 @@ dependencies = [
     "jsonschema>=4.23",
     "tzdata>=2024.1",
     "pyjwt[crypto]>=2.9",
+    "faster-whisper>=1.2.1",
 ]
 
 [tool.uv]

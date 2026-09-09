@@ -21,13 +21,13 @@ that is both the audit story (thesis) and what makes re-running engines safe.
 """
 
 import uuid
-from datetime import date
+from datetime import date, datetime
 
 # sqlalchemy's text() is aliased: Page.text (the column) would shadow it
 # inside class bodies otherwise.
-from sqlalchemy import (BigInteger, Boolean, CheckConstraint, Date, Float,
-                        ForeignKey, Index, Integer, String, Text,
-                        UniqueConstraint)
+from sqlalchemy import (BigInteger, Boolean, CheckConstraint, Date, DateTime,
+                        Float, ForeignKey, Index, Integer, String, Text,
+                        UniqueConstraint, func)
 from sqlalchemy import text as sql
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -161,6 +161,91 @@ class ExtractedItem(Base):
         UniqueConstraint("extraction_id", "item_index"),
         CheckConstraint(
             "kind in ('lab_test','medication','vital','note')", name="kind"),
+    )
+
+
+class HealthProfile(TimestampMixin, Base):
+    """One optional questionnaire row per user - the profile inputs the
+    prediction layer needs (FINDRISC items, WHO CVD covariates). Every
+    field is nullable: the engine reports what is missing instead of
+    guessing, and cards stay honest about their inputs."""
+    __tablename__ = "health_profiles"
+
+    user_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    birth_year: Mapped[int | None] = mapped_column(Integer)
+    sex: Mapped[str | None] = mapped_column(String(8))       # male | female
+    height_cm: Mapped[float | None] = mapped_column(Float)
+    weight_kg: Mapped[float | None] = mapped_column(Float)
+    waist_cm: Mapped[float | None] = mapped_column(Float)
+    smoker: Mapped[bool | None] = mapped_column(Boolean)
+    diabetes: Mapped[bool | None] = mapped_column(Boolean)   # diagnosed
+    bp_medication: Mapped[bool | None] = mapped_column(Boolean)
+    high_glucose_history: Mapped[bool | None] = mapped_column(Boolean)
+    physical_activity: Mapped[bool | None] = mapped_column(Boolean)  # >=30 min/day
+    vegetables_daily: Mapped[bool | None] = mapped_column(Boolean)
+    # none | second_degree | first_degree (FINDRISC family-history item)
+    family_diabetes: Mapped[str | None] = mapped_column(String(16))
+
+    __table_args__ = (
+        CheckConstraint("sex in ('male','female')", name="sex"),
+        CheckConstraint(
+            "family_diabetes in ('none','second_degree','first_degree')",
+            name="family_diabetes"),
+    )
+
+
+class VitalLog(TimestampMixin, Base):
+    """One user-logged vital (manual form or the voice slice). BP uses
+    value/value2 as systolic/diastolic; everything else uses value alone."""
+    __tablename__ = "vitals_logs"
+
+    id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), primary_key=True,
+        server_default=sql("gen_random_uuid()"))
+    user_id: Mapped[str] = mapped_column(String(64), index=True)
+    kind: Mapped[str] = mapped_column(String(16))  # bp | glucose | weight | pulse
+    value: Mapped[float] = mapped_column(Float)
+    value2: Mapped[float | None] = mapped_column(Float)  # BP diastolic
+    unit: Mapped[str | None] = mapped_column(String(16))
+    source: Mapped[str] = mapped_column(String(8))       # manual | voice
+    note: Mapped[str | None] = mapped_column(Text)       # voice: the transcript
+    measured_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now())
+
+    __table_args__ = (
+        CheckConstraint("kind in ('bp','glucose','weight','pulse')",
+                        name="kind"),
+        CheckConstraint("source in ('manual','voice')", name="source"),
+    )
+
+
+class RiskAssessment(TimestampMixin, Base):
+    """One precaution the engine computed - append-only, like extraction
+    lineage: every band ever shown is auditable with the exact inputs and
+    model version that produced it. New rows are added only when the
+    inputs or band changed; the newest row per condition wins at read
+    time (PLAN.md section 7)."""
+    __tablename__ = "risk_assessments"
+
+    id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), primary_key=True,
+        server_default=sql("gen_random_uuid()"))
+    user_id: Mapped[str] = mapped_column(String(64), index=True)
+    condition: Mapped[str] = mapped_column(String(32))  # blood_sugar | heart | blood_pressure
+    engine: Mapped[str] = mapped_column(String(32))     # deterministic | learned
+    model_id: Mapped[str] = mapped_column(String(64))   # findrisc | who-cvd-2019-lab | ...
+    model_version: Mapped[str] = mapped_column(String(32))
+    status: Mapped[str] = mapped_column(String(16))     # computed | insufficient | not_applicable
+    band: Mapped[str | None] = mapped_column(String(16))  # no_action | watch | discuss
+    inputs: Mapped[dict] = mapped_column(JSONB)         # exact input snapshot
+    detail: Mapped[dict | None] = mapped_column(JSONB)  # scores, trend, drivers
+
+    __table_args__ = (
+        Index("ix_risk_assessments_read", "user_id", "condition",
+              "created_at"),
+        CheckConstraint(
+            "band is null or band in ('no_action','watch','discuss')",
+            name="band"),
     )
 
 

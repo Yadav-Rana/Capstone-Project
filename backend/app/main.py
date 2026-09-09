@@ -12,7 +12,9 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 
 from . import recovery
+from .api.predictions import router as predictions_router
 from .api.reports import router as reports_router
+from .api.vitals import router as vitals_router
 from .config import get_settings
 from .db import engine
 
@@ -57,6 +59,8 @@ app.add_middleware(
 )
 
 app.include_router(reports_router)
+app.include_router(predictions_router)
+app.include_router(vitals_router)
 
 
 @app.get("/health")

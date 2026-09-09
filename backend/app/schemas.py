@@ -2,8 +2,9 @@
 
 import uuid
 from datetime import datetime
+from typing import Literal
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class PageOut(BaseModel):
@@ -67,3 +68,82 @@ class PageItemsOut(BaseModel):
     cached: bool             # served from cache-by-hash, no model call
     extracted_at: datetime
     items: list[ItemOut]
+
+
+# -- prediction & precaution layer (PLAN.md section 7) -----------------------
+
+class ProfileIn(BaseModel):
+    """Health-profile upsert. Everything optional - the engine reports
+    missing inputs per card instead of forcing a complete form."""
+    birth_year: int | None = Field(None, ge=1900, le=2030)
+    sex: Literal["male", "female"] | None = None
+    height_cm: float | None = Field(None, gt=50, lt=260)
+    weight_kg: float | None = Field(None, gt=10, lt=400)
+    waist_cm: float | None = Field(None, gt=30, lt=250)
+    smoker: bool | None = None
+    diabetes: bool | None = None
+    bp_medication: bool | None = None
+    high_glucose_history: bool | None = None
+    physical_activity: bool | None = None
+    vegetables_daily: bool | None = None
+    family_diabetes: Literal["none", "second_degree", "first_degree"] | None = None
+
+
+class ProfileOut(ProfileIn):
+    model_config = ConfigDict(from_attributes=True)
+
+    updated_at: datetime | None = None
+
+
+class PredictionOut(BaseModel):
+    """One precaution card. Bands only - the raw score/probability stays
+    in the audit row and is never serialized here."""
+    condition: str           # blood_sugar | heart | blood_pressure
+    status: str              # computed | insufficient | not_applicable
+    band: str | None         # no_action | watch | discuss
+    model_id: str
+    model_version: str
+    drivers: list[dict]      # {name, value, ...} rows the card shows
+    missing: list[str]       # machine keys the frontend maps to strings
+    computed_at: datetime
+
+
+class VitalIn(BaseModel):
+    kind: Literal["bp", "glucose", "weight", "pulse"]
+    value: float = Field(gt=0)
+    value2: float | None = Field(None, gt=0)  # BP diastolic
+    unit: str | None = None
+    source: Literal["manual", "voice"] = "manual"
+    note: str | None = None                   # voice: the transcript
+    measured_at: datetime | None = None       # default: now
+
+
+class VitalOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    kind: str
+    value: float
+    value2: float | None
+    unit: str | None
+    source: str
+    note: str | None
+    measured_at: datetime
+
+
+class VoiceCandidate(BaseModel):
+    kind: str
+    value: float
+    value2: float | None
+    unit: str
+    matched: str             # transcript fragment, shown for confirmation
+
+
+class VoiceParseOut(BaseModel):
+    """POST /vitals/voice result: nothing is saved yet - the user confirms
+    each candidate through POST /vitals."""
+    transcript: str
+    language: str
+    engine: str
+    model_id: str
+    candidates: list[VoiceCandidate]
