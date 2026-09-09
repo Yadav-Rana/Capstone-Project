@@ -1201,3 +1201,45 @@ conclusions. References added alphabetically with hyperlinks: Lindström &
 Tuomilehto 2003 (FINDRISC), WHO CVD Risk Chart Working Group 2019,
 Pedregosa et al. 2011 (scikit-learn). Index page numbers left as-is - Word
 repaginates; owner should refresh them before submission.
+
+## 2026-09-09 - Prediction layer tier 1 + local-Whisper voice slice built
+
+Owner pulled both forward for the showcase; Bhashini ULCA still stalled, so
+the 2026-08-20 escape hatch fired: local faster-whisper (small, int8, CPU)
+is the demo ASR behind the ASREngine Protocol (Bhashini re-slots later).
+
+Backend: app/predictions/ (findrisc.py, who_cvd.py, bp.py, trend.py,
+values.py, engine.py with PredictionEngine Protocol + DeterministicEngine),
+app/asr/ (engine.py whisper/stub, parse.py regex-first vitals parser -
+en/hinglish/Devanagari, Devanagari digits, "130 over 85" BP). New tables
+health_profiles / vitals_logs / risk_assessments (append-only audit rows,
+migration 20260909_126c56a9e6da, applied to Neon dev). Endpoints:
+GET /predictions, GET+POST /profile, GET+POST /vitals, POST /vitals/voice
+(transcribe -> candidates only; confirm commits, mirroring the extraction
+verify-before-commit stance). Bands only ever leave the API - the raw
+probability stays in the audit row (never serialized). Frontend: /trends
+(3 precaution cards + logged vitals), /profile form, /speak recorder;
+precautions section on the report page after extraction; Speak + Trends
+tiles un-soon'ed; proxy matcher extended.
+
+WHO CVD 2019 (Kaptoge et al.) ported from the MIT-licensed
+WHORiskCalculator 1.0.0 CRAN package - coefficients + south_asia incidence
+verified digit-for-digit against the R source AND cross-computed
+independently (scratchpad verify_who_port.py: all green, e.g. lab model
+55M/140/5.5mmol/smoker -> 0.097787 both sides). FINDRISC checked against
+the published scoring sheet (worked example 14/moderate); BP banding
+against ACC/AHA 2017 cut-offs.
+
+Tests (local, gitignored): tests/prediction_cases.py - 100+ pure-function
+cases incl. parser edge cases (nearest-keyword binding fixed a real bug:
+"sugar 140 aur wajan 72" first read 72 as glucose; keyword-after-number
+penalty fixed "sugar 140, weight 70"); tests/prediction_api.py - 35 live
+API checks (band escalation, append-only reuse-vs-append, user isolation,
+voice candidates, 415/422 paths); tests/whisper_smoke.py - real
+transcription of a Windows-TTS wav ("sugar 140 ... 130 over 85" recognized
+perfectly, 65s cold incl. model load). HF Hub download was blocked (Python
+TLS reset; curl fine - same broken-IPv6 network as db_prefer_ipv4), so the
+model is fetched out-of-band into data/models/whisper/faster-whisper-small
+and the engine prefers that dir. Known deviation, disclosed in the UI:
+predictions consume extracted (unverified) values until the
+verify-and-correct loop lands; values.py is the single swap-in point.
