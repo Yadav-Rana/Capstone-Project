@@ -1243,3 +1243,23 @@ model is fetched out-of-band into data/models/whisper/faster-whisper-small
 and the engine prefers that dir. Known deviation, disclosed in the UI:
 predictions consume extracted (unverified) values until the
 verify-and-correct loop lands; values.py is the single swap-in point.
+
+## 2026-09-09 - Dependabot alerts fixed; Docker image rebuilt (not started)
+
+npm audit matched GitHub's alerts: next 16.3.2 had an UNAUTHENTICATED RCE
+on Windows-hosted servers (GHSA-p293-qw3h-jr36, critical - exactly our dev
+setup) plus an AVIF image-optimization RCE; fast-uri, js-yaml and sharp
+carried high transitive advisories. Fixed: next -> 16.3.4 targeted
+install + npm audit fix; audit now 0 vulnerabilities, production build
+green. Backend python deps (new: av, ctranslate2, onnxruntime, protobuf,
+tokenizers, numpy, huggingface-hub etc.) cross-checked clean against BOTH
+pip-audit (PyPA DB) and the GitHub advisory DB via GraphQL - every listed
+vulnerable range is below our pinned versions.
+
+Docker: backend image rebuilt with faster-whisper (1.94 GB), container
+deliberately NOT started (owner's instruction). Whisper model seeded into
+the backend_backend-data volume via a throwaway alpine container
+(docker cp into a stopped container would land under the mount point) -
+HF cache layout at /app/data/models/whisper, so the container's first
+voice request loads from the volume instead of downloading 460 MB.
+Gemini key rotation still pending on owner.
