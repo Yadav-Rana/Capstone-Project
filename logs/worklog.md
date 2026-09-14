@@ -1263,3 +1263,48 @@ the backend_backend-data volume via a throwaway alpine container
 HF cache layout at /app/data/models/whisper, so the container's first
 voice request loads from the volume instead of downloading 460 MB.
 Gemini key rotation still pending on owner.
+
+## 2026-09-14 - Bhashini ASR live (Whisper becomes the fallback); project status audit
+
+Owner received the Bhashini Udyat (ULCA) credentials: UDYAT_KEY (ULCA API
+key) and INFERENCE (Dhruva inference key), added to backend/.env. Probed
+live before building: the INFERENCE key authorises the compute call
+(dhruva-api.bhashini.gov.in/services/inference/pipeline, Authorization
+header) and is rejected there as UDYAT_KEY (401); the UDYAT key works as
+the `ulcaApiKey` header on the config call (getModelsPipeline, MeitY
+pipeline) with NO userID header - adding one returns 400. Config returned
+13 ASR languages; hi -> ai4bharat/conformer-hi-gpu--t4, en ->
+ai4bharat/whisper-medium-en--gpu--t4.
+
+Round trips: the Windows-TTS English clip came back verbatim through the en
+model. Hindi test audio was generated with Bhashini's own TTS
+(indic-tts-coqui-indo_aryan): "...शुगर एक सौ चालीस थी और बीपी एक सौ तीस बटा
+पचासी" -> with the `itn` post-processor "शुगर 140 थी और बी पी 130 बटा 85"
+(without itn the numbers stay as words - so itn is mandatory for the
+parser). The hi model writes English loanwords in Devanagari ("ब्लड प्रेशर",
+"ओवर") and occasionally doubles vowel signs ("प्रेेशर").
+
+Built: app/asr/audio.py (PyAV -> 16 kHz mono s16 WAV; av now a direct dep),
+BhashiniEngine (service ids cached 24 h, 5 min retry, built-in defaults if
+the config call fails), FallbackASREngine (Bhashini -> local Whisper only on
+ASRUnavailable: missing/rejected key, network, 5xx - never on undecodable
+audio), ASR_ENGINE=bhashini default, ASR_LANGUAGE=hi default,
+POST /vitals/voice takes a `language` form field (hi|en, 422 otherwise) and
+returns 503 if the service is down with no fallback left; `engine` in the
+response is the engine that actually transcribed. Parser: Hindi-model
+keywords + BP separators (ओवर/बाय/बटे), NFC + nukta stripping + doubled-matra
+collapse. Frontend /speak: Hindi/English picker (default Hindi, kept in
+localStorage via useSyncExternalStore), language sent with the clip.
+
+Tests (local, gitignored): tests/bhashini_smoke.py 20/20 live (en wav, two
+Hindi clips, browser-like webm/opus, default language, bad/missing key and
+unreachable host -> ASRUnavailable with no key in the message, fallback
+only for unavailability, junk upload not misclassified);
+prediction_cases.py all green incl. 10 new Hindi-output cases;
+prediction_api.py voice checks green incl. language hi/en/invalid; frontend
+tsc + eslint + production build green.
+
+Status audit the same day: core scope ~50% (foundation, extraction,
+evidence viewer, auth, tier-1 precautions done; verify-and-correct, LOINC +
+trend charts, glossary/explanations, Hindi UI, doctor PDF, anonymisation,
+deploy and evaluation not started).
