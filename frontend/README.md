@@ -84,9 +84,13 @@ a silent "signed out" on every fresh page load (found by the browser E2E).
 src/app/            routes only: layout, providers, manifest, auth pages,
                     reports/, api/auth/[...path]
 src/lib/auth/       server.ts (createNeonAuth) · client.ts (createAuthClient)
-src/lib/api/        client.ts (bearer + fetch) · reports.ts (TanStack hooks)
+src/lib/api/        client.ts (bearer + fetch) · reports.ts / predictions.ts /
+                    vitals.ts / preferences.ts (TanStack hooks)
                     · types.ts (mirror of backend/app/schemas.py)
-src/lib/strings.ts  every user-facing string (Hindi pass = second table)
+src/i18n/           config.ts (locales en/hi/pa, cookie, Accept-Language)
+                    · server.ts (getLocale/getDictionary) · client.tsx
+                    (I18nProvider, useT, useLocale) · dictionaries/ (en.ts
+                    is the typed reference; hi.ts, pa.ts must match it)
 src/lib/format.ts   printed-range comparison, confidence levels, dates
 src/components/     ui/ (button, card, badge, spinner) · app-shell.tsx
                     · logo.tsx · theme-toggle.tsx
@@ -115,6 +119,18 @@ src/features/       home/ · reports/ (upload, list, detail, page-viewer,
   judgement), confidence hints, and where the page came from (`pdftext`
   text layer vs an AI engine, cached or not). Scanned pages offer "Read
   with AI" (`POST /extract`); a 409 "re-queued" is shown as a restart.
+  **Verify & correct:** every value has Looks right / Fix / Remove (and
+  Undo); Fix opens the page image cropped to that value's evidence box next
+  to the form; a progress bar counts checked values with "confirm the
+  remaining N"; boxes on the page are coloured by verdict. Only checked
+  values feed the precaution cards.
+- **Language** — first screen after login (while `GET /preferences` has no
+  locale): English / हिंदी / ਪੰਜਾਬੀ, each in its own script; tapping one
+  switches the screen, Continue saves it to the account. The top bar has a
+  switcher everywhere (the sign-in pages too, browser-only there). The
+  locale lives in a cookie and is resolved on the server (`<html lang>`,
+  page titles). A browser with the cookie keeps its choice; one without it
+  (a new device) adopts the account's language after login.
 
 ## Testing
 

@@ -137,7 +137,26 @@ deterministic via the naming convention in `app/models/base.py`).
 - `GET /reports/{id}/items` — structured items per page from the **newest
   valid extraction** (append-only lineage: re-runs add rows, newest wins).
   The `engine` field tells the client where a page's items came from
-  (`pdftext` text layer vs a VLM); the shape is identical.
+  (`pdftext` text layer vs a VLM); the shape is identical. Each item carries
+  its `id` and `review` — the user's verdict (`unreviewed` / `confirmed` /
+  `corrected` / `rejected`) plus the effective fields.
+- `POST /reports/{id}/items/{item_id}/review` — verify-and-correct one value
+  (`app/review.py`): `{action: confirmed|corrected|rejected|reset, name?,
+  value?, unit?, ref_low?, ref_high?}`. Append-only `item_reviews` rows,
+  newest wins; the extracted value is never edited. A correction that
+  changes nothing is stored as `confirmed`. A value from a superseded
+  extraction (the page was read again) is `409`.
+- `POST /reports/{id}/pages/{index}/confirm` — confirm every still-unreviewed
+  value on a page (existing verdicts are kept); `409` if the page has no
+  values yet.
+- `GET /predictions` · `GET/POST /profile` — the precaution layer
+  (`app/predictions/`, PLAN §7): three banded cards, computed from the health
+  profile, logged vitals and **only confirmed or corrected** report values.
+- `GET/POST /vitals` · `POST /vitals/voice` — vitals logging; the voice
+  endpoint takes a clip + `language` (`hi`/`en`/`pa`), transcribes it
+  (Bhashini, local Whisper as fallback) and returns candidates only.
+- `GET/POST /preferences` — `{locale: en|hi|pa|null}`; null until the user
+  picks a language on the first screen after login.
 - Identity is the verified bearer token's `sub` (see Authentication); every
   query is scoped to it, so another user's report id is a `404`.
 

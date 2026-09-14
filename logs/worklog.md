@@ -1308,3 +1308,58 @@ Status audit the same day: core scope ~50% (foundation, extraction,
 evidence viewer, auth, tier-1 precautions done; verify-and-correct, LOINC +
 trend charts, glossary/explanations, Hindi UI, doctor PDF, anonymisation,
 deploy and evaluation not started).
+
+## 2026-09-14 - Verify-and-correct + localization (English / हिंदी / ਪੰਜਾਬੀ)
+
+Owner call: both pulled forward now, localization via i18n, languages en/hi/pa,
+language chosen right after login. Pushed the Bhashini work first
+(46a39c6, 9bf22e9, f453443).
+
+Verify-and-correct (contribution #2): append-only item_reviews (confirmed /
+corrected with a full field snapshot / rejected / reset; newest row per item
+wins, extracted_items never edited; created_at = clock_timestamp so two
+decisions in one transaction cannot tie) + user_preferences, migration
+87f0866db7f3 applied to Neon dev. Endpoints: items now carry id + review
+(status + effective fields); POST /reports/{id}/items/{item_id}/review
+(unchanged correction stored as confirmed, 409 for a superseded extraction);
+POST /reports/{id}/pages/{n}/confirm (only unreviewed); GET/POST
+/preferences. predictions/values.py now reads ONLY confirmed/corrected
+values - the 2026-09-09 ordering deviation is closed. UI: Looks right / Fix
+/ Remove / Undo per value, the page image cropped to the value's evidence box
+next to the fix form, progress bar + "confirm the remaining N", boxes coloured
+by verdict.
+
+Localization: typed dictionaries (en.ts reference; hi.ts/pa.ts must match,
+missing key = type error), cookie locale resolved on the server (html lang,
+titles), no /[lang] segment (auth proxy + Neon Auth redirects untouched).
+First-login language screen (each option in its own script), header switcher,
+account preference. Voice: Speak defaults to the UI language, Punjabi added
+(Bhashini indo_aryan conformer; parser gains Gurmukhi keywords/digits,
+nukta/addak normalisation, nearest-keyword rule that no longer lets a lone
+number after "BP" bind back to an earlier "sugar" - found via a garbled pa
+transcript). Punjabi ASR round-trip on Bhashini-TTS audio: "ਸ਼ੂਗਰ 140" and
+"ਬਲੱਡ ਪ੍ਰੈਸ਼ਰ 120 ਓਵਰ 80" exact; "ਤੀਹ ਬਟਾ" slurred by the synthetic voice.
+Hindi/Punjabi copy needs a native-speaker review before any user study.
+
+Bugs the browser E2E caught (all fixed before commit):
+- Language flip-back: quick pa->hi->en switches ended in Punjabi - a late
+  preferences answer overrode the fresh choice. Fix: the browser's cookie
+  always wins; the account language only initialises a browser without one
+  (new device); saves serialised in a module-level chain. Covered by a new
+  E2E step (save pa, clear cookie, sign in again -> Punjabi).
+- Voice E2E had never really run: the spec passed
+  --use-fake-device-for-media-capture, which Chromium silently ignores (the
+  switch is -media-stream), so the REAL laptop mic was recorded -> silence
+  (probe showed track label "Microphone Array", peak 0). Fixed; the voice
+  flow now passes end to end through live Bhashini.
+- Pre-existing lint error: profile form setState-in-effect -> seeded child.
+
+Tests (local, gitignored): review_api.py 45/45 (real Neon Auth JWTs:
+semantics, cleaning, ownership 404s, 409 stale, append-only audit counts,
+predictions flip nonlab<->lab as cholesterol is confirmed/rejected/corrected,
+FK cascade); prediction_cases.py all green (+16 hi/pa parser cases);
+prediction_api.py all green (language hi/en/pa/invalid); bhashini_smoke.py
+24/24 live incl. Punjabi; frontend tsc + eslint (0 errors) + production
+build; tests/run.py 13/13 - auth chain + Playwright app.spec and
+predictions.spec on mobile and desktop (language screen, switcher, verify
+flow, new-device language sync, voice via Bhashini).
