@@ -1,6 +1,8 @@
 from .base import Base
-from .tables import (Extraction, ExtractedItem, HealthProfile, Page,
-                     QuotaLedger, Report, RiskAssessment, VitalLog)
+from .tables import (Extraction, ExtractedItem, HealthProfile, ItemReview,
+                     Page, QuotaLedger, Report, RiskAssessment, UserPreference,
+                     VitalLog)
 
 __all__ = ["Base", "Report", "Page", "Extraction", "ExtractedItem",
-           "QuotaLedger", "HealthProfile", "VitalLog", "RiskAssessment"]
+           "ItemReview", "QuotaLedger", "HealthProfile", "VitalLog",
+           "RiskAssessment", "UserPreference"]

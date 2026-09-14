@@ -164,6 +164,43 @@ class ExtractedItem(Base):
     )
 
 
+class ItemReview(Base):
+    """One user decision on one extracted value - the verify-and-correct
+    loop (PROJECT_OVERVIEW section 3, contribution 2). Append-only like the
+    extraction lineage it sits on: the extracted_items row is never edited;
+    every decision is a new row carrying the full field snapshot (for a
+    correction, the corrected fields), and the newest review per item wins
+    at read time. 'reset' puts an item back to unreviewed. Downstream
+    consumers (predictions today, trends next) read ONLY confirmed or
+    corrected values."""
+    __tablename__ = "item_reviews"
+
+    id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), primary_key=True,
+        server_default=sql("gen_random_uuid()"))
+    item_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("extracted_items.id", ondelete="CASCADE"))
+    user_id: Mapped[str] = mapped_column(String(64), index=True)
+    action: Mapped[str] = mapped_column(String(16))
+    name: Mapped[str | None] = mapped_column(Text)
+    value: Mapped[str | None] = mapped_column(Text)
+    unit: Mapped[str | None] = mapped_column(String(64))
+    ref_low: Mapped[str | None] = mapped_column(String(64))
+    ref_high: Mapped[str | None] = mapped_column(String(64))
+    # clock_timestamp, not now(): now() is the transaction start, so two
+    # decisions in one transaction would tie on "newest wins"
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=sql("clock_timestamp()"),
+        nullable=False)
+
+    __table_args__ = (
+        Index("ix_item_reviews_read", "item_id", "created_at"),
+        CheckConstraint(
+            "action in ('confirmed','corrected','rejected','reset')",
+            name="action"),
+    )
+
+
 class HealthProfile(TimestampMixin, Base):
     """One optional questionnaire row per user - the profile inputs the
     prediction layer needs (FINDRISC items, WHO CVD covariates). Every
@@ -246,6 +283,20 @@ class RiskAssessment(TimestampMixin, Base):
         CheckConstraint(
             "band is null or band in ('no_action','watch','discuss')",
             name="band"),
+    )
+
+
+class UserPreference(TimestampMixin, Base):
+    """Settings that follow the account across devices - today the
+    interface language, picked on the first screen after login. A null
+    locale means "not chosen yet", which is what shows that screen."""
+    __tablename__ = "user_preferences"
+
+    user_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    locale: Mapped[str | None] = mapped_column(String(8))
+
+    __table_args__ = (
+        CheckConstraint("locale in ('en','hi','pa')", name="locale"),
     )
 
 

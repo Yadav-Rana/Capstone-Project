@@ -29,7 +29,7 @@ from .audio import SAMPLE_RATE, to_wav16k
 
 log = logging.getLogger(__name__)
 
-ASR_LANGUAGES = ("hi", "en")
+ASR_LANGUAGES = ("hi", "en", "pa")
 
 
 @dataclass
@@ -65,6 +65,7 @@ class BhashiniEngine:
     DEFAULT_SERVICE_IDS = {
         "hi": "ai4bharat/conformer-hi-gpu--t4",
         "en": "ai4bharat/whisper-medium-en--gpu--t4",
+        "pa": "ai4bharat/conformer-multilingual-indo_aryan-gpu--t4",
     }
     CONFIG_TTL_S = 24 * 3600
     CONFIG_RETRY_S = 300

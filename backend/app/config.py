@@ -86,7 +86,7 @@ class Settings(BaseSettings):
     # only; "stub" echoes uploaded text files back as the transcript (tests).
     asr_engine: Literal["bhashini", "whisper", "stub"] = "bhashini"
     asr_fallback: bool = True
-    asr_language: Literal["hi", "en"] = "hi"  # when the client sends none
+    asr_language: Literal["hi", "en", "pa"] = "hi"  # when the client sends none
     # Bhashini credentials from the Udyat (ULCA) profile page: the ULCA key
     # only looks up which model serves each language; the inference key
     # authorises the transcription call. Short names match the portal labels.

@@ -42,9 +42,37 @@ class ExtractQueued(BaseModel):
     queued_pages: int
 
 
+class ReviewOut(BaseModel):
+    """The user's verdict on one value plus its EFFECTIVE fields: the
+    corrected ones after a correction, the extracted ones otherwise."""
+    status: Literal["unreviewed", "confirmed", "corrected", "rejected"]
+    name: str | None = None
+    value: str | None = None
+    unit: str | None = None
+    ref_low: str | None = None
+    ref_high: str | None = None
+    reviewed_at: datetime | None = None
+
+
+class ReviewIn(BaseModel):
+    """POST /reports/{id}/items/{item_id}/review. For 'corrected', only the
+    fields sent replace the extracted ones; an empty string clears one."""
+    action: Literal["confirmed", "corrected", "rejected", "reset"]
+    name: str | None = Field(None, max_length=200)
+    value: str | None = Field(None, max_length=64)
+    unit: str | None = Field(None, max_length=64)
+    ref_low: str | None = Field(None, max_length=64)
+    ref_high: str | None = Field(None, max_length=64)
+
+
+class ConfirmPageOut(BaseModel):
+    confirmed: int           # values that were unreviewed and are now confirmed
+
+
 class ItemOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
+    id: uuid.UUID
     item_index: int
     kind: str
     name: str
@@ -56,6 +84,8 @@ class ItemOut(BaseModel):
     confidence: float | None
     raw_text: str | None
     loinc_code: str | None   # empty until the normalization phase
+    review: ReviewOut = Field(
+        default_factory=lambda: ReviewOut(status="unreviewed"))
 
 
 class PageItemsOut(BaseModel):
@@ -68,6 +98,19 @@ class PageItemsOut(BaseModel):
     cached: bool             # served from cache-by-hash, no model call
     extracted_at: datetime
     items: list[ItemOut]
+
+
+# -- user preferences ---------------------------------------------------------
+
+Locale = Literal["en", "hi", "pa"]
+
+
+class PreferencesIn(BaseModel):
+    locale: Locale
+
+
+class PreferencesOut(BaseModel):
+    locale: Locale | None = None   # null = not chosen yet (first login)
 
 
 # -- prediction & precaution layer (PLAN.md section 7) -----------------------

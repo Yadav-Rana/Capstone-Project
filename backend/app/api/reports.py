@@ -21,9 +21,10 @@ from ..db import get_session
 from ..extract import (digital_pages_needing_parse, extract_report,
                        scanned_pages_eligible)
 from ..ingest import ingest_report
-from ..models import Extraction, Page, Report
-from ..schemas import (ExtractQueued, ItemOut, PageItemsOut, ReportDetail,
-                       ReportOut)
+from ..models import ExtractedItem, Extraction, ItemReview, Page, Report
+from ..review import FIELDS, current_extraction_id, effective, latest_reviews
+from ..schemas import (ConfirmPageOut, ExtractQueued, ItemOut, PageItemsOut,
+                       ReportDetail, ReportOut, ReviewIn, ReviewOut)
 from ..storage import MIME_SUFFIX, page_image_path, save_upload, upload_path
 
 router = APIRouter(prefix="/reports", tags=["reports"])
@@ -202,28 +203,123 @@ async def get_report_items(
     user_id: str = Depends(current_user_id),
 ) -> list[PageItemsOut]:
     """Structured items per page, each from the NEWEST valid extraction of
-    that page (append-only lineage: newest valid wins at read time)."""
+    that page (append-only lineage: newest valid wins at read time), with
+    each item's review verdict and effective (possibly corrected) fields."""
     report = await session.scalar(
         select(Report).where(Report.id == report_id,
                              Report.user_id == user_id))
     if report is None:
         raise HTTPException(404, "report not found")
-    extractions = await session.scalars(
+    extractions = list(await session.scalars(
         select(Extraction)
         .join(Page, Extraction.page_id == Page.id)
         .where(Page.report_id == report_id, Extraction.is_valid.is_(True))
         .order_by(Extraction.page_id, Extraction.created_at.desc())
         .distinct(Extraction.page_id)   # Postgres DISTINCT ON: newest per page
         .options(selectinload(Extraction.items),
-                 selectinload(Extraction.page)))
+                 selectinload(Extraction.page))))
+    reviews = await latest_reviews(
+        session, [i.id for e in extractions for i in e.items])
     out = [
         PageItemsOut(
             page_id=e.page_id, page_index=e.page.page_index,
             engine=e.engine, model_id=e.model_id,
             prompt_version=e.prompt_version,
             cached=e.cached_from is not None, extracted_at=e.created_at,
-            items=[ItemOut.model_validate(i)
+            items=[ItemOut.model_validate(i).model_copy(update={
+                       "review": _review_out(i, reviews.get(i.id))})
                    for i in sorted(e.items, key=lambda i: i.item_index)])
         for e in extractions
     ]
     return sorted(out, key=lambda p: p.page_index)
+
+
+def _review_out(item: ExtractedItem, review: ItemReview | None) -> ReviewOut:
+    v = effective(item, review)
+    return ReviewOut(status=v.status, name=v.name, value=v.value,
+                     unit=v.unit, ref_low=v.ref_low, ref_high=v.ref_high,
+                     reviewed_at=v.reviewed_at)
+
+
+def _clean(text: str | None) -> str | None:
+    text = text.strip() if text is not None else None
+    return text or None
+
+
+@router.post("/{report_id}/items/{item_id}/review", response_model=ReviewOut)
+async def review_item(
+    report_id: uuid.UUID,
+    item_id: uuid.UUID,
+    body: ReviewIn,
+    session: AsyncSession = Depends(get_session),
+    user_id: str = Depends(current_user_id),
+) -> ReviewOut:
+    """Verify-and-correct, one value: confirm it, correct it, reject it (not
+    on the report / misread beyond repair) or reset it to unreviewed. Adds
+    an item_reviews row - the extracted value itself is never changed."""
+    found = (await session.execute(
+        select(ExtractedItem, Extraction.page_id)
+        .join(Extraction, ExtractedItem.extraction_id == Extraction.id)
+        .join(Page, Extraction.page_id == Page.id)
+        .join(Report, Page.report_id == Report.id)
+        .where(Report.id == report_id, Report.user_id == user_id,
+               ExtractedItem.id == item_id))).first()
+    if found is None:
+        raise HTTPException(404, "value not found")
+    item, page_id = found
+    if item.extraction_id != await current_extraction_id(session, page_id):
+        raise HTTPException(409, "this page was read again since - reload "
+                                 "and check the new values")
+
+    fields = {f: getattr(item, f) for f in FIELDS}
+    action = body.action
+    if action == "corrected":
+        for f in FIELDS:
+            if f in body.model_fields_set:
+                fields[f] = _clean(getattr(body, f))
+        if not fields["name"]:
+            raise HTTPException(422, "a value needs a test name")
+        if all(fields[f] == getattr(item, f) for f in FIELDS):
+            action = "confirmed"   # saved unchanged = the user confirmed it
+
+    review = ItemReview(item_id=item.id, user_id=user_id, action=action,
+                        **fields)
+    session.add(review)
+    await session.commit()
+    await session.refresh(review)
+    return _review_out(item, review)
+
+
+@router.post("/{report_id}/pages/{page_index}/confirm",
+             response_model=ConfirmPageOut)
+async def confirm_page(
+    report_id: uuid.UUID,
+    page_index: int,
+    session: AsyncSession = Depends(get_session),
+    user_id: str = Depends(current_user_id),
+) -> ConfirmPageOut:
+    """Confirm every still-unreviewed value on a page in one go (values the
+    user already corrected or rejected keep their verdict)."""
+    page = await session.scalar(
+        select(Page)
+        .join(Report, Page.report_id == Report.id)
+        .where(Report.id == report_id, Report.user_id == user_id,
+               Page.page_index == page_index))
+    if page is None:
+        raise HTTPException(404, "page not found")
+    extraction_id = await current_extraction_id(session, page.id)
+    if extraction_id is None:
+        raise HTTPException(409, "this page has no values to confirm yet")
+    items = list(await session.scalars(
+        select(ExtractedItem).where(ExtractedItem.extraction_id == extraction_id)))
+    reviews = await latest_reviews(session, [i.id for i in items])
+    confirmed = 0
+    for item in items:
+        latest = reviews.get(item.id)
+        if latest is None or latest.action == "reset":
+            session.add(ItemReview(
+                item_id=item.id, user_id=user_id, action="confirmed",
+                **{f: getattr(item, f) for f in FIELDS}))
+            confirmed += 1
+    await session.commit()
+    return ConfirmPageOut(confirmed=confirmed)

@@ -74,7 +74,7 @@ async def log_vital(
 async def voice_to_candidates(
     file: UploadFile,
     # the speaker's language picks the Bhashini model; omitted = ASR_LANGUAGE
-    language: Literal["hi", "en"] | None = Form(None),
+    language: Literal["hi", "en", "pa"] | None = Form(None),
     user_id: str = Depends(current_user_id),
 ) -> VoiceParseOut:
     # browsers send parameters ("audio/webm;codecs=opus") - match the bare type

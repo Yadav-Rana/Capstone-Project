@@ -6,10 +6,10 @@ vitals from the logging slice, and the optional health profile. Values are
 stored as printed TEXT (transcribe-never-normalize), so numeric casting
 and unit handling happen here, at read time.
 
-NOTE (deviation, recorded in the worklog): the verify-and-correct loop has
-not landed yet, so "user-confirmed values" are currently the raw extracted
-values; the UI says so on every card. When corrections land, this module
-is the single place to swap in the confirmed view.
+Lab values count only once the user has checked them (verify-and-correct,
+app/review.py): confirmed values as extracted, corrected values with the
+user's fields, and nothing that is unreviewed or rejected - PLAN.md section
+7's "never predicts from unverified extractions".
 """
 
 import re
@@ -20,7 +20,8 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from ..models import Extraction, ExtractedItem, HealthProfile, Page, Report, VitalLog
+from ..models import Extraction, HealthProfile, Page, Report, VitalLog
+from ..review import TRUSTED, ReviewedValue, effective, latest_reviews
 
 # unit conversion factors to the series' canonical unit (mg/dL)
 GLUCOSE_MGDL_PER_MMOL = 18.016
@@ -112,7 +113,7 @@ def _to_mgdl(value: float, unit: str | None, per_mmol: float) -> float:
     return value
 
 
-def _add_item(inputs: PredictionInputs, item: ExtractedItem,
+def _add_item(inputs: PredictionInputs, item: ReviewedValue,
               at: datetime) -> None:
     series = classify_item(item.name, item.kind)
     if series is None:
@@ -146,7 +147,7 @@ async def gather_inputs(session: AsyncSession, user_id: str) -> PredictionInputs
     inputs.profile = await session.get(HealthProfile, user_id)
 
     # newest valid extraction per page, across every report the user owns
-    extractions = await session.scalars(
+    extractions = list(await session.scalars(
         select(Extraction)
         .join(Page, Extraction.page_id == Page.id)
         .join(Report, Page.report_id == Report.id)
@@ -154,12 +155,16 @@ async def gather_inputs(session: AsyncSession, user_id: str) -> PredictionInputs
         .order_by(Extraction.page_id, Extraction.created_at.desc())
         .distinct(Extraction.page_id)
         .options(selectinload(Extraction.items),
-                 selectinload(Extraction.page).selectinload(Page.report)))
+                 selectinload(Extraction.page).selectinload(Page.report))))
+    reviews = await latest_reviews(
+        session, [i.id for e in extractions for i in e.items])
     for e in extractions:
         raw_date = ((e.payload or {}).get("page") or {}).get("report_date")
         at = parse_report_date(raw_date, e.page.report.created_at)
         for item in e.items:
-            _add_item(inputs, item, at)
+            checked = effective(item, reviews.get(item.id))
+            if checked.status in TRUSTED:
+                _add_item(inputs, checked, at)
 
     vitals = await session.scalars(
         select(VitalLog).where(VitalLog.user_id == user_id)
