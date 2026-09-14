@@ -7,12 +7,13 @@ audio file is kept under DATA_DIR/audio as evidence, like page images.
 """
 
 import uuid
+from typing import Literal
 
-from fastapi import APIRouter, Depends, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, Form, HTTPException, UploadFile
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from ..asr.engine import get_asr_engine
+from ..asr.engine import ASRUnavailable, get_asr_engine
 from ..asr.parse import parse_vitals
 from ..auth import current_user_id
 from ..config import get_settings
@@ -72,6 +73,8 @@ async def log_vital(
 @router.post("/voice", response_model=VoiceParseOut)
 async def voice_to_candidates(
     file: UploadFile,
+    # the speaker's language picks the Bhashini model; omitted = ASR_LANGUAGE
+    language: Literal["hi", "en"] | None = Form(None),
     user_id: str = Depends(current_user_id),
 ) -> VoiceParseOut:
     # browsers send parameters ("audio/webm;codecs=opus") - match the bare type
@@ -93,14 +96,16 @@ async def voice_to_candidates(
 
     engine = get_asr_engine()
     try:
-        result = await engine.transcribe(path)
+        result = await engine.transcribe(path, language)
+    except ASRUnavailable as exc:  # service down and no fallback left
+        raise HTTPException(503, f"voice service unavailable: {exc}") from exc
     except Exception as exc:  # bad/truncated audio must not 500 opaquely
         raise HTTPException(422, f"could not transcribe: {exc}") from exc
 
     candidates = parse_vitals(result.text)
     return VoiceParseOut(
         transcript=result.text, language=result.language,
-        engine=engine.name, model_id=result.model_id,
+        engine=result.engine, model_id=result.model_id,
         candidates=[VoiceCandidate(kind=c.kind, value=c.value,
                                    value2=c.value2, unit=c.unit,
                                    matched=c.matched)

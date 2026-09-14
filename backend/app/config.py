@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Literal
 from urllib.parse import urlsplit
 
+from pydantic import AliasChoices, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
@@ -79,10 +80,26 @@ class Settings(BaseSettings):
     # prediction layer (PLAN.md section 7). One engine today; the learned
     # tier (extended scope) adds a "learned" literal the way stub did.
     prediction_engine: Literal["deterministic"] = "deterministic"
-    # ASR for the voice slice. "whisper" = local faster-whisper on CPU (the
-    # demo path while the Bhashini ULCA key is pending, 2026-09-09);
-    # "stub" echoes uploaded text files back as the transcript for tests.
-    asr_engine: Literal["whisper", "stub"] = "whisper"
+    # ASR for the voice slice (app/asr/engine.py). "bhashini" = the gov
+    # ULCA pipeline, with local Whisper as the fallback when Bhashini is
+    # unreachable or rejects the keys (ASR_FALLBACK); "whisper" = local
+    # only; "stub" echoes uploaded text files back as the transcript (tests).
+    asr_engine: Literal["bhashini", "whisper", "stub"] = "bhashini"
+    asr_fallback: bool = True
+    asr_language: Literal["hi", "en"] = "hi"  # when the client sends none
+    # Bhashini credentials from the Udyat (ULCA) profile page: the ULCA key
+    # only looks up which model serves each language; the inference key
+    # authorises the transcription call. Short names match the portal labels.
+    bhashini_udyat_key: str = Field(
+        "", validation_alias=AliasChoices("BHASHINI_UDYAT_KEY", "UDYAT_KEY"))
+    bhashini_inference_key: str = Field(
+        "", validation_alias=AliasChoices("BHASHINI_INFERENCE_KEY", "INFERENCE"))
+    bhashini_pipeline_id: str = "64392f96daac500b55c543cd"  # MeitY pipeline
+    bhashini_config_url: str = (
+        "https://meity-auth.ulcacontrib.org/ulca/apis/v0/model/getModelsPipeline")
+    bhashini_compute_url: str = (
+        "https://dhruva-api.bhashini.gov.in/services/inference/pipeline")
+    bhashini_timeout_s: float = 60
     whisper_model: str = "small"    # ~460 MB download, cached in DATA_DIR
     whisper_compute: str = "int8"   # CPU-friendly quantization
     # resolve an IPv4 address for the DB host at every connect (app/db.py).

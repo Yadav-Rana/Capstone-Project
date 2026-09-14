@@ -3,24 +3,40 @@
 endpoint returns candidates and the user confirms each one explicitly
 (POST /vitals), the same verify-before-commit stance as extraction.
 
-Handles English, romanized Hindi and Devanagari keywords, Devanagari
-digits, and "120 over 80" / "120 by 80" / "120/80" BP phrasings. Whisper
-usually emits numerals as digits, which is what the patterns target.
+Handles English, romanized Hindi and Devanagari keywords (including the
+transliterated English Bhashini's Hindi model writes: "ब्लड प्रेशर",
+"बी पी", "ओवर"), Devanagari digits, and "120 over 80" / "120 by 80" /
+"120/80" BP phrasings. Both engines emit numerals as digits (Bhashini via
+its ITN post-processor), which is what the patterns target.
 """
 
 import re
+import unicodedata
 from dataclasses import dataclass
 
 _DEVANAGARI_DIGITS = str.maketrans("०१२३४५६७८९", "0123456789")
+_NUKTA = "़"
+_DOUBLED_SIGN = re.compile("([ा-्])\\1+")  # matras + virama
 
-# keyword sets per vital kind (lowercased match)
-_KEYWORDS = {
-    "glucose": ("sugar", "glucose", "शुगर", "शक्कर", "sakkar"),
-    "bp": ("bp", "blood pressure", "बीपी", "बी.पी", "pressure"),
-    "weight": ("weight", "wajan", "vajan", "वजन", "kilo", "किलो"),
-    "pulse": ("pulse", "heart rate", "नाड़ी", "नब्ज", "nabz", "dhadkan",
-              "धड़कन"),
-}
+
+def _normalize(text: str) -> str:
+    """ASR spelling noise that would dodge exact keyword matches: nukta
+    variants (वज़न / वजन; NFC splits precomposed ड़ into ड + nukta) and
+    doubled vowel signs (प्रेेशर)."""
+    text = unicodedata.normalize("NFC", text).replace(_NUKTA, "")
+    return _DOUBLED_SIGN.sub(r"\1", text)
+
+
+# keyword sets per vital kind (lowercased, normalized match)
+_KEYWORDS = {kind: tuple(_normalize(w) for w in words) for kind, words in {
+    "glucose": ("sugar", "glucose", "शुगर", "शूगर", "ग्लूकोज", "शक्कर",
+                "sakkar"),
+    "bp": ("bp", "b.p", "blood pressure", "pressure", "बीपी", "बी पी",
+           "बी.पी", "ब्लड प्रेशर", "प्रेशर", "रक्तचाप"),
+    "weight": ("weight", "wajan", "vajan", "वजन", "वेट", "kilo", "किलो"),
+    "pulse": ("pulse", "heart rate", "पल्स", "हार्ट रेट", "नाड़ी", "नब्ज",
+              "nabz", "dhadkan", "धड़कन"),
+}.items()}
 
 # plausibility windows keep a date or a stray number from becoming a vital
 _RANGES = {
@@ -34,7 +50,7 @@ _BP_DIA = (40, 160)
 _UNITS = {"glucose": "mg/dL", "weight": "kg", "pulse": "bpm", "bp": "mmHg"}
 
 _BP_PAIR = re.compile(
-    r"(\d{2,3})\s*(?:/|over|by|par|batta|पर|बटा|से)\s*(\d{2,3})",
+    r"(\d{2,3})\s*(?:/|over|by|par|batta|पर|बटा|बटे|से|ओवर|बाय)\s*(\d{2,3})",
     re.IGNORECASE)
 _NUMBER = re.compile(r"\d{1,3}(?:\.\d+)?")
 
@@ -53,7 +69,7 @@ def _window(text: str, start: int, end: int, radius: int = 30) -> str:
 
 
 def parse_vitals(transcript: str) -> list[Candidate]:
-    text = transcript.translate(_DEVANAGARI_DIGITS)
+    text = _normalize(transcript.translate(_DEVANAGARI_DIGITS))
     low = text.lower()
     out: list[Candidate] = []
     used: list[tuple[int, int]] = []
