@@ -6,13 +6,13 @@ import { ArrowLeft, Maximize2, Minimize2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Spinner } from "@/components/ui/spinner";
+import { useLocale, useT } from "@/i18n/client";
 import { ApiError } from "@/lib/api/client";
 import { eligiblePages, useExtract, useItems, useReport } from "@/lib/api/reports";
 import type { Page, PageItems } from "@/lib/api/types";
 import { formatBytes, formatDate } from "@/lib/format";
-import { strings } from "@/lib/strings";
 import { cn } from "@/lib/cn";
-import { ErrorNote, errorMessage } from "./error-note";
+import { ErrorNote, useErrorMessage } from "./error-note";
 import { PrecautionsSection } from "@/features/predictions/precautions-section";
 import { PageViewer } from "./page-viewer";
 import { ReadPanel } from "./read-panel";
@@ -27,9 +27,10 @@ function PageTabs({
   selected: number;
   onSelect: (i: number) => void;
 }) {
+  const t = useT();
   if (pages.length <= 1) return null;
   return (
-    <div role="tablist" aria-label="Pages" className="flex gap-2 overflow-x-auto -mx-1 px-1 pb-1">
+    <div role="tablist" aria-label={t.detail.pages} className="flex gap-2 overflow-x-auto -mx-1 px-1 pb-1">
       {pages.map((p) => (
         <button
           key={p.id}
@@ -41,7 +42,7 @@ function PageTabs({
             p.page_index === selected ? "bg-accent text-accent-fg border-accent" : "bg-surface border-border text-fg/80",
           )}
         >
-          {strings.detail.page(p.page_index)}
+          {t.detail.page(p.page_index)}
           <span
             className={cn(
               "size-2 rounded-full",
@@ -56,6 +57,9 @@ function PageTabs({
 }
 
 export function ReportDetail({ id }: { id: string }) {
+  const t = useT();
+  const locale = useLocale();
+  const describeError = useErrorMessage();
   // after queueing a read, poll for up to 2 min even before pages turn busy
   const [pollUntil, setPollUntil] = useState(0);
   const report = useReport(id, pollUntil);
@@ -71,7 +75,7 @@ export function ReportDetail({ id }: { id: string }) {
   const [notice, setNotice] = useState<string | null>(null);
   const busy = report.data?.pages.some((p) => p.status === "extracting") ?? false;
 
-  if (report.isPending) return <Spinner label="Loading report…" />;
+  if (report.isPending) return <Spinner label={t.detail.loadingReport} />;
   if (report.error) return <ErrorNote error={report.error} />;
   const r = report.data;
   const pages = [...r.pages].sort((a, b) => a.page_index - b.page_index);
@@ -85,12 +89,12 @@ export function ReportDetail({ id }: { id: string }) {
     try {
       const res = await extract.mutateAsync();
       if (res.queued_pages > 0) setPollUntil(Date.now() + 120_000);
-      else setNotice(strings.detail.queued(0));
+      else setNotice(t.detail.queued(0));
     } catch (e) {
       if (e instanceof ApiError && e.status === 409 && e.detail.includes("re-queued")) {
-        setNotice(strings.detail.stalled);
+        setNotice(t.detail.stalled);
       } else {
-        setNotice(errorMessage(e));
+        setNotice(describeError(e));
       }
     }
   }
@@ -98,22 +102,22 @@ export function ReportDetail({ id }: { id: string }) {
   return (
     <div className="flex flex-col gap-5">
       <Link href="/reports" className="inline-flex items-center gap-1 text-sm font-semibold text-accent-strong min-h-11">
-        <ArrowLeft className="size-4" aria-hidden /> {strings.reports.back}
+        <ArrowLeft className="size-4" aria-hidden /> {t.reports.back}
       </Link>
 
       <header className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <div className="min-w-0 flex-1">
           <h1 className="text-2xl font-bold break-words">{r.filename}</h1>
           <p className="text-sm text-muted">
-            {formatDate(r.created_at)}
-            {r.page_count != null && ` · ${strings.reports.pages(r.page_count)}`}
+            {formatDate(r.created_at, locale)}
+            {r.page_count != null && ` · ${t.reports.pages(r.page_count)}`}
             {` · ${formatBytes(r.byte_size)}`}
           </p>
         </div>
         <div className="flex items-center gap-2">
           {eligible > 0 && (
             <Badge tone="warn">
-              {strings.status.page.pending}: {strings.reports.pages(eligible)}
+              {t.status.page.pending}: {t.reports.pages(eligible)}
             </Badge>
           )}
           <ReportStatusPill status={r.status} />
@@ -122,24 +126,24 @@ export function ReportDetail({ id }: { id: string }) {
 
       {(r.status === "uploaded" || r.status === "processing") && (
         <Card className="p-5">
-          <Spinner label={strings.detail.readingPages} />
+          <Spinner label={t.detail.readingPages} />
         </Card>
       )}
 
       {r.status === "failed" && (
         <Card className="p-5 border-bad/30">
-          <p className="font-semibold text-bad">{strings.detail.failed}</p>
+          <p className="font-semibold text-bad">{t.detail.failed}</p>
           {r.error && <p className="text-sm text-muted mt-1 break-words">{r.error}</p>}
         </Card>
       )}
 
       {r.status === "done" && page && (
         <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(20rem,24rem)] items-start">
-          <section className="min-w-0 flex flex-col gap-3" aria-label={strings.detail.page(page.page_index)}>
+          <section className="min-w-0 flex flex-col gap-3" aria-label={t.detail.page(page.page_index)}>
             <PageTabs pages={pages} selected={page.page_index} onSelect={(i) => { setSelected(i); setActive(null); }} />
             <div className="flex items-center justify-between gap-2 min-h-11">
               <div className="flex items-center gap-2 text-sm text-muted">
-                <span>{strings.detail.kind[page.kind] ?? page.kind}</span>
+                <span>{t.detail.kind[page.kind] ?? page.kind}</span>
                 <PageStatusPill status={page.status} />
               </div>
               <button
@@ -148,7 +152,7 @@ export function ReportDetail({ id }: { id: string }) {
                 className="hidden lg:inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-sm font-semibold text-fg/80 hover:bg-surface-2"
               >
                 {fit ? <Maximize2 className="size-4" aria-hidden /> : <Minimize2 className="size-4" aria-hidden />}
-                {fit ? strings.detail.larger : strings.detail.fit}
+                {fit ? t.detail.larger : t.detail.fit}
               </button>
             </div>
             <div
@@ -175,6 +179,7 @@ export function ReportDetail({ id }: { id: string }) {
             )}
           >
             <ReadPanel
+              reportId={r.id}
               page={page}
               pageItems={pageItems}
               itemsError={items.error}

@@ -1,8 +1,9 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { apiBlob, apiJson, apiRequest } from "./client";
-import type { ExtractQueued, PageItems, Report, ReportDetail } from "./types";
+import { ApiError, apiBlob, apiJson, apiRequest } from "./client";
+import { keys as predictionKeys } from "./predictions";
+import type { ExtractQueued, PageItems, Report, ReportDetail, Review, ReviewIn } from "./types";
 
 export const keys = {
   reports: ["reports"] as const,
@@ -90,6 +91,51 @@ export function useUploadReport() {
       return { report: (await res.json()) as Report, duplicate: res.status === 200 };
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: keys.reports }),
+  });
+}
+
+const itemsPrefix = (reportId: string) => [...keys.report(reportId), "items"] as const;
+
+/** Verify-and-correct one value. The answer (the new verdict) is written
+ * straight into the cached items so the row updates without a refetch. */
+export function useReviewItem(reportId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ itemId, ...body }: ReviewIn & { itemId: string }) =>
+      apiJson<Review>(`/reports/${reportId}/items/${itemId}/review`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      }),
+    onSuccess: (review, { itemId }) => {
+      qc.setQueriesData<PageItems[]>({ queryKey: itemsPrefix(reportId) }, (pages) =>
+        pages?.map((p) => ({ ...p, items: p.items.map((i) => (i.id === itemId ? { ...i, review } : i)) })),
+      );
+      // checked values feed the precaution cards
+      qc.invalidateQueries({ queryKey: predictionKeys.predictions });
+    },
+    onError: (e) => {
+      // 409: the page was read again - its values are new, reload them
+      if (e instanceof ApiError && e.status === 409) {
+        qc.invalidateQueries({ queryKey: keys.report(reportId), exact: true });
+        qc.invalidateQueries({ queryKey: itemsPrefix(reportId) });
+      }
+    },
+  });
+}
+
+/** Confirm every still-unchecked value on one page. */
+export function useConfirmPage(reportId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (pageIndex: number) =>
+      apiJson<{ confirmed: number }>(`/reports/${reportId}/pages/${pageIndex}/confirm`, { method: "POST" }),
+    // returning the refetch keeps the button busy until the rows show it
+    onSuccess: () =>
+      Promise.all([
+        qc.invalidateQueries({ queryKey: itemsPrefix(reportId) }),
+        qc.invalidateQueries({ queryKey: predictionKeys.predictions }),
+      ]),
   });
 }
 

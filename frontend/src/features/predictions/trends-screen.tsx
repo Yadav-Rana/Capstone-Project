@@ -1,21 +1,24 @@
 "use client";
 
 import { Spinner } from "@/components/ui/spinner";
+import { useLocale, useT } from "@/i18n/client";
+import type { Dictionary } from "@/i18n/dictionaries";
 import { useVitals } from "@/lib/api/vitals";
 import type { Vital } from "@/lib/api/types";
 import { formatDate } from "@/lib/format";
-import { strings } from "@/lib/strings";
 import { ErrorNote } from "@/features/reports/error-note";
 import { PrecautionsSection } from "./precautions-section";
 
-function vitalText(v: Vital): string {
-  const name = strings.speak.vitalKind[v.kind] ?? v.kind;
+function vitalText(v: Vital, t: Dictionary): string {
+  const name = t.speak.vitalKind[v.kind] ?? v.kind;
   const value = v.value2 != null ? `${v.value}/${v.value2}` : `${v.value}`;
   return `${name} · ${value}${v.unit ? ` ${v.unit}` : ""}`;
 }
 
 export function TrendsScreen() {
-  const s = strings.trends;
+  const t = useT();
+  const locale = useLocale();
+  const s = t.trends;
   const vitals = useVitals();
   return (
     <div className="flex flex-col gap-8">
@@ -37,8 +40,8 @@ export function TrendsScreen() {
               key={v.id}
               className="flex items-center justify-between gap-3 rounded-2xl border border-border bg-surface px-4 py-3"
             >
-              <span className="font-semibold">{vitalText(v)}</span>
-              <span className="text-xs text-muted">{formatDate(v.measured_at)}</span>
+              <span className="font-semibold">{vitalText(v, t)}</span>
+              <span className="text-xs text-muted">{formatDate(v.measured_at, locale)}</span>
             </li>
           ))}
         </ul>

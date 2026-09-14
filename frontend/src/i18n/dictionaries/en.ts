@@ -1,9 +1,18 @@
-// Every user-facing string lives here so the Hindi (+1 regional) pass is a
-// second table, not a hunt through components.
-export const strings = {
+// English - the reference dictionary. Every other language must match this
+// shape exactly (the Dictionary type below), so a missing translation is a
+// type error, not a blank on screen.
+export const en = {
   appName: "Sehat Sathi",
   tagline: "Your reports, understood. Your visits, prepared.",
-  nav: { home: "Home", reports: "Reports", speak: "Speak", trends: "Trends", doctor: "Doctor" },
+  loading: "Loading",
+  nav: { home: "Home", reports: "Reports", speak: "Speak", trends: "Trends", doctor: "Doctor", primary: "Main menu" },
+  language: {
+    label: "Language",
+    title: "Choose your language",
+    lead: "Sehat Sathi will talk to you in this language. You can change it any time from the top bar.",
+    continue: "Continue",
+    saving: "Saving…",
+  },
   home: {
     greeting: (name?: string | null) => (name ? `Namaste, ${name.split(" ")[0]}` : "Namaste"),
     prompt: "What would you like to do?",
@@ -50,9 +59,11 @@ export const strings = {
     } as Record<string, string>,
   },
   detail: {
+    loadingReport: "Loading report…",
     readingPages: "Reading the pages of your report. This takes a few seconds.",
     failed: "We couldn't read this file.",
     page: (i: number) => `Page ${i + 1}`,
+    pages: "Pages",
     kind: { digital: "Text layer", scanned: "Scanned" } as Record<string, string>,
     readWithAi: "Read this page with AI",
     readAll: (n: number) => (n === 1 ? "Read 1 page with AI" : `Read ${n} pages with AI`),
@@ -76,6 +87,9 @@ export const strings = {
       none: "No range printed",
     },
     rangeLabel: "Printed range",
+    rangeBetween: (lo: string, hi: string) => `${lo} – ${hi}`,
+    rangeUpTo: (hi: string) => `up to ${hi}`,
+    rangeAbove: (lo: string) => `above ${lo}`,
     disclaimer:
       "This shows what the report says, as printed. It is not a diagnosis - discuss results with your doctor.",
     stalled: "Reading had stalled and was restarted. Please wait, then try again.",
@@ -98,6 +112,40 @@ export const strings = {
       digitalPending: "Nothing to read here - values on this page come from its text layer.",
     },
   },
+  review: {
+    lead: "Check each value against the page. Only values you check are used for your trends and precautions.",
+    progress: (done: number, total: number) => `${done} of ${total} checked`,
+    allChecked: "All values on this page are checked.",
+    status: {
+      unreviewed: "Not checked",
+      confirmed: "Checked",
+      corrected: "Corrected",
+      rejected: "Removed",
+    } as Record<string, string>,
+    confirm: "Looks right",
+    edit: "Fix",
+    reject: "Remove",
+    undo: "Undo",
+    readAs: (value: string) => `Read as ${value}`,
+    rejectedNote: "Not used for trends or precautions.",
+    confirmAll: (n: number) => (n === 1 ? "Confirm the last value" : `Confirm the remaining ${n}`),
+    confirmAllHint: "Only after comparing them with the page.",
+    confirmAllDone: (n: number) => (n === 1 ? "1 value confirmed." : `${n} values confirmed.`),
+    showOnPage: "Show on page",
+    form: {
+      title: "Fix this value",
+      evidence: "On the page",
+      name: "Test name",
+      value: "Value",
+      unit: "Unit",
+      refLow: "Range from",
+      refHigh: "Range to",
+      save: "Save correction",
+      cancel: "Cancel",
+      nameRequired: "The test name can't be empty.",
+    },
+    stale: "This page was read again. The new values are shown - please check them.",
+  },
   auth: {
     signIn: "Sign in",
     signUp: "Create account",
@@ -111,6 +159,8 @@ export const strings = {
     working: "Please wait…",
     showPassword: "Show password",
     hidePassword: "Hide password",
+    signInFailed: "Could not sign in. Check your email and password.",
+    signUpFailed: "Could not create the account.",
   },
   trends: {
     title: "My trends",
@@ -121,7 +171,7 @@ export const strings = {
   },
   precautions: {
     title: "Precautions",
-    lead: "Computed from your reports, logged vitals and health profile using published, cited risk scores.",
+    lead: "Computed from your checked report values, logged vitals and health profile using published, cited risk scores.",
     bands: {
       no_action: "No action suggested",
       watch: "Worth watching",
@@ -159,6 +209,7 @@ export const strings = {
       smoking: "Smoking",
     } as Record<string, string>,
     trendValue: { drifting: "moving toward its limit", outside: "outside its printed range" } as Record<string, string>,
+    latest: (value: string | number) => `last: ${value}`,
     points: (n: number) => (n === 1 ? "1 point" : `${n} points`),
     missingLead: "To compute this, add:",
     missing: {
@@ -179,7 +230,7 @@ export const strings = {
     fillProfile: "Fill health profile",
     logReading: "Log a reading",
     notApplicableAge: "The heart-risk charts apply from age 40 to 80.",
-    unverifiedNote: "Based on values read from your reports as printed - please check them on each report page.",
+    unverifiedNote: "Only report values you have checked are used - unchecked values on your report pages are left out.",
     disclaimer:
       "These are precautions, not a diagnosis. They use published risk scores and only say what may be worth attention - your doctor decides what it means.",
   },
@@ -213,9 +264,8 @@ export const strings = {
   },
   speak: {
     title: "Speak to log",
-    lead: "Pick your language, then say a reading - like “आज शुगर 140 थी” or “BP 130 over 85”.",
+    lead: "Pick your language, then say a reading - like “sugar 140” or “BP 130 over 85”.",
     languageLabel: "I will speak in",
-    languages: { hi: "हिंदी", en: "English" },
     start: "Tap to speak",
     stop: "Tap to stop",
     recording: "Listening…",
@@ -240,5 +290,12 @@ export const strings = {
     generic: "Something went wrong. Please try again.",
     offline: "You seem to be offline.",
     signedOut: "Your session ended. Please sign in again.",
+    notFound: "We couldn't find that. It may have been removed.",
+    tooBig: "That file is too large.",
+    badType: "That type of file isn't supported.",
+    invalid: "Some details don't look right. Please check and try again.",
+    busy: "The service is busy right now. Please try again in a minute.",
   },
 };
+
+export type Dictionary = typeof en;

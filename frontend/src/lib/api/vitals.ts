@@ -3,6 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiJson, apiRequest } from "./client";
 import { keys as predictionKeys } from "./predictions";
+import type { Locale } from "@/i18n/config";
 import type { Vital, VitalIn, VoiceParse } from "./types";
 
 export const keys = {
@@ -33,7 +34,7 @@ export function useLogVital() {
   });
 }
 
-export type SpeakLanguage = "hi" | "en";
+export type SpeakLanguage = Locale;
 
 /** Voice clip -> transcript + candidate vitals. Saves nothing: each
  * candidate is confirmed explicitly through useLogVital. */

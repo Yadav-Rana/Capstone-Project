@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
-import { strings } from "@/lib/strings";
+import { useT } from "@/i18n/client";
 import { cn } from "@/lib/cn";
 
 /** Password input with a show/hide toggle. The toggle's accessible name is
@@ -13,6 +13,7 @@ export function PasswordField({
   className,
   ...rest
 }: Omit<React.InputHTMLAttributes<HTMLInputElement>, "type"> & { id: string }) {
+  const t = useT();
   const [shown, setShown] = useState(false);
   return (
     <div className="relative">
@@ -25,7 +26,7 @@ export function PasswordField({
         data-testid="password-toggle"
       >
         {shown ? <EyeOff className="size-5" aria-hidden /> : <Eye className="size-5" aria-hidden />}
-        <span className="sr-only">{shown ? strings.auth.hidePassword : strings.auth.showPassword}</span>
+        <span className="sr-only">{shown ? t.auth.hidePassword : t.auth.showPassword}</span>
       </button>
     </div>
   );

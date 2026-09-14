@@ -1,7 +1,8 @@
 import type { MetadataRoute } from "next";
-import { strings } from "@/lib/strings";
+import { en as strings } from "@/i18n/dictionaries/en";
 
-// PWA manifest (installable on Android/desktop Chrome). Offline shell via a
+// PWA manifest (installable on Android/desktop Chrome). English: the manifest
+// is fetched once at install time, not per locale. Offline shell via a
 // service worker is a later slice; the manifest is the day-one piece.
 export default function manifest(): MetadataRoute.Manifest {
   return {

@@ -1,12 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Spinner } from "@/components/ui/spinner";
 import { useProfile, useSaveProfile } from "@/lib/api/predictions";
 import type { Profile } from "@/lib/api/types";
-import { strings } from "@/lib/strings";
+import { useT } from "@/i18n/client";
 import { cn } from "@/lib/cn";
 import { ErrorNote } from "@/features/reports/error-note";
 
@@ -85,15 +85,18 @@ function NumberField({
 }
 
 export function ProfileForm() {
-  const s = strings.profile;
   const profile = useProfile();
-  const save = useSaveProfile();
-  const [form, setForm] = useState<Profile>(EMPTY);
-  const [saved, setSaved] = useState(false);
+  if (profile.isPending) return <Spinner />;
+  if (profile.error) return <ErrorNote error={profile.error} />;
+  // the form owns its draft from here, seeded once with what is saved
+  return <ProfileFields initial={{ ...EMPTY, ...profile.data }} />;
+}
 
-  useEffect(() => {
-    if (profile.data) setForm({ ...EMPTY, ...profile.data });
-  }, [profile.data]);
+function ProfileFields({ initial }: { initial: Profile }) {
+  const s = useT().profile;
+  const save = useSaveProfile();
+  const [form, setForm] = useState<Profile>(initial);
+  const [saved, setSaved] = useState(false);
 
   function set<K extends keyof Profile>(key: K, value: Profile[K]) {
     setSaved(false);
@@ -106,9 +109,6 @@ export function ProfileForm() {
     await save.mutateAsync(body as Profile);
     setSaved(true);
   }
-
-  if (profile.isPending) return <Spinner />;
-  if (profile.error) return <ErrorNote error={profile.error} />;
 
   const yesNo = (label: string, key: keyof Profile, hint?: string) => (
     <Choice

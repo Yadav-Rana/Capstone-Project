@@ -1,6 +1,8 @@
+"use client";
+
 import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
-import { strings } from "@/lib/strings";
+import { useT } from "@/i18n/client";
 import { cn } from "@/lib/cn";
 
 /** One of the four big home actions (PLAN: button-first, not chat). */
@@ -17,6 +19,7 @@ export function ActionTile({
   hint: string;
   soon?: boolean;
 }) {
+  const t = useT();
   const inner = (
     <>
       <span
@@ -30,7 +33,7 @@ export function ActionTile({
       </span>
       <span className="flex flex-col gap-0.5">
         <span className="text-lg font-bold leading-tight">{title}</span>
-        <span className="text-sm text-muted">{soon ? strings.home.comingSoon : hint}</span>
+        <span className="text-sm text-muted">{soon ? t.home.comingSoon : hint}</span>
       </span>
     </>
   );

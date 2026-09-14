@@ -1,5 +1,7 @@
 // Mirrors backend/app/schemas.py - the JSON the API returns.
 
+import type { Locale } from "@/i18n/config";
+
 export type ReportStatus = "uploaded" | "processing" | "done" | "failed";
 export type PageStatus = "pending" | "extracting" | "extracted" | "failed";
 export type PageKind = "digital" | "scanned";
@@ -35,7 +37,32 @@ export interface ExtractQueued {
   queued_pages: number;
 }
 
+export type ReviewStatus = "unreviewed" | "confirmed" | "corrected" | "rejected";
+export type ReviewAction = "confirmed" | "corrected" | "rejected" | "reset";
+
+/** The user's verdict on one value + its EFFECTIVE fields (corrected ones
+ * after a correction, the extracted ones otherwise). */
+export interface Review {
+  status: ReviewStatus;
+  name: string | null;
+  value: string | null;
+  unit: string | null;
+  ref_low: string | null;
+  ref_high: string | null;
+  reviewed_at: string | null;
+}
+
+export interface ReviewIn {
+  action: ReviewAction;
+  name?: string;
+  value?: string;
+  unit?: string;
+  ref_low?: string;
+  ref_high?: string;
+}
+
 export interface Item {
+  id: string;
   item_index: number;
   kind: string;
   name: string;
@@ -47,6 +74,11 @@ export interface Item {
   confidence: number | null;
   raw_text: string | null;
   loinc_code: string | null;
+  review: Review;
+}
+
+export interface Preferences {
+  locale: Locale | null; // null = not chosen yet (first login)
 }
 
 // -- prediction & precaution layer + vitals ---------------------------------

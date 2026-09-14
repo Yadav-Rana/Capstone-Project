@@ -1,4 +1,8 @@
+import { intlLocales, type Locale } from "@/i18n/config";
+import type { Dictionary } from "@/i18n/dictionaries";
 import type { Item } from "./api/types";
+
+type RangeFields = Pick<Item, "value" | "ref_low" | "ref_high">;
 
 export function formatBytes(n: number): string {
   if (n < 1024) return `${n} B`;
@@ -6,9 +10,9 @@ export function formatBytes(n: number): string {
   return `${(n / (1024 * 1024)).toFixed(1)} MB`;
 }
 
-export function formatDate(iso: string): string {
+export function formatDate(iso: string, locale: Locale): string {
   const d = new Date(iso);
-  return d.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+  return d.toLocaleDateString(intlLocales[locale], { day: "numeric", month: "short", year: "numeric" });
 }
 
 /** "13.2", "1,20,000", "<0.5" -> number | null. Values stay strings as
@@ -24,7 +28,7 @@ export type RangeStatus = "in" | "low" | "high" | "none";
 
 /** Compare a value with the range PRINTED on the report - never a clinical
  * judgement, just arithmetic on what the lab itself printed. */
-export function rangeStatus(item: Item): RangeStatus {
+export function rangeStatus(item: RangeFields): RangeStatus {
   const v = parseNumber(item.value);
   const lo = parseNumber(item.ref_low);
   const hi = parseNumber(item.ref_high);
@@ -34,10 +38,10 @@ export function rangeStatus(item: Item): RangeStatus {
   return "in";
 }
 
-export function printedRange(item: Item): string | null {
-  if (item.ref_low && item.ref_high) return `${item.ref_low} – ${item.ref_high}`;
-  if (item.ref_high) return `up to ${item.ref_high}`;
-  if (item.ref_low) return `above ${item.ref_low}`;
+export function printedRange(item: RangeFields, t: Dictionary): string | null {
+  if (item.ref_low && item.ref_high) return t.detail.rangeBetween(item.ref_low, item.ref_high);
+  if (item.ref_high) return t.detail.rangeUpTo(item.ref_high);
+  if (item.ref_low) return t.detail.rangeAbove(item.ref_low);
   return null;
 }
 

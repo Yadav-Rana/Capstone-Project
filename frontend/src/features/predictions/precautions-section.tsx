@@ -2,7 +2,7 @@
 
 import { Spinner } from "@/components/ui/spinner";
 import { usePredictions } from "@/lib/api/predictions";
-import { strings } from "@/lib/strings";
+import { useT } from "@/i18n/client";
 import { useReveal } from "@/lib/motion";
 import { ErrorNote } from "@/features/reports/error-note";
 import { PrecautionCard } from "./precaution-card";
@@ -12,7 +12,7 @@ import { PrecautionCard } from "./precaution-card";
 export function PrecautionsSection({ heading = true }: { heading?: boolean }) {
   const predictions = usePredictions();
   const grid = useReveal<HTMLDivElement>(predictions.data?.length ?? 0);
-  const s = strings.precautions;
+  const s = useT().precautions;
   return (
     <section className="flex flex-col gap-3" aria-label={s.title}>
       {heading && (

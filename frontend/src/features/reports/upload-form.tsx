@@ -7,13 +7,14 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useUploadReport } from "@/lib/api/reports";
 import { formatBytes } from "@/lib/format";
-import { strings } from "@/lib/strings";
+import { useT } from "@/i18n/client";
 import { ErrorNote } from "./error-note";
 
 const ACCEPT = ["application/pdf", "image/jpeg", "image/png"];
 const MAX_BYTES = 25 * 1024 * 1024;
 
 export function UploadForm() {
+  const t = useT();
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
@@ -25,8 +26,8 @@ export function UploadForm() {
     setProblem(null);
     setNote(null);
     if (!f) return setFile(null);
-    if (!ACCEPT.includes(f.type)) return setProblem(strings.upload.badType);
-    if (f.size > MAX_BYTES) return setProblem(strings.upload.tooBig);
+    if (!ACCEPT.includes(f.type)) return setProblem(t.upload.badType);
+    if (f.size > MAX_BYTES) return setProblem(t.upload.tooBig);
     setFile(f);
   }
 
@@ -34,7 +35,7 @@ export function UploadForm() {
     e.preventDefault();
     if (!file) return;
     const { report, duplicate } = await upload.mutateAsync(file);
-    if (duplicate) setNote(strings.upload.duplicate);
+    if (duplicate) setNote(t.upload.duplicate);
     router.push(`/reports/${report.id}`);
   }
 
@@ -43,8 +44,8 @@ export function UploadForm() {
   return (
     <form onSubmit={submit} className="flex flex-col gap-4 max-w-xl">
       <div>
-        <h1 className="text-3xl font-bold">{strings.upload.title}</h1>
-        <p className="text-muted mt-1">{strings.upload.lead}</p>
+        <h1 className="text-3xl font-bold">{t.upload.title}</h1>
+        <p className="text-muted mt-1">{t.upload.lead}</p>
       </div>
 
       <input
@@ -66,7 +67,7 @@ export function UploadForm() {
             <span className="block text-sm text-muted">{formatBytes(file.size)}</span>
           </span>
           <Button type="button" variant="ghost" onClick={() => input.current?.click()} disabled={upload.isPending}>
-            {strings.upload.change}
+            {t.upload.change}
           </Button>
         </Card>
       ) : (
@@ -81,8 +82,8 @@ export function UploadForm() {
           className="rounded-tile border-2 border-dashed border-accent/50 bg-surface hover:bg-accent-soft/40 p-10 min-h-48 flex flex-col items-center justify-center gap-3 text-center"
         >
           <UploadCloud className="size-12 text-accent" aria-hidden />
-          <span className="text-lg font-semibold">{strings.upload.drop}</span>
-          <span className="text-sm text-muted">{strings.upload.dropHint}</span>
+          <span className="text-lg font-semibold">{t.upload.drop}</span>
+          <span className="text-sm text-muted">{t.upload.dropHint}</span>
         </button>
       )}
 
@@ -95,7 +96,7 @@ export function UploadForm() {
       {upload.error && <ErrorNote error={upload.error} />}
 
       <Button type="submit" size="lg" disabled={!file || upload.isPending} data-testid="upload-submit">
-        {upload.isPending ? strings.upload.uploading : strings.upload.submit}
+        {upload.isPending ? t.upload.uploading : t.upload.submit}
       </Button>
     </form>
   );

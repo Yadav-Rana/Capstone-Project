@@ -6,25 +6,19 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Spinner } from "@/components/ui/spinner";
+import { useLocale, useT } from "@/i18n/client";
+import { isLocale, localeNames, locales } from "@/i18n/config";
+import type { Dictionary } from "@/i18n/dictionaries";
 import { useLogVital, useVitals, useVoiceParse, type SpeakLanguage } from "@/lib/api/vitals";
 import type { Vital, VoiceCandidate, VoiceParse } from "@/lib/api/types";
 import { formatDate } from "@/lib/format";
-import { strings } from "@/lib/strings";
 import { cn } from "@/lib/cn";
 import { ErrorNote } from "@/features/reports/error-note";
 
 const LANGUAGE_KEY = "speak.language";
-const LANGUAGES: SpeakLanguage[] = ["hi", "en"];
 
-function pickMime(): string | undefined {
-  if (typeof MediaRecorder === "undefined") return undefined;
-  return ["audio/webm;codecs=opus", "audio/webm", "audio/ogg;codecs=opus"].find((t) =>
-    MediaRecorder.isTypeSupported(t),
-  );
-}
-
-// the remembered language lives outside React: localStorage when allowed,
-// this module variable when storage is blocked, so the choice holds either way
+// the speaking language lives outside React: localStorage when allowed, this
+// module variable when storage is blocked. Unset = speak in the UI language.
 let chosenLanguage: SpeakLanguage | null = null;
 const languageListeners = new Set<() => void>();
 
@@ -35,12 +29,13 @@ function subscribeLanguage(onChange: () => void) {
   };
 }
 
-function storedLanguage(): SpeakLanguage {
+function storedLanguage(): SpeakLanguage | null {
   if (chosenLanguage) return chosenLanguage;
   try {
-    return localStorage.getItem(LANGUAGE_KEY) === "en" ? "en" : "hi";
+    const saved = localStorage.getItem(LANGUAGE_KEY);
+    return isLocale(saved) ? saved : null;
   } catch {
-    return "hi";
+    return null;
   }
 }
 
@@ -54,19 +49,29 @@ function chooseLanguage(l: SpeakLanguage) {
   languageListeners.forEach((notify) => notify());
 }
 
-function vitalText(kind: string, value: number, value2: number | null, unit?: string | null): string {
-  const name = strings.speak.vitalKind[kind] ?? kind;
+function pickMime(): string | undefined {
+  if (typeof MediaRecorder === "undefined") return undefined;
+  return ["audio/webm;codecs=opus", "audio/webm", "audio/ogg;codecs=opus"].find((type) =>
+    MediaRecorder.isTypeSupported(type),
+  );
+}
+
+function vitalText(t: Dictionary, kind: string, value: number, value2: number | null, unit?: string | null): string {
+  const name = t.speak.vitalKind[kind] ?? kind;
   const v = value2 != null ? `${value}/${value2}` : `${value}`;
   return `${name} · ${v}${unit ? ` ${unit}` : ""}`;
 }
 
 function CandidateRow({
-  candidate, transcript, onDone,
+  candidate,
+  transcript,
+  onDone,
 }: {
   candidate: VoiceCandidate;
   transcript: string;
   onDone: () => void;
 }) {
+  const t = useT();
   const log = useLogVital();
   const [state, setState] = useState<"open" | "saved">("open");
   async function confirm() {
@@ -83,19 +88,19 @@ function CandidateRow({
   return (
     <Card className="p-4 flex items-center gap-3" data-testid="voice-candidate">
       <span className="min-w-0 flex-1 font-semibold">
-        {vitalText(candidate.kind, candidate.value, candidate.value2, candidate.unit)}
+        {vitalText(t, candidate.kind, candidate.value, candidate.value2, candidate.unit)}
       </span>
       {state === "saved" ? (
         <Badge tone="sage">
-          <Check className="size-3.5" aria-hidden /> {strings.speak.savedOne}
+          <Check className="size-3.5" aria-hidden /> {t.speak.savedOne}
         </Badge>
       ) : (
         <>
           <Button type="button" onClick={confirm} disabled={log.isPending} className="min-h-11 px-4 text-sm">
-            {strings.speak.confirm}
+            {t.speak.confirm}
           </Button>
           <Button type="button" variant="ghost" onClick={onDone} disabled={log.isPending} className="min-h-11 px-3 text-sm">
-            <X className="size-4" aria-hidden /> {strings.speak.dismiss}
+            <X className="size-4" aria-hidden /> {t.speak.dismiss}
           </Button>
         </>
       )}
@@ -105,19 +110,22 @@ function CandidateRow({
 }
 
 export function VoiceRecorder() {
-  const s = strings.speak;
+  const t = useT();
+  const locale = useLocale();
+  const s = t.speak;
   const parse = useVoiceParse();
   const vitals = useVitals();
   const [recording, setRecording] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [result, setResult] = useState<VoiceParse | null>(null);
   const [dismissed, setDismissed] = useState<number[]>([]);
-  const language = useSyncExternalStore(subscribeLanguage, storedLanguage, () => "hi" as const);
+  const stored = useSyncExternalStore(subscribeLanguage, storedLanguage, () => null);
+  const language: SpeakLanguage = stored ?? locale;
   const recorder = useRef<MediaRecorder | null>(null);
   const chunks = useRef<Blob[]>([]);
   const supported = typeof window !== "undefined" && !!navigator.mediaDevices && typeof MediaRecorder !== "undefined";
 
-  useEffect(() => () => recorder.current?.stream.getTracks().forEach((t) => t.stop()), []);
+  useEffect(() => () => recorder.current?.stream.getTracks().forEach((track) => track.stop()), []);
 
   async function start() {
     setProblem(null);
@@ -131,7 +139,7 @@ export function VoiceRecorder() {
       chunks.current = [];
       rec.ondataavailable = (e) => e.data.size > 0 && chunks.current.push(e.data);
       rec.onstop = async () => {
-        stream.getTracks().forEach((t) => t.stop());
+        stream.getTracks().forEach((track) => track.stop());
         const blob = new Blob(chunks.current, { type: rec.mimeType || "audio/webm" });
         try {
           setResult(await parse.mutateAsync({ blob, language: spokenIn }));
@@ -167,8 +175,8 @@ export function VoiceRecorder() {
         <div className="flex flex-col items-center gap-3 py-4">
           <div className="flex flex-col items-center gap-2">
             <span className="text-sm font-semibold text-fg/80">{s.languageLabel}</span>
-            <div className="flex gap-2" role="group" aria-label={s.languageLabel}>
-              {LANGUAGES.map((l) => (
+            <div className="flex flex-wrap justify-center gap-2" role="group" aria-label={s.languageLabel}>
+              {locales.map((l) => (
                 <button
                   key={l}
                   type="button"
@@ -183,7 +191,7 @@ export function VoiceRecorder() {
                       : "bg-surface border-border text-fg/80 hover:bg-surface-2",
                   )}
                 >
-                  {s.languages[l]}
+                  {localeNames[l]}
                 </button>
               ))}
             </div>
@@ -244,13 +252,13 @@ export function VoiceRecorder() {
         <h2 className="text-xl font-bold">{s.recent}</h2>
         {vitals.isPending && <Spinner />}
         {vitals.error && <ErrorNote error={vitals.error} />}
-        {vitals.data && recent.length === 0 && <p className="text-muted">{strings.trends.noVitals}</p>}
+        {vitals.data && recent.length === 0 && <p className="text-muted">{t.trends.noVitals}</p>}
         <ul className="flex flex-col gap-2">
           {recent.map((v: Vital) => (
             <li key={v.id} className="flex items-center justify-between gap-3 rounded-2xl border border-border bg-surface px-4 py-3">
-              <span className="font-semibold">{vitalText(v.kind, v.value, v.value2, v.unit)}</span>
+              <span className="font-semibold">{vitalText(t, v.kind, v.value, v.value2, v.unit)}</span>
               <span className="text-xs text-muted">
-                {formatDate(v.measured_at)} · {v.source === "voice" ? s.sourceVoice : s.sourceManual}
+                {formatDate(v.measured_at, locale)} · {v.source === "voice" ? s.sourceVoice : s.sourceManual}
               </span>
             </li>
           ))}

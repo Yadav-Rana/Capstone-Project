@@ -6,7 +6,7 @@ import { Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
 import { animate } from "animejs";
 import { cn } from "@/lib/cn";
-import { strings } from "@/lib/strings";
+import { useT } from "@/i18n/client";
 
 const THEME_COLOR = { light: "#4f7a45", dark: "#111611" } as const;
 
@@ -54,6 +54,7 @@ function revealTheme(apply: () => void, x: number, y: number) {
 }
 
 export function ThemeToggle({ className }: { className?: string }) {
+  const t = useT();
   const { theme, setTheme } = useTheme();
   const mounted = useMounted();
   const icon = useRef<HTMLSpanElement>(null);
@@ -89,8 +90,8 @@ export function ThemeToggle({ className }: { className?: string }) {
     <button
       type="button"
       onClick={toggle}
-      aria-label={dark ? strings.theme.toLight : strings.theme.toDark}
-      title={dark ? strings.theme.toLight : strings.theme.toDark}
+      aria-label={dark ? t.theme.toLight : t.theme.toDark}
+      title={dark ? t.theme.toLight : t.theme.toDark}
       data-testid="theme-toggle"
       data-theme={mounted ? theme : undefined}
       className={cn(

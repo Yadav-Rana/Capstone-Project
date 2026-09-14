@@ -3,9 +3,10 @@
 import Link from "next/link";
 import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
-import { strings } from "@/lib/strings";
+import { useT } from "@/i18n/client";
 import { LogoMark } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { LanguageSwitcher } from "@/features/language/language-switcher";
 import { useReveal } from "@/lib/motion";
 import { PasswordField } from "./password-field";
 
@@ -17,33 +18,36 @@ const field =
   "focus:border-accent";
 
 export function AuthForm({ mode, action }: { mode: "sign-in" | "sign-up"; action: Action }) {
+  const t = useT();
   const [state, formAction, pending] = useActionState(action, null);
   const reveal = useReveal<HTMLFormElement>(mode);
   const signUp = mode === "sign-up";
   const passwordId = `${mode}-password`;
   return (
     <main className="min-h-dvh flex items-center justify-center p-6">
+      {/* before sign-in: this browser only; the account choice comes after login */}
+      <LanguageSwitcher persist={false} className="fixed top-3 left-3" />
       <ThemeToggle className="fixed top-3 right-3" />
       <form ref={reveal} action={formAction} className="w-full max-w-sm flex flex-col gap-4" noValidate={false}>
         <div className="text-center mb-2">
           <LogoMark className="mx-auto size-16 mb-3" decorative />
-          <h1 className="text-2xl font-bold">{strings.appName}</h1>
-          <p className="text-muted text-sm mt-1">{strings.tagline}</p>
+          <h1 className="text-2xl font-bold">{t.appName}</h1>
+          <p className="text-muted text-sm mt-1">{t.tagline}</p>
         </div>
 
         {signUp && (
           <label className="flex flex-col gap-1 text-sm font-semibold">
-            {strings.auth.name}
+            {t.auth.name}
             <input name="name" autoComplete="name" required className={field} suppressHydrationWarning />
           </label>
         )}
         <label className="flex flex-col gap-1 text-sm font-semibold">
-          {strings.auth.email}
+          {t.auth.email}
           {/* suppressHydrationWarning: password managers / mail extensions decorate these inputs before React hydrates (seen: data-temp-mail-org) */}
           <input name="email" type="email" autoComplete="email" required inputMode="email" className={field} suppressHydrationWarning />
         </label>
         <div className="flex flex-col gap-1 text-sm font-semibold">
-          <label htmlFor={passwordId}>{strings.auth.password}</label>
+          <label htmlFor={passwordId}>{t.auth.password}</label>
           <PasswordField
             id={passwordId}
             name="password"
@@ -53,7 +57,7 @@ export function AuthForm({ mode, action }: { mode: "sign-in" | "sign-up"; action
             className={field}
             suppressHydrationWarning
           />
-          {signUp && <span className="text-xs font-normal text-muted">{strings.auth.passwordHint}</span>}
+          {signUp && <span className="text-xs font-normal text-muted">{t.auth.passwordHint}</span>}
         </div>
 
         {state?.error && (
@@ -63,13 +67,13 @@ export function AuthForm({ mode, action }: { mode: "sign-in" | "sign-up"; action
         )}
 
         <Button type="submit" size="lg" disabled={pending}>
-          {pending ? strings.auth.working : signUp ? strings.auth.signUp : strings.auth.signIn}
+          {pending ? t.auth.working : signUp ? t.auth.signUp : t.auth.signIn}
         </Button>
 
         <p className="text-center text-sm text-muted">
-          {signUp ? strings.auth.haveAccount : strings.auth.noAccount}{" "}
+          {signUp ? t.auth.haveAccount : t.auth.noAccount}{" "}
           <Link href={signUp ? "/auth/sign-in" : "/auth/sign-up"} className="font-semibold text-accent-strong">
-            {signUp ? strings.auth.signIn : strings.auth.signUp}
+            {signUp ? t.auth.signIn : t.auth.signUp}
           </Link>
         </p>
       </form>

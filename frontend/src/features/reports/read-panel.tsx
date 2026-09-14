@@ -4,8 +4,8 @@ import { Check, RotateCcw, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Spinner } from "@/components/ui/spinner";
+import { useT } from "@/i18n/client";
 import type { Page, PageItems } from "@/lib/api/types";
-import { strings } from "@/lib/strings";
 import { ErrorNote } from "./error-note";
 import { ItemsList } from "./items-list";
 
@@ -34,6 +34,7 @@ function SkeletonRows() {
  * failed (why + retry) and read (the values list).
  */
 export function ReadPanel({
+  reportId,
   page,
   pageItems,
   itemsError,
@@ -46,6 +47,7 @@ export function ReadPanel({
   activeIndex,
   onActivate,
 }: {
+  reportId: string;
   page: Page;
   pageItems: PageItems | undefined;
   itemsError: unknown;
@@ -58,7 +60,7 @@ export function ReadPanel({
   activeIndex: number | null;
   onActivate: (i: number | null) => void;
 }) {
-  const s = strings.detail;
+  const s = useT().detail;
   const noticeEl = notice && (
     <p role="status" className="text-sm font-medium text-fg/80">
       {notice}
@@ -141,7 +143,7 @@ export function ReadPanel({
   }
   return (
     <Card className="p-4 sm:p-5" data-testid="read-panel">
-      <ItemsList page={pageItems} activeIndex={activeIndex} onActivate={onActivate} />
+      <ItemsList reportId={reportId} pageInfo={page} page={pageItems} activeIndex={activeIndex} onActivate={onActivate} />
       {noticeEl}
     </Card>
   );

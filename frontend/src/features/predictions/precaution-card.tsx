@@ -1,10 +1,13 @@
+"use client";
+
 import { Activity, Droplets, HeartPulse } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Badge, type Tone } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { ButtonLink } from "@/components/ui/button";
+import { useT } from "@/i18n/client";
+import type { Dictionary } from "@/i18n/dictionaries";
 import type { Prediction } from "@/lib/api/types";
-import { strings } from "@/lib/strings";
 
 const bandTone: Record<string, Tone> = { no_action: "sage", watch: "warn", discuss: "bad" };
 const icons: Record<Prediction["condition"], LucideIcon> = {
@@ -13,12 +16,13 @@ const icons: Record<Prediction["condition"], LucideIcon> = {
   blood_pressure: Activity,
 };
 
-function driverLine(d: Prediction["drivers"][number]): string {
-  const name = strings.precautions.driverName[d.name] ?? d.name;
-  if (d.name.startsWith("findrisc.")) return `${name} · ${strings.precautions.points(Number(d.value))}`;
+function driverLine(d: Prediction["drivers"][number], t: Dictionary): string {
+  const s = t.precautions;
+  const name = s.driverName[d.name] ?? d.name;
+  if (d.name.startsWith("findrisc.")) return `${name} · ${s.points(Number(d.value))}`;
   if (d.name.startsWith("trend.")) {
-    const what = strings.precautions.trendValue[String(d.value)] ?? String(d.value);
-    return d.latest != null ? `${name} · ${what} (last: ${d.latest})` : `${name} · ${what}`;
+    const what = s.trendValue[String(d.value)] ?? String(d.value);
+    return d.latest != null ? `${name} · ${what} (${s.latest(d.latest)})` : `${name} · ${what}`;
   }
   if (d.value === "yes") return name;
   return `${name} · ${d.value}`;
@@ -27,7 +31,8 @@ function driverLine(d: Prediction["drivers"][number]): string {
 /** One precaution per tracked condition: a band, what drove it, or what is
  * still missing. Never a probability, never a disease label (PLAN §7). */
 export function PrecautionCard({ prediction: p }: { prediction: Prediction }) {
-  const s = strings.precautions;
+  const t = useT();
+  const s = t.precautions;
   const Icon = icons[p.condition];
   const computed = p.status === "computed" && p.band != null;
   const missing = p.missing.map((k) => s.missing[k] ?? k);
@@ -57,7 +62,7 @@ export function PrecautionCard({ prediction: p }: { prediction: Prediction }) {
           <p className="font-semibold text-fg/80">{s.drivers}</p>
           <ul className="mt-1 flex flex-col gap-0.5 text-muted">
             {p.drivers.map((d, i) => (
-              <li key={i}>{driverLine(d)}</li>
+              <li key={i}>{driverLine(d, t)}</li>
             ))}
           </ul>
         </div>

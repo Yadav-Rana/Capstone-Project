@@ -1,11 +1,15 @@
+"use client";
+
 import Link from "next/link";
 import { FileText, Image as ImageIcon } from "lucide-react";
+import { useLocale, useT } from "@/i18n/client";
 import type { Report } from "@/lib/api/types";
 import { formatBytes, formatDate } from "@/lib/format";
-import { strings } from "@/lib/strings";
 import { ReportStatusPill } from "./status-pill";
 
 export function ReportCard({ report }: { report: Report }) {
+  const t = useT();
+  const locale = useLocale();
   const Icon = report.mime_type === "application/pdf" ? FileText : ImageIcon;
   return (
     <Link
@@ -18,8 +22,8 @@ export function ReportCard({ report }: { report: Report }) {
       <span className="min-w-0 flex-1">
         <span className="block font-semibold truncate">{report.filename}</span>
         <span className="block text-sm text-muted">
-          {formatDate(report.created_at)}
-          {report.page_count != null && ` · ${strings.reports.pages(report.page_count)}`}
+          {formatDate(report.created_at, locale)}
+          {report.page_count != null && ` · ${t.reports.pages(report.page_count)}`}
           {` · ${formatBytes(report.byte_size)}`}
         </span>
       </span>

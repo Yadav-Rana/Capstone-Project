@@ -74,7 +74,10 @@
   --color-info-soft: var(--info-soft);
   --color-ring: var(--ring);
 
-  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+  /* Geist has no Devanagari/Gurmukhi glyphs: those fall through to the
+     platform's Indic fonts (Nirmala UI on Windows, Noto on Android/Linux) */
+  --font-sans: var(--font-geist-sans), system-ui, "Nirmala UI", "Noto Sans Devanagari", "Noto Sans Gurmukhi",
+    "Mangal", "Raavi", sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 
   --radius-card: 1.25rem;
@@ -92,6 +95,12 @@ body {
   font-family: var(--font-sans);
   -webkit-tap-highlight-color: transparent;
   transition: background-color 200ms ease, color 200ms ease;
+}
+
+/* Indic vowel signs sit above and below the letters - give lines room */
+html:lang(hi) body,
+html:lang(pa) body {
+  line-height: 1.6;
 }
 
 /* large, visible focus for keyboard + low-vision users */
