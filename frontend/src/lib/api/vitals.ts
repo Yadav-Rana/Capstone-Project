@@ -33,14 +33,17 @@ export function useLogVital() {
   });
 }
 
+export type SpeakLanguage = "hi" | "en";
+
 /** Voice clip -> transcript + candidate vitals. Saves nothing: each
  * candidate is confirmed explicitly through useLogVital. */
 export function useVoiceParse() {
   return useMutation({
-    mutationFn: async (blob: Blob): Promise<VoiceParse> => {
+    mutationFn: async ({ blob, language }: { blob: Blob; language: SpeakLanguage }): Promise<VoiceParse> => {
       const body = new FormData();
       const ext = blob.type.includes("ogg") ? "ogg" : "webm";
       body.append("file", blob, `clip.${ext}`);
+      body.append("language", language);
       const res = await apiRequest("/vitals/voice", { method: "POST", body });
       return (await res.json()) as VoiceParse;
     },

@@ -1,23 +1,57 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Check, Mic, Square, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Spinner } from "@/components/ui/spinner";
-import { useLogVital, useVitals, useVoiceParse } from "@/lib/api/vitals";
+import { useLogVital, useVitals, useVoiceParse, type SpeakLanguage } from "@/lib/api/vitals";
 import type { Vital, VoiceCandidate, VoiceParse } from "@/lib/api/types";
 import { formatDate } from "@/lib/format";
 import { strings } from "@/lib/strings";
 import { cn } from "@/lib/cn";
 import { ErrorNote } from "@/features/reports/error-note";
 
+const LANGUAGE_KEY = "speak.language";
+const LANGUAGES: SpeakLanguage[] = ["hi", "en"];
+
 function pickMime(): string | undefined {
   if (typeof MediaRecorder === "undefined") return undefined;
   return ["audio/webm;codecs=opus", "audio/webm", "audio/ogg;codecs=opus"].find((t) =>
     MediaRecorder.isTypeSupported(t),
   );
+}
+
+// the remembered language lives outside React: localStorage when allowed,
+// this module variable when storage is blocked, so the choice holds either way
+let chosenLanguage: SpeakLanguage | null = null;
+const languageListeners = new Set<() => void>();
+
+function subscribeLanguage(onChange: () => void) {
+  languageListeners.add(onChange);
+  return () => {
+    languageListeners.delete(onChange);
+  };
+}
+
+function storedLanguage(): SpeakLanguage {
+  if (chosenLanguage) return chosenLanguage;
+  try {
+    return localStorage.getItem(LANGUAGE_KEY) === "en" ? "en" : "hi";
+  } catch {
+    return "hi";
+  }
+}
+
+function chooseLanguage(l: SpeakLanguage) {
+  chosenLanguage = l;
+  try {
+    localStorage.setItem(LANGUAGE_KEY, l);
+  } catch {
+    /* storage blocked - chosenLanguage still holds it for this visit */
+  }
+  languageListeners.forEach((notify) => notify());
 }
 
 function vitalText(kind: string, value: number, value2: number | null, unit?: string | null): string {
@@ -78,6 +112,7 @@ export function VoiceRecorder() {
   const [problem, setProblem] = useState<string | null>(null);
   const [result, setResult] = useState<VoiceParse | null>(null);
   const [dismissed, setDismissed] = useState<number[]>([]);
+  const language = useSyncExternalStore(subscribeLanguage, storedLanguage, () => "hi" as const);
   const recorder = useRef<MediaRecorder | null>(null);
   const chunks = useRef<Blob[]>([]);
   const supported = typeof window !== "undefined" && !!navigator.mediaDevices && typeof MediaRecorder !== "undefined";
@@ -88,6 +123,7 @@ export function VoiceRecorder() {
     setProblem(null);
     setResult(null);
     setDismissed([]);
+    const spokenIn = language;
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       const mime = pickMime();
@@ -98,7 +134,7 @@ export function VoiceRecorder() {
         stream.getTracks().forEach((t) => t.stop());
         const blob = new Blob(chunks.current, { type: rec.mimeType || "audio/webm" });
         try {
-          setResult(await parse.mutateAsync(blob));
+          setResult(await parse.mutateAsync({ blob, language: spokenIn }));
         } catch {
           /* parse.error renders below */
         }
@@ -116,7 +152,6 @@ export function VoiceRecorder() {
     setRecording(false);
   }
 
-  const candidates = result?.candidates.filter((_, i) => !dismissed.includes(i)) ?? [];
   const recent = vitals.data?.slice(0, 6) ?? [];
 
   return (
@@ -130,6 +165,29 @@ export function VoiceRecorder() {
 
       {supported && (
         <div className="flex flex-col items-center gap-3 py-4">
+          <div className="flex flex-col items-center gap-2">
+            <span className="text-sm font-semibold text-fg/80">{s.languageLabel}</span>
+            <div className="flex gap-2" role="group" aria-label={s.languageLabel}>
+              {LANGUAGES.map((l) => (
+                <button
+                  key={l}
+                  type="button"
+                  lang={l}
+                  aria-pressed={language === l}
+                  onClick={() => chooseLanguage(l)}
+                  disabled={recording || parse.isPending}
+                  className={cn(
+                    "min-h-11 rounded-full border px-5 text-sm font-semibold disabled:opacity-60",
+                    language === l
+                      ? "bg-accent text-accent-fg border-accent"
+                      : "bg-surface border-border text-fg/80 hover:bg-surface-2",
+                  )}
+                >
+                  {s.languages[l]}
+                </button>
+              ))}
+            </div>
+          </div>
           <button
             type="button"
             onClick={recording ? stop : start}
@@ -157,7 +215,7 @@ export function VoiceRecorder() {
         <section className="flex flex-col gap-3" aria-label={s.heard}>
           <Card className="p-4">
             <p className="text-xs font-semibold text-muted uppercase tracking-wide">{s.heard}</p>
-            <p className="mt-1">{result.transcript || "…"}</p>
+            <p className="mt-1" lang={result.language}>{result.transcript || "…"}</p>
           </Card>
           {result.candidates.length === 0 ? (
             <p className="text-muted">{s.nothingFound}</p>
@@ -176,7 +234,6 @@ export function VoiceRecorder() {
               )}
             </>
           )}
-          {candidates.length === 0 && result.candidates.length > 0 && null}
           <Button type="button" variant="secondary" onClick={start} className="self-start">
             {s.tryAgain}
           </Button>
