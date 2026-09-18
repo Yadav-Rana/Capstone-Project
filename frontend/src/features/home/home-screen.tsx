@@ -29,7 +29,7 @@ export function HomeScreen() {
         <ActionTile href="/reports/upload" icon={Upload} {...t.home.upload} />
         <ActionTile href="/speak" icon={Mic} {...t.home.speak} />
         <ActionTile href="/trends" icon={LineChart} {...t.home.trends} />
-        <ActionTile href="/doctor" icon={Stethoscope} {...t.home.doctor} soon />
+        <ActionTile href="/doctor" icon={Stethoscope} {...t.home.doctor} />
       </section>
 
       <section className="flex flex-col gap-3">

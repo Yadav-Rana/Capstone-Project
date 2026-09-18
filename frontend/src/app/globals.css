@@ -103,6 +103,36 @@ html:lang(pa) body {
   line-height: 1.6;
 }
 
+/* printing (the doctor summary): paper white, ink black, no app chrome */
+@page {
+  margin: 14mm;
+}
+/* paper is always the light theme: browsers drop backgrounds when printing,
+   so dark-theme ink (cream text) would all but vanish on white paper */
+@media print {
+  :root,
+  .dark {
+    color-scheme: light;
+    --bg: #ffffff;
+    --surface: #ffffff;
+    --surface-2: #f0eee6;
+    --border: #d9d4c5;
+    --fg: #111611;
+    --muted: #4a5546;
+    --accent: #4f7a45;
+    --accent-strong: #3b5f33;
+    --accent-soft: #e5efdf;
+    --warn: #8a4206;
+    --bad: #a3261b;
+    --info: #1f5a86;
+    --shadow: none;
+  }
+  html,
+  body {
+    background: #fff;
+  }
+}
+
 /* large, visible focus for keyboard + low-vision users */
 :focus-visible {
   outline: 3px solid var(--ring);

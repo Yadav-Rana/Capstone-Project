@@ -161,3 +161,32 @@ export interface PageItems {
   extracted_at: string;
   items: Item[];
 }
+
+// -- trends (checked values grouped by LOINC code) ---------------------------
+
+export type TrendFlag = "in" | "low" | "high" | "none";
+
+export interface TrendPoint {
+  at: string;
+  value: number; // in the series' canonical unit
+  ref_low: number | null; // the printed range, converted alike
+  ref_high: number | null;
+  report_id: string;
+  flag: TrendFlag;
+}
+
+export interface TrendSeries {
+  code: string; // LOINC
+  name: string;
+  category: string;
+  unit: string;
+  points: TrendPoint[];
+}
+
+export interface Trends {
+  series: TrendSeries[];
+  unmapped: Array<{ name: string; count: number }>;
+  unchecked: number;
+  skipped_units: number;
+  mapping_version: string;
+}

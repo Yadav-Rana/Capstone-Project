@@ -3,6 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ApiError, apiBlob, apiJson, apiRequest } from "./client";
 import { keys as predictionKeys } from "./predictions";
+import { keys as trendKeys } from "./trends";
 import type { ExtractQueued, PageItems, Report, ReportDetail, Review, ReviewIn } from "./types";
 
 export const keys = {
@@ -111,8 +112,9 @@ export function useReviewItem(reportId: string) {
       qc.setQueriesData<PageItems[]>({ queryKey: itemsPrefix(reportId) }, (pages) =>
         pages?.map((p) => ({ ...p, items: p.items.map((i) => (i.id === itemId ? { ...i, review } : i)) })),
       );
-      // checked values feed the precaution cards
+      // checked values feed the precaution cards and the trend charts
       qc.invalidateQueries({ queryKey: predictionKeys.predictions });
+      qc.invalidateQueries({ queryKey: trendKeys.trends });
     },
     onError: (e) => {
       // 409: the page was read again - its values are new, reload them
@@ -135,6 +137,7 @@ export function useConfirmPage(reportId: string) {
       Promise.all([
         qc.invalidateQueries({ queryKey: itemsPrefix(reportId) }),
         qc.invalidateQueries({ queryKey: predictionKeys.predictions }),
+        qc.invalidateQueries({ queryKey: trendKeys.trends }),
       ]),
   });
 }

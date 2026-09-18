@@ -19,7 +19,7 @@ function useTabs() {
     { href: "/reports", label: t.nav.reports, icon: FileText },
     { href: "/speak", label: t.nav.speak, icon: Mic },
     { href: "/trends", label: t.nav.trends, icon: LineChart },
-    { href: "/doctor", label: t.nav.doctor, icon: Stethoscope, soon: true },
+    { href: "/doctor", label: t.nav.doctor, icon: Stethoscope },
   ];
 }
 
@@ -69,20 +69,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-dvh flex flex-col">
       <LanguageGate />
-      <header className="sticky top-0 z-20 bg-bg/85 backdrop-blur border-b border-border">
+      <header className="sticky top-0 z-20 bg-bg/85 backdrop-blur border-b border-border print:hidden">
         <div className="mx-auto max-w-6xl px-4 h-16 flex items-center justify-between gap-2 md:gap-4">
           <Logo />
           <nav className="hidden md:flex items-center gap-1" aria-label={t.nav.primary}>
-            {tabs.map((tab) =>
-              tab.soon ? (
-                <span
-                  key={tab.href}
-                  className="min-h-11 inline-flex items-center gap-2 px-3 rounded-full text-sm text-muted"
-                  title={t.home.comingSoon}
-                >
-                  <tab.icon className="size-4" aria-hidden /> {tab.label}
-                </span>
-              ) : (
+            {tabs.map((tab) => (
                 <Link
                   key={tab.href}
                   href={tab.href}
@@ -94,29 +85,22 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 >
                   <tab.icon className="size-4" aria-hidden /> {tab.label}
                 </Link>
-              ),
-            )}
+            ))}
           </nav>
           <UserMenu />
         </div>
       </header>
 
-      <main className="flex-1 mx-auto w-full max-w-6xl px-4 py-6 pb-28 md:pb-10">{children}</main>
+      <main className="flex-1 mx-auto w-full max-w-6xl px-4 py-6 pb-28 md:pb-10 print:max-w-none print:p-0">{children}</main>
 
       <nav
         aria-label={t.nav.primary}
-        className="md:hidden fixed bottom-0 inset-x-0 z-20 bg-surface border-t border-border pb-[env(safe-area-inset-bottom)]"
+        className="md:hidden fixed bottom-0 inset-x-0 z-20 bg-surface border-t border-border pb-[env(safe-area-inset-bottom)] print:hidden"
       >
         <ul className="grid grid-cols-5">
           {tabs.map((tab) => (
             <li key={tab.href}>
-              {tab.soon ? (
-                <span className="flex flex-col items-center gap-1 py-2 min-h-16 text-[11px] text-muted">
-                  <tab.icon className="size-6" aria-hidden />
-                  {tab.label}
-                </span>
-              ) : (
-                <Link
+              <Link
                   href={tab.href}
                   aria-current={active(tab.href) ? "page" : undefined}
                   className={cn(
@@ -127,7 +111,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   <tab.icon className={cn("size-6", active(tab.href) && "fill-accent-soft")} aria-hidden />
                   {tab.label}
                 </Link>
-              )}
             </li>
           ))}
         </ul>

@@ -7,6 +7,7 @@ import { useVitals } from "@/lib/api/vitals";
 import type { Vital } from "@/lib/api/types";
 import { formatDate } from "@/lib/format";
 import { ErrorNote } from "@/features/reports/error-note";
+import { TrendResults } from "@/features/trends/trend-results";
 import { PrecautionsSection } from "./precautions-section";
 
 function vitalText(v: Vital, t: Dictionary): string {
@@ -27,6 +28,8 @@ export function TrendsScreen() {
         <p className="text-muted mt-1">{s.lead}</p>
       </section>
 
+      <TrendResults />
+
       <PrecautionsSection />
 
       <section className="flex flex-col gap-2" aria-label={s.logged}>
@@ -45,7 +48,6 @@ export function TrendsScreen() {
             </li>
           ))}
         </ul>
-        {(vitals.data?.length ?? 0) > 0 && <p className="text-xs text-muted">{s.chartsSoon}</p>}
       </section>
     </div>
   );
