@@ -31,7 +31,7 @@ import uuid
 import pdfplumber
 from sqlalchemy import select, update
 
-from . import digital
+from . import digital, loinc
 from .db import SessionLocal
 from .models import ExtractedItem, Extraction, Page, Report
 from .storage import MIME_SUFFIX, page_image_path, page_raw_path, upload_path
@@ -50,6 +50,7 @@ def _add_items(session, extraction_id: uuid.UUID, payload: dict) -> None:
             unit=item.get("unit"), ref_low=item.get("ref_low"),
             ref_high=item.get("ref_high"), box=item["box"],
             confidence=item.get("confidence"), raw_text=item.get("raw_text"),
+            loinc_code=loinc.code_for(item["name"], item.get("unit")),
         ))
 
 

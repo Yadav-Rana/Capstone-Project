@@ -14,6 +14,7 @@ from sqlalchemy import text
 from . import recovery
 from .api.predictions import router as predictions_router
 from .api.preferences import router as preferences_router
+from .api.trends import router as trends_router
 from .api.reports import router as reports_router
 from .api.vitals import router as vitals_router
 from .config import get_settings
@@ -63,6 +64,7 @@ app.include_router(reports_router)
 app.include_router(predictions_router)
 app.include_router(vitals_router)
 app.include_router(preferences_router)
+app.include_router(trends_router)
 
 
 @app.get("/health")

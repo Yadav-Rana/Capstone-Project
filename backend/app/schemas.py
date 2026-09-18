@@ -83,7 +83,7 @@ class ItemOut(BaseModel):
     box: list[int]           # [x0,y0,x1,y1] contract space 0-1000
     confidence: float | None
     raw_text: str | None
-    loinc_code: str | None   # empty until the normalization phase
+    loinc_code: str | None   # from the checked name (app/loinc.py); None = not grouped yet
     review: ReviewOut = Field(
         default_factory=lambda: ReviewOut(status="unreviewed"))
 
@@ -98,6 +98,38 @@ class PageItemsOut(BaseModel):
     cached: bool             # served from cache-by-hash, no model call
     extracted_at: datetime
     items: list[ItemOut]
+
+
+# -- trends (LOINC-grouped checked values) ------------------------------------
+
+class TrendPointOut(BaseModel):
+    at: datetime
+    value: float             # in the series' canonical unit
+    ref_low: float | None    # the printed range, converted alike
+    ref_high: float | None
+    report_id: uuid.UUID
+    flag: Literal["in", "low", "high", "none"]
+
+
+class TrendSeriesOut(BaseModel):
+    code: str                # LOINC
+    name: str
+    category: str
+    unit: str
+    points: list[TrendPointOut]
+
+
+class UnmappedOut(BaseModel):
+    name: str
+    count: int
+
+
+class TrendsOut(BaseModel):
+    series: list[TrendSeriesOut]
+    unmapped: list[UnmappedOut]   # checked names not grouped yet
+    unchecked: int                # values still waiting to be checked
+    skipped_units: int            # left out: unit not known for that test
+    mapping_version: str
 
 
 # -- user preferences ---------------------------------------------------------

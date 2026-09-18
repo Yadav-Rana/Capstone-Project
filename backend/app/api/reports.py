@@ -15,7 +15,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from .. import recovery
+from .. import loinc, recovery
 from ..auth import current_user_id
 from ..db import get_session
 from ..extract import (digital_pages_needing_parse, extract_report,
@@ -226,12 +226,18 @@ async def get_report_items(
             engine=e.engine, model_id=e.model_id,
             prompt_version=e.prompt_version,
             cached=e.cached_from is not None, extracted_at=e.created_at,
-            items=[ItemOut.model_validate(i).model_copy(update={
-                       "review": _review_out(i, reviews.get(i.id))})
+            items=[_item_out(i, reviews.get(i.id))
                    for i in sorted(e.items, key=lambda i: i.item_index)])
         for e in extractions
     ]
     return sorted(out, key=lambda p: p.page_index)
+
+
+def _item_out(item: ExtractedItem, review: ItemReview | None) -> ItemOut:
+    out = _review_out(item, review)
+    # the code follows the checked name, so a corrected name regroups the value
+    return ItemOut.model_validate(item).model_copy(update={
+        "review": out, "loinc_code": loinc.code_for(out.name, out.unit)})
 
 
 def _review_out(item: ExtractedItem, review: ItemReview | None) -> ReviewOut:
