@@ -1363,3 +1363,45 @@ prediction_api.py all green (language hi/en/pa/invalid); bhashini_smoke.py
 build; tests/run.py 13/13 - auth chain + Playwright app.spec and
 predictions.spec on mobile and desktop (language screen, switcher, verify
 flow, new-device language sync, voice via Bhashini).
+
+## 2026-09-18 - LOINC normalisation, trend charts, doctor summary
+
+Owner call: deployment and evaluation deferred; work the rest. Squash-merge
+"to staging for both repos" not done: this project is one repo with only a
+main branch (no staging, no second repo) - flagged back to the owner.
+
+LOINC (app/loinc.py, loinc-map-v1): 54 tests, every code verified against
+the NLM Clinical Tables LOINC API (code + long common name). Findings while
+verifying: 1989-3 is 25-OH vitamin D3 only - Indian reports print total D,
+so 62292-8 (D2+D3) is used; eGFR codes are formula-specific (MDRD /
+CKD-EPI / CKD-EPI 2021) and reports rarely name the formula, so eGFR stays
+unmapped rather than guessed. Token matcher, specific-first ordering,
+exclusions (ratios, urine, absolute counts, CA-125, UIBC, reverse T3...);
+differential counts only when printed in %. Unit folding + molar-mass
+conversions; unknown units refused. Code stored at insert (analytics) and
+recomputed at read from the CHECKED name, so corrections regroup values.
+
+GET /trends: series per code across reports, checked values only, date
+order, printed range converted + flagged, plus unchecked / unmapped /
+skipped-unit counts. Frontend: Recharts 3.10.1 cards with shaded printed
+range, hollow-diamond out-of-range markers (dataviz validator: sage vs amber
+CVD dE 4-6 -> shape + text label carry the flag), tooltip, table view,
+category filter, "N values waiting to be checked" prompt. /doctor: printable
+summary from checked values; Doctor tab/tile live (no "coming soon" left).
+
+Bugs caught by looking at renders / E2E: y-axis ticks were padded-domain
+decimals (17.78/14.02/11.02) -> round ticks; single-result cards stretched
+to the chart card's height -> grid items-start; PRINT in dark theme rendered
+black-on-charcoal and on paper would print cream text on white -> print
+always uses the light tokens (asserted in E2E via the computed tokens; the
+minifier prints #fff for #ffffff).
+
+Tests (local, gitignored): loinc_cases.py ~150 checks (95 real Indian lab
+names, 27 must-not-map look-alikes, unit folds, conversions); trends_api.py
+26/26 (two labs, mg/dL vs umol/L creatinine on one series, conversion of
+value and range, flags, correction regroups, rejection removes, isolation);
+review_api.py all green; prediction_cases.py all green; e2e_api.py 103/103
+(fixture rows now LOINC-coded); tests/run.py 13/13 - Playwright now also
+uploads a second lab's report and checks the two-point haemoglobin line,
+corrected WBC, table view, category filter, the doctor summary and its print
+mode (chrome hidden, light tokens under a dark theme).

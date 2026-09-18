@@ -155,6 +155,14 @@ deterministic via the naming convention in `app/models/base.py`).
 - `GET/POST /vitals` · `POST /vitals/voice` — vitals logging; the voice
   endpoint takes a clip + `language` (`hi`/`en`/`pa`), transcribes it
   (Bhashini, local Whisper as fallback) and returns candidates only.
+- `GET /trends` — every confirmed/corrected lab value grouped by LOINC code
+  (`app/loinc.py` maps printed names, `app/trends.py` builds the series):
+  one series per test across all reports and labs, in one canonical unit,
+  in report-date order, with the printed range converted and flagged; plus
+  counts of unchecked values, unmapped names and values whose unit did not
+  fit the test (left out, never plotted on a wrong scale). Items served by
+  `GET /reports/{id}/items` carry the same code, computed from the checked
+  name.
 - `GET/POST /preferences` — `{locale: en|hi|pa|null}`; null until the user
   picks a language on the first screen after login.
 - Identity is the verified bearer token's `sub` (see Authentication); every

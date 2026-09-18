@@ -124,6 +124,15 @@ src/features/       home/ · reports/ (upload, list, detail, page-viewer,
   to the form; a progress bar counts checked values with "confirm the
   remaining N"; boxes on the page are coloured by verdict. Only checked
   values feed the precaution cards.
+- **Trends** — `GET /trends` as one card per test (Recharts): latest value,
+  the line across every report with the latest printed range shaded,
+  out-of-range points as hollow diamonds (shape + label, not colour alone),
+  a table view, a body-system filter, and a prompt when values are still
+  unchecked. Then the precaution cards and logged vitals.
+- **Doctor** — a printable summary from checked values (flagged latest
+  results, latest vs previous per test, recent readings, precaution bands,
+  reports included). "Print or save as PDF" uses the browser; print hides the
+  app chrome and always uses the light colours.
 - **Language** — first screen after login (while `GET /preferences` has no
   locale): English / हिंदी / ਪੰਜਾਬੀ, each in its own script; tapping one
   switches the screen, Continue saves it to the account. The top bar has a
