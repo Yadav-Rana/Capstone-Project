@@ -1405,3 +1405,11 @@ review_api.py all green; prediction_cases.py all green; e2e_api.py 103/103
 uploads a second lab's report and checks the two-point haemoglobin line,
 corrected WBC, table view, category filter, the doctor summary and its print
 mode (chrome hidden, light tokens under a dark theme).
+
+## 2026-09-23 - Prod migrations applied; Hindi/Punjabi copy reviewed
+
+Neon prod branch was at 6cfe744d2f28; applied 126c56a9e6da (prediction
+layer tables) and 87f0866db7f3 (item_reviews, user_preferences) - both
+additive, no data changes; prod now at head. Owner reviewed all Hindi and
+Punjabi interface text and signed it off - the native-speaker pass noted
+in PLAN.md section 9 is done.
