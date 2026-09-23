@@ -85,7 +85,8 @@ src/app/            routes only: layout, providers, manifest, auth pages,
                     reports/, api/auth/[...path]
 src/lib/auth/       server.ts (createNeonAuth) · client.ts (createAuthClient)
 src/lib/api/        client.ts (bearer + fetch) · reports.ts / predictions.ts /
-                    vitals.ts / preferences.ts (TanStack hooks)
+                    vitals.ts / preferences.ts / trends.ts / glossary.ts
+                    (TanStack hooks)
                     · types.ts (mirror of backend/app/schemas.py)
 src/i18n/           config.ts (locales en/hi/pa, cookie, Accept-Language)
                     · server.ts (getLocale/getDictionary) · client.tsx
@@ -97,7 +98,10 @@ src/components/     ui/ (button, card, badge, spinner) · app-shell.tsx
 src/lib/motion.ts   useReveal / pressFeedback (anime.js)
 scripts/            render-icons.mjs (PNG icon set from icon.svg)
 src/features/       home/ · reports/ (upload, list, detail, page-viewer,
-                    items-list) · auth/
+                    items-list) · trends/ · doctor/ · glossary/
+                    (explanation-panel, test-info, glossary-screen,
+                    entry-details) · language/ · predictions/ · profile/
+                    · voice/ · auth/
 ```
 
 ## Screens
@@ -123,16 +127,27 @@ src/features/       home/ · reports/ (upload, list, detail, page-viewer,
   Undo); Fix opens the page image cropped to that value's evidence box next
   to the form; a progress bar counts checked values with "confirm the
   remaining N"; boxes on the page are coloured by verdict. Only checked
-  values feed the precaution cards.
+  values feed the precaution cards. **What does this mean?** on every mapped value opens
+  its grounded explanation (`GET …/explanation`): the vetted glossary
+  entry, and - only once the value is checked - the sentence comparing it
+  with the range printed on this report plus the matching paragraph, then
+  "only your doctor can say what this means for you" and the MedlinePlus
+  source. Unchecked values show the description with a "check this value
+  first" note; nothing is generated.
 - **Trends** — `GET /trends` as one card per test (Recharts): latest value,
   the line across every report with the latest printed range shaded,
   out-of-range points as hollow diamonds (shape + label, not colour alone),
   a table view, a body-system filter, and a prompt when values are still
-  unchecked. Then the precaution cards and logged vitals.
+  unchecked; every card has "About this test" from the glossary. Then the
+  precaution cards and logged vitals.
 - **Doctor** — a printable summary from checked values (flagged latest
   results, latest vs previous per test, recent readings, precaution bands,
   reports included). "Print or save as PDF" uses the browser; print hides the
   app chrome and always uses the light colours.
+- **Glossary** (`/glossary`) — every test in the LOINC catalogue in the
+  interface language (`GET /glossary?locale=`): search by name, filter by
+  body system, expand an entry for what / why / above / below / what
+  affects it, with its MedlinePlus source. Reached from Home and Trends.
 - **Language** — first screen after login (while `GET /preferences` has no
   locale): English / हिंदी / ਪੰਜਾਬੀ, each in its own script; tapping one
   switches the screen, Continue saves it to the account. The top bar has a

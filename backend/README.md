@@ -165,6 +165,18 @@ deterministic via the naming convention in `app/models/base.py`).
   name.
 - `GET/POST /preferences` — `{locale: en|hi|pa|null}`; null until the user
   picks a language on the first screen after login.
+- `GET /glossary?locale=` — the vetted plain-language glossary
+  (`app/glossary/`, PLAN §10): one entry per LOINC code in the catalogue,
+  six fields (name, what, why, high, low, affects) written from the
+  MedlinePlus pages cited per entry, in en/hi/pa. Static content, validated
+  at import; no model generates any of it.
+- `GET /reports/{id}/items/{item_id}/explanation?locale=` — the grounded
+  explanation of one value (`app/explain.py`): the glossary entry for its
+  LOINC code plus, **only once the value is confirmed or corrected**, how
+  it compares with the range printed on this report and the matching
+  high/low paragraph. Unreviewed or rejected values get the description
+  alone; a checked name outside the catalogue is `404`; a superseded
+  page read is `409`.
 - Identity is the verified bearer token's `sub` (see Authentication); every
   query is scoped to it, so another user's report id is a `404`.
 
@@ -225,7 +237,11 @@ header-mode and the prod guard), upload/ingestion edge cases, every
 extraction path (stub engine → zero quota), quota blocking, and
 auto-extract, plus the frontend surface (CORS preflight from the Next.js
 origin, page images), then deletes everything it created. `uv run python tests/e2e_api.py` (add
-`--live` for one real Gemini request).
+`--live` for one real Gemini request). Sibling suites in the same folder:
+`review_api.py` (verify-and-correct, preferences), `trends_api.py`,
+`glossary_api.py` (glossary content in three languages, the
+verify-before-explain gate, Indian number grouping), `loinc_cases.py`,
+`prediction_cases.py`, `prediction_api.py`, `bhashini_smoke.py`.
 
 ## Schema (v1)
 

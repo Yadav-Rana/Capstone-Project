@@ -1413,3 +1413,59 @@ layer tables) and 87f0866db7f3 (item_reviews, user_preferences) - both
 additive, no data changes; prod now at head. Owner reviewed all Hindi and
 Punjabi interface text and signed it off - the native-speaker pass noted
 in PLAN.md section 9 is done.
+
+## 2026-09-23 - Plain-language explanations: vetted glossary + grounded assembly (PLAN section 10)
+
+The last unstarted core item. Decision recorded in PLAN section 10: no LLM
+anywhere in the explanation path - the overview forbids free generation and
+only ever reserved the LLM for "assembly", which a deterministic template
+does with zero hallucination risk and zero quota.
+
+Glossary (backend/app/glossary, glossary-v1): 54 entries = every code in
+the LOINC catalogue, six fields each (name, what, why, high, low, affects),
+en/hi/pa. Method: fetched the MedlinePlus lab-tests index, mapped every
+catalogue test to its NLM page (36 pages), pulled the article text, wrote
+the English in-house from it, then a second strict pass dropped 50 fields'
+worth of statements that came from general knowledge rather than the cited
+page (README rule: every statement traces to its citation). Two Indian-
+context additions (dengue under platelets, Gilbert under bilirubin) cite
+their own MedlinePlus pages. Rules: never a diagnosis, no numbers or
+thresholds (only "the range printed on your report"), no advice. Hindi and
+Punjabi translated in-house by subagents from the final English with a
+per-field script/length/NFC validator; owner native-speaker review pending.
+Loader validates at import (every code x every language, no empty field, a
+MedlinePlus source per code) so a broken glossary stops the API.
+
+Assembly (app/explain.py): explanation = glossary entry + the value's own
+checked fields + plain arithmetic against the printed range. GET
+/reports/{id}/items/{item_id}/explanation returns the description for any
+mapped value but the comparison + high/low paragraph ONLY once the value
+is confirmed or corrected (rejected/unreviewed -> description alone);
+unmapped checked name -> 404, superseded page read -> 409. GET /glossary
+serves the whole glossary per locale. Frontend: "What does this mean?" on
+every mapped value (gated panel, printed-range sentence, matching
+paragraph, "only your doctor can say what this means for you", named
+MedlinePlus source links), "About this test" on trend cards, /glossary
+browse page (search + body-system filter), links from Home and Trends.
+
+Fixed on the way: parse_number read "1,50,000" as 1.5 (comma -> decimal
+point); now recognises Indian/Western thousands grouping and keeps decimal
+commas - this fed trends, predictions and the new flag. Found via the new
+suite's "1,50,000" case. Also: the glossary schemas were inserted above
+the Locale alias (NameError at import) and reports.py missed the glossary
+import (500 on the endpoint) - both caught by the API suite before any
+commit.
+
+Tests (local, gitignored): glossary_api.py 37/37 (content in 3 languages,
+ordering, sources, the verify-before-explain gate, grouped numbers, code
+follows the checked name incl. 404, hi/pa text, ownership, 409);
+review_api / trends_api / prediction_api ALL OK; e2e_api 103/103;
+loinc_cases, prediction_cases (123), parser_cases (72/72) all green;
+frontend tsc + eslint (0 errors) + production build; tests/run.py 13/13 -
+Playwright now checks the gate before/after "Looks right", the high
+paragraph on bilirubin 9.42 vs 0.30-1.20, About this test on a trend card,
+the glossary page (54 tests, search, Hindi). Two spec fixes on the way:
+haemoglobin cites two pages so identical link names were ambiguous (links
+now carry the page name - also better for screen readers), and the search
+filter had to be cleared before the Hindi count check. Docker image
+rebuilt and running on the new code.
