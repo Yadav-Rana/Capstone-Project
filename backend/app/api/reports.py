@@ -9,13 +9,13 @@ import hashlib
 import uuid
 
 from fastapi import (APIRouter, BackgroundTasks, Depends, HTTPException,
-                     Response, UploadFile)
+                     Query, Response, UploadFile)
 from fastapi.responses import FileResponse
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from .. import loinc, recovery
+from .. import explain, glossary, loinc, recovery
 from ..auth import current_user_id
 from ..db import get_session
 from ..extract import (digital_pages_needing_parse, extract_report,
@@ -23,9 +23,11 @@ from ..extract import (digital_pages_needing_parse, extract_report,
 from ..ingest import ingest_report
 from ..models import ExtractedItem, Extraction, ItemReview, Page, Report
 from ..review import FIELDS, current_extraction_id, effective, latest_reviews
-from ..schemas import (ConfirmPageOut, ExtractQueued, ItemOut, PageItemsOut,
+from ..schemas import (ConfirmPageOut, ExplanationOut, ExplanationResultOut,
+                       ExtractQueued, ItemOut, Locale, PageItemsOut,
                        ReportDetail, ReportOut, ReviewIn, ReviewOut)
 from ..storage import MIME_SUFFIX, page_image_path, save_upload, upload_path
+from .glossary import entry_out
 
 router = APIRouter(prefix="/reports", tags=["reports"])
 
@@ -329,3 +331,47 @@ async def confirm_page(
             confirmed += 1
     await session.commit()
     return ConfirmPageOut(confirmed=confirmed)
+
+
+@router.get("/{report_id}/items/{item_id}/explanation",
+            response_model=ExplanationOut)
+async def explain_item(
+    report_id: uuid.UUID,
+    item_id: uuid.UUID,
+    locale: Locale = Query("en"),
+    session: AsyncSession = Depends(get_session),
+    user_id: str = Depends(current_user_id),
+) -> ExplanationOut:
+    """Plain-language explanation of one value (app/explain.py): the vetted
+    glossary entry for its LOINC code, plus - ONLY once the value is
+    confirmed or corrected - how it compares with the range printed on
+    this report and the matching glossary paragraph. Unchecked or rejected
+    values get the description alone. 404 when the checked name is not in
+    the catalogue (never a guess); 409 when the page was read again."""
+    found = (await session.execute(
+        select(ExtractedItem, Extraction.page_id)
+        .join(Extraction, ExtractedItem.extraction_id == Extraction.id)
+        .join(Page, Extraction.page_id == Page.id)
+        .join(Report, Page.report_id == Report.id)
+        .where(Report.id == report_id, Report.user_id == user_id,
+               ExtractedItem.id == item_id))).first()
+    if found is None:
+        raise HTTPException(404, "value not found")
+    item, page_id = found
+    if item.extraction_id != await current_extraction_id(session, page_id):
+        raise HTTPException(409, "this page was read again since - reload "
+                                 "and check the new values")
+    reviews = await latest_reviews(session, [item.id])
+    value = effective(item, reviews.get(item.id))
+    ex = explain.explain(value, locale)
+    if ex is None:
+        raise HTTPException(404, "this test is not in the glossary yet")
+    result = None
+    if ex.checked:
+        result = ExplanationResultOut(flag=ex.flag, value=value.value,
+                                      unit=value.unit, ref_low=value.ref_low,
+                                      ref_high=value.ref_high,
+                                      meaning=ex.meaning)
+    return ExplanationOut(code=ex.code, checked=ex.checked,
+                          version=glossary.VERSION,
+                          entry=entry_out(ex.entry), result=result)

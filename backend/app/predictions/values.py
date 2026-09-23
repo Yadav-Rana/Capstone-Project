@@ -54,10 +54,26 @@ _NUM = re.compile(r"-?\d+(?:[.,]\d+)?")
 _BP = re.compile(r"(\d{2,3})\s*/\s*(\d{2,3})")
 
 
+_TOKEN = re.compile(r"-?\d[\d,]*(?:\.\d+)?")
+_GROUPED = re.compile(r"-?\d{1,3}(?:,\d{2,3})+(?:\.\d+)?")
+
+
 def parse_number(text: str | None) -> float | None:
+    """First number in a printed value ("13.2 H" -> 13.2, "<0.5" -> 0.5).
+    Commas are thousands separators when they group digits the Indian or
+    Western way ("1,50,000", "12,000", "1,234.5") and a decimal comma
+    otherwise ("5,6")."""
     if not text:
         return None
-    m = _NUM.search(text.replace(",", "."))
+    m = _TOKEN.search(text)
+    if not m:
+        return None
+    token = m.group().rstrip(",")
+    if _GROUPED.fullmatch(token):
+        token = token.replace(",", "")
+    else:
+        token = token.replace(",", ".")
+    m = _NUM.search(token)
     return float(m.group()) if m else None
 
 

@@ -55,7 +55,7 @@ class Trends:
     skipped_units: int
 
 
-def _flag(value: float, lo: float | None, hi: float | None) -> str:
+def range_flag(value: float, lo: float | None, hi: float | None) -> str:
     if lo is None and hi is None:
         return "none"
     if lo is not None and value < lo:
@@ -113,7 +113,7 @@ async def build_trends(session: AsyncSession, user_id: str) -> Trends:
             points[code].append(Point(at=at, value=round(value, 4),
                                       ref_low=lo, ref_high=hi,
                                       report_id=report.id,
-                                      flag=_flag(value, lo, hi)))
+                                      flag=range_flag(value, lo, hi)))
 
     series = []
     for code, pts in points.items():

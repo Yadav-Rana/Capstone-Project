@@ -132,9 +132,53 @@ class TrendsOut(BaseModel):
     mapping_version: str
 
 
-# -- user preferences ---------------------------------------------------------
-
 Locale = Literal["en", "hi", "pa"]
+
+
+# -- glossary & grounded explanations (app/glossary, app/explain) ------------
+
+class GlossaryEntryOut(BaseModel):
+    code: str                # LOINC
+    category: str
+    unit: str
+    name: str
+    what: str
+    why: str
+    high: str                # what a result ABOVE the printed range can go with
+    low: str                 # ... BELOW
+    affects: str
+    sources: list[str]       # MedlinePlus pages the entry was written from
+
+
+class GlossaryOut(BaseModel):
+    version: str
+    locale: Locale
+    entries: list[GlossaryEntryOut]
+
+
+class ExplanationResultOut(BaseModel):
+    """The checked value against the range printed on ITS report - plain
+    arithmetic, and the glossary paragraph that matches the outcome."""
+    flag: Literal["in", "low", "high", "none"]
+    value: str | None
+    unit: str | None
+    ref_low: str | None
+    ref_high: str | None
+    meaning: str | None      # entry.high / entry.low, None when in range or no range
+
+
+class ExplanationOut(BaseModel):
+    """GET /reports/{id}/items/{item_id}/explanation. `result` is None
+    until the value is confirmed or corrected: the test description is
+    always available, the interpretation only for checked values."""
+    code: str
+    checked: bool
+    version: str
+    entry: GlossaryEntryOut
+    result: ExplanationResultOut | None = None
+
+
+# -- user preferences ---------------------------------------------------------
 
 
 class PreferencesIn(BaseModel):

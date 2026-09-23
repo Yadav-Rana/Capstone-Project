@@ -67,7 +67,7 @@ CATALOGUE: tuple[Test, ...] = (
     _t("4548-4", "HbA1c", "sugar", "%", ["hba1c|a1c|glycated|glycosylated"], units=PCT),
     _t("1558-6", "Fasting glucose", "sugar", "mg/dL",
        ["glucose|sugar|fbs", "fasting|f|fbs"], ["urine", "tolerance", "gtt"], _mol(18.016)),
-    _t("1521-4", "Glucose, 2 h after meal", "sugar", "mg/dL",
+    _t("1521-4", "Glucose, 2 hours after a meal", "sugar", "mg/dL",
        ["glucose|sugar|ppbs", "pp|ppbs|postprandial|post"], ["urine", "tolerance", "gtt"], _mol(18.016)),
     _t("2345-7", "Glucose", "sugar", "mg/dL",
        ["glucose|sugar|rbs"], ["urine", "tolerance", "gtt", "fasting", "pp", "post", "postprandial"],

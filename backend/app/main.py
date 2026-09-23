@@ -12,6 +12,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 
 from . import recovery
+from .api.glossary import router as glossary_router
 from .api.predictions import router as predictions_router
 from .api.preferences import router as preferences_router
 from .api.trends import router as trends_router
@@ -65,6 +66,7 @@ app.include_router(predictions_router)
 app.include_router(vitals_router)
 app.include_router(preferences_router)
 app.include_router(trends_router)
+app.include_router(glossary_router)
 
 
 @app.get("/health")

@@ -1,0 +1,434 @@
+{
+  "4548-4": {
+    "name": "HbA1c",
+    "what": "Shows your average blood sugar over the past two to three months. Sugar in the blood sticks to the haemoglobin inside red blood cells, and the test measures what share of the haemoglobin is coated with sugar.",
+    "why": "Used to screen for diabetes and prediabetes and to follow how well sugar is being controlled, because one meal or one bad day does not change it the way a single sugar reading changes.",
+    "high": "A result above the printed range means blood sugar has been running high for the past few months. This is the pattern seen in prediabetes and diabetes. Doctors normally confirm it with a second test before deciding anything.",
+    "low": "A result below the printed range is not usually a concern on its own.",
+    "affects": "Anaemia and other red blood cell conditions, kidney failure, liver disease, pregnancy and some medicines (such as opioids and some HIV medicines) can make the result less accurate. No fasting is needed for this test."
+  },
+  "1558-6": {
+    "name": "Fasting glucose",
+    "what": "The amount of sugar (glucose) in your blood after not eating or drinking anything except water for at least 8 hours. Glucose is the body's main fuel, and the hormone insulin moves it from the blood into the cells.",
+    "why": "The usual check for prediabetes and diabetes, and a way to follow how sugar is being controlled.",
+    "high": "Fasting sugar above the printed range is most often linked with prediabetes or diabetes. Other causes include an overactive thyroid, problems with the pancreas or adrenal glands, the stress of a serious illness or surgery, and some medicines such as steroids.",
+    "low": "Low sugar is most often a side effect of diabetes medicines, especially insulin, or of not eating enough after taking them. In people without diabetes it is uncommon, and can be linked with liver or kidney disease, some hormone conditions, malnutrition, heavy alcohol use or some medicines.",
+    "affects": "Eating or drinking anything other than water before the test raises the result. Stress, illness, being much more active than usual and some medicines also move it."
+  },
+  "1521-4": {
+    "name": "Glucose, 2 hours after a meal",
+    "what": "Blood sugar measured about two hours after a meal (or after a measured glucose drink). It shows how well the body brings sugar back down after eating.",
+    "why": "Used together with the fasting value to screen for and follow diabetes. Sugar after meals can be high even when the fasting value looks fine.",
+    "high": "Sugar above the printed range two hours after eating means the body is slow to bring sugar down. This is the pattern seen in prediabetes and diabetes. An overactive thyroid, pancreas or adrenal gland problems, serious illness and steroid medicines can also raise it.",
+    "low": "Low sugar after a meal is most often a side effect of diabetes medicines or insulin. In people without diabetes it is uncommon.",
+    "affects": "What and how much you ate, the exact time between the meal and the blood draw, activity after the meal and some medicines all change this value."
+  },
+  "2345-7": {
+    "name": "Glucose",
+    "what": "The amount of sugar (glucose) in your blood at the time the sample was taken, whatever you last ate. Glucose is the body's main fuel.",
+    "why": "A quick first check when symptoms suggest high or low sugar, and a standard part of routine blood panels.",
+    "high": "Sugar above the printed range is most often linked with prediabetes or diabetes, but a random sample also rises after any meal. Other causes include an overactive thyroid, pancreas or adrenal gland problems, serious illness or surgery, and medicines such as steroids.",
+    "low": "Low sugar is most often a side effect of diabetes medicines, especially insulin, or of not eating enough after taking them. In people without diabetes it is uncommon, and can be linked with liver or kidney disease, some hormone conditions, malnutrition, heavy alcohol use or some medicines.",
+    "affects": "It rises after any meal or sugary drink, so the time since you last ate matters more than for a fasting test. Stress, illness and some medicines also move it."
+  },
+  "2085-9": {
+    "name": "HDL cholesterol",
+    "what": "HDL is the \"good\" cholesterol. It carries cholesterol away from the arteries back to the liver, where it is removed.",
+    "why": "Part of the lipid profile used to judge the risk of heart disease and stroke. A higher HDL is linked with a lower risk.",
+    "high": "For HDL, higher is usually better. A result above the printed range is not normally a concern.",
+    "low": "A low HDL is one of the things that raises the risk of heart disease. Smoking lowers it, and so do being overweight and lack of exercise.",
+    "affects": "Smoking lowers HDL and regular physical activity raises it. The lab may ask for 9 to 12 hours of fasting before the lipid profile."
+  },
+  "13458-5": {
+    "name": "VLDL cholesterol",
+    "what": "VLDL is a type of \"bad\" cholesterol that mainly carries triglycerides. Most labs estimate it from the triglyceride level rather than measuring it.",
+    "why": "Part of the lipid profile. Like LDL, it adds to the plaque that narrows arteries.",
+    "high": "A high VLDL usually goes together with high triglycerides and raises heart risk in the same way.",
+    "low": "A result below the printed range is not a concern.",
+    "affects": "It follows the triglyceride value, so a meal or alcohol before the test raises it."
+  },
+  "2089-1": {
+    "name": "LDL cholesterol (direct)",
+    "what": "LDL is the \"bad\" cholesterol, the main source of the plaque that narrows arteries. On this report it was measured directly rather than calculated from the other values.",
+    "why": "The number doctors use most to decide how much heart risk cholesterol adds, and to follow cholesterol treatment.",
+    "high": "LDL above the printed range raises the long-term risk of heart attack, stroke and blocked leg arteries. What counts as a good level for you depends on your other risks (blood pressure, diabetes, smoking, family history), so the same number can mean different things for different people.",
+    "low": "A result below the printed range is not a concern. For LDL, lower is better.",
+    "affects": "A directly measured LDL is less affected by a recent meal than a calculated one, but the lab may still ask for fasting. Recent illness, pregnancy and some medicines also shift it."
+  },
+  "13457-7": {
+    "name": "LDL cholesterol",
+    "what": "LDL is the \"bad\" cholesterol, the main source of the plaque that narrows arteries. On most reports it is calculated from total cholesterol, HDL and triglycerides rather than measured directly.",
+    "why": "The number doctors use most to decide how much heart risk cholesterol adds, and to follow cholesterol treatment.",
+    "high": "LDL above the printed range raises the long-term risk of heart attack, stroke and blocked leg arteries. What counts as a good level for you depends on your other risks (blood pressure, diabetes, smoking, family history), so the same number can mean different things for different people.",
+    "low": "A result below the printed range is not a concern. For LDL, lower is better.",
+    "affects": "Because LDL is usually calculated, a high triglyceride value (for example after a meal) makes the LDL estimate unreliable. The lab may ask for 9 to 12 hours of fasting."
+  },
+  "2571-8": {
+    "name": "Triglycerides",
+    "what": "A type of fat in the blood. Calories the body does not need right away are turned into triglycerides and stored in fat cells for later.",
+    "why": "Part of the lipid profile used to judge the risk of heart disease and stroke. Very high levels also raise the risk of pancreatitis.",
+    "high": "Triglycerides above the printed range are common and raise heart risk, especially together with a high LDL or a low HDL. They are pushed up by sugary and fatty food, alcohol, being overweight, lack of exercise, uncontrolled diabetes, kidney, liver or thyroid disease, some medicines, and family traits.",
+    "low": "A result below the printed range is very uncommon and not usually a concern.",
+    "affects": "Eating in the 9 to 12 hours before the test can raise it a lot, and so can alcohol the night before."
+  },
+  "2093-3": {
+    "name": "Total cholesterol",
+    "what": "The total amount of cholesterol, a waxy fat-like substance, in your blood. It adds together the \"bad\" LDL, the \"good\" HDL and other types. The body needs some cholesterol to make hormones and digest food, and the liver makes all it needs.",
+    "why": "Part of the lipid profile used to judge the risk of heart disease and stroke.",
+    "high": "A high total cholesterol usually means too much LDL (\"bad\") cholesterol, which can build up as plaque in the arteries over the years. It is always read together with HDL, LDL and triglycerides, and with your age, blood pressure, smoking and family history.",
+    "low": "A result below the printed range is not usually a concern.",
+    "affects": "The lab may ask for 9 to 12 hours of fasting. Weight, alcohol and stress can shift it."
+  },
+  "786-4": {
+    "name": "MCHC",
+    "what": "Mean corpuscular haemoglobin concentration: how concentrated the haemoglobin is inside the red blood cells.",
+    "why": "Part of the complete blood count. Read with MCV and MCH to help tell the types of anaemia apart.",
+    "high": "A result above the printed range is uncommon. It can be seen when red cells break down faster than they are replaced (haemolytic anaemia) and in hereditary spherocytosis, a rare inherited condition.",
+    "low": "A result below the printed range means pale red cells, most often from iron deficiency or thalassaemia.",
+    "affects": "It is read only together with the other red cell numbers, never on its own."
+  },
+  "785-6": {
+    "name": "MCH",
+    "what": "Mean corpuscular haemoglobin: the average amount of haemoglobin inside one red blood cell.",
+    "why": "Part of the complete blood count. Read with MCV to help tell the types of anaemia apart.",
+    "high": "A result above the printed range usually goes with large red cells, as in vitamin B12 or folate deficiency.",
+    "low": "A result below the printed range usually goes with small, pale red cells, as in iron deficiency or thalassaemia.",
+    "affects": "It is read only together with the other red cell numbers, never on its own."
+  },
+  "787-2": {
+    "name": "MCV",
+    "what": "Mean corpuscular volume: the average size of your red blood cells.",
+    "why": "Part of the complete blood count. It helps tell the types of anaemia apart: small cells point one way, large cells another.",
+    "high": "Cells larger than the printed range are typical of a lack of vitamin B12 or folate. They can also be seen with liver disease.",
+    "low": "Cells smaller than the printed range are typical of iron deficiency and of thalassaemia, an inherited condition.",
+    "affects": "Age, diet, activity level, medicines and the menstrual period can affect it. An MCV on its own never diagnoses anything: it is read with haemoglobin, MCH and RDW."
+  },
+  "788-0": {
+    "name": "RDW",
+    "what": "Red cell distribution width: how much your red blood cells vary in size. A low value means they are all about the same size.",
+    "why": "Part of the complete blood count. Together with MCV it helps find the cause of anaemia.",
+    "high": "A high RDW means red cells of many different sizes. It is common in iron deficiency, other anaemias and thalassaemia, and can also be seen with long-term liver, heart or kidney disease and diabetes.",
+    "low": "A low RDW means the cells are uniform in size. It is not a sign of illness.",
+    "affects": "It is read only together with the other red cell numbers. A normal RDW does not rule out anaemia."
+  },
+  "718-7": {
+    "name": "Haemoglobin",
+    "what": "The iron-rich protein in red blood cells that carries oxygen from the lungs to the rest of the body.",
+    "why": "The main check for anaemia (too few healthy red blood cells). Part of the complete blood count.",
+    "high": "Haemoglobin above the printed range can be seen with dehydration, smoking, living at high altitude, lung or heart disease, sleep apnoea and, rarely, a bone marrow condition that makes too many red cells.",
+    "low": "Haemoglobin below the printed range means anaemia. Common causes are a lack of iron, vitamin B12 or folate, blood loss (heavy periods, an injury), long-term illness, thalassaemia and liver disease. The value cannot tell the cause by itself.",
+    "affects": "Dehydration raises it and pregnancy lowers it. Diet, activity level, smoking and some medicines also play a part."
+  },
+  "4544-3": {
+    "name": "Haematocrit (PCV)",
+    "what": "The share of your blood that is made up of red blood cells, as a percentage. Also called packed cell volume.",
+    "why": "Part of the complete blood count. Read together with haemoglobin to check for anaemia or for too many red cells.",
+    "high": "A haematocrit above the printed range is most often caused by dehydration. It can also be seen with smoking, high altitude, lung or heart disease, and conditions where the body makes too many red cells.",
+    "low": "A haematocrit below the printed range points to anaemia or blood loss. Pregnancy and extra body fluid also lower it.",
+    "affects": "Dehydration, pregnancy, smoking and altitude all change it."
+  },
+  "789-8": {
+    "name": "RBC count",
+    "what": "The number of red blood cells in a set volume of blood. Red cells carry oxygen from the lungs to every part of the body.",
+    "why": "Part of the complete blood count. A count that is too low or too high is often the first sign of a problem with the blood.",
+    "high": "A count above the printed range can be seen with dehydration, smoking, high altitude, lung or heart disease, sleep apnoea and, rarely, a bone marrow condition that makes too many red cells.",
+    "low": "A count below the printed range goes with anaemia: a lack of iron or vitamins, blood loss, kidney disease, pregnancy, heavy alcohol use or a bone marrow problem.",
+    "affects": "Dehydration, pregnancy and altitude."
+  },
+  "6690-2": {
+    "name": "WBC count",
+    "what": "The total number of white blood cells, the cells of the immune system that fight infection. Also called total leucocyte count.",
+    "why": "Part of the complete blood count. Used to look for infection, inflammation and problems with the bone marrow, and to follow treatments that affect the immune system.",
+    "high": "A count above the printed range is most often a sign of infection or inflammation. It is also seen with allergies, tissue injury (burns, surgery), smoking, stress, pregnancy, steroid medicines and, rarely, leukaemia.",
+    "low": "A count below the printed range can come from viral infections, some medicines (including chemotherapy and some antibiotics), bone marrow problems, autoimmune conditions such as lupus, or HIV.",
+    "affects": "Smoking, stress, pregnancy and some medicines. The differential count (the percentage of each cell type) is usually read alongside."
+  },
+  "777-3": {
+    "name": "Platelet count",
+    "what": "The number of platelets, the small blood cells that clump together to form clots and stop bleeding.",
+    "why": "Part of the complete blood count. Used to look into unusual bleeding or bruising, and to follow infections such as dengue, many illnesses and treatments.",
+    "high": "Platelets above the printed range can be a reaction to infection, inflammation (such as inflammatory bowel disease or rheumatoid arthritis), anaemia or severe blood loss, and, rarely, come from some cancers.",
+    "low": "Platelets below the printed range can be seen with viral infections (dengue is a common one), autoimmune conditions, liver cirrhosis, vitamin B12 deficiency, infection or damage to the bone marrow, blood cancers, and, mildly and harmlessly, in pregnancy.",
+    "affects": "Medicines such as aspirin and ibuprofen change how platelets work, so tell the lab what you take. The count is read together with the other blood count values."
+  },
+  "770-8": {
+    "name": "Neutrophils",
+    "what": "The most common type of white blood cell and the body's main defence against bacteria. Reported here as a percentage of all white cells.",
+    "why": "Part of the differential count, which shows the mix of the five types of white blood cell.",
+    "high": "A higher share of neutrophils than the printed range is typical of bacterial infection, inflammation, injury, stress and steroid medicines.",
+    "low": "A lower share can be seen with some medicines (including chemotherapy and some antibiotics), bone marrow problems, HIV and some cancers.",
+    "affects": "Percentages shift whenever another cell type rises or falls, so they are always read with the total WBC count."
+  },
+  "736-9": {
+    "name": "Lymphocytes",
+    "what": "White blood cells that fight viruses and make antibodies (the B cells and T cells). Reported here as a percentage of all white cells.",
+    "why": "Part of the differential count, which shows the mix of the five types of white blood cell.",
+    "high": "A higher share of lymphocytes than the printed range is typical of viral infections. It is also seen in some long-term infections and, rarely, in blood cancers.",
+    "low": "A lower share can be seen with HIV, some medicines (including chemotherapy) and bone marrow problems, or simply because another cell type has risen.",
+    "affects": "Percentages shift whenever another cell type rises or falls, so they are always read with the total WBC count."
+  },
+  "5905-5": {
+    "name": "Monocytes",
+    "what": "White blood cells that clear away germs and dead cells. Reported here as a percentage of all white cells.",
+    "why": "Part of the differential count, which shows the mix of the five types of white blood cell.",
+    "high": "A higher share of monocytes than the printed range can be seen with infections, especially long-lasting ones, with inflammatory and autoimmune conditions and, rarely, with blood cancers.",
+    "low": "A low share is uncommon on its own and usually only reflects a rise in the other cell types.",
+    "affects": "Percentages shift whenever another cell type rises or falls, so they are always read with the total WBC count."
+  },
+  "713-8": {
+    "name": "Eosinophils",
+    "what": "White blood cells involved in allergies and in the defence against parasites. Reported here as a percentage of all white cells.",
+    "why": "Part of the differential count, which shows the mix of the five types of white blood cell.",
+    "high": "A higher share of eosinophils than the printed range is common with allergies and asthma, and with parasite (worm) and some other infections.",
+    "low": "A low share is normal for many people and is not usually a concern.",
+    "affects": "Percentages are always read with the total WBC count."
+  },
+  "706-2": {
+    "name": "Basophils",
+    "what": "The rarest type of white blood cell. They release chemicals during allergic reactions. Reported here as a percentage of all white cells.",
+    "why": "Part of the differential count, which shows the mix of the five types of white blood cell.",
+    "high": "A higher share of basophils than the printed range can be seen with allergic reactions and asthma, some inflammatory conditions and, rarely, blood cancers.",
+    "low": "A low share is normal and not a concern.",
+    "affects": "Percentages are always read with the total WBC count."
+  },
+  "4537-7": {
+    "name": "ESR",
+    "what": "Erythrocyte sedimentation rate: how far red blood cells settle to the bottom of a thin tube in one hour. Inflammation makes them clump and settle faster.",
+    "why": "A general signal of inflammation somewhere in the body. It cannot say where or why, so it is read with other tests.",
+    "high": "An ESR above the printed range means there is inflammation somewhere. Infections, arthritis and other autoimmune conditions, inflammatory bowel disease, kidney disease, heart disease and some cancers all raise it. It also rises with age, in pregnancy, with anaemia and with obesity.",
+    "low": "A low ESR is not usually a concern. It can be seen with very thick blood (too many red cells) and some blood disorders.",
+    "affects": "Age, pregnancy, the menstrual cycle, anaemia, obesity, regular alcohol, exercise and some medicines and supplements. A CRP test is often done alongside."
+  },
+  "2160-0": {
+    "name": "Creatinine",
+    "what": "A waste product made when muscles work. The kidneys filter it out of the blood, so when they filter less, creatinine builds up.",
+    "why": "The most common check of kidney function. It is also used to calculate eGFR, an estimate of how fast the kidneys are filtering.",
+    "high": "Creatinine above the printed range can mean the kidneys are filtering less: kidney disease, a blockage in the urinary tract, poor blood flow to the kidneys, or damage from diabetes, high blood pressure or heart failure. It also rises with dehydration, a very muscular build, intense exercise, a meat-heavy meal, muscle injury and some medicines.",
+    "low": "Creatinine below the printed range is usually a sign of low muscle mass (age, a long illness, malnutrition) and is not often a concern. Severe liver disease can also lower it.",
+    "affects": "Dehydration, a heavy meat meal, hard exercise, muscle mass, pregnancy and some medicines. A single high value is usually repeated before anything is concluded."
+  },
+  "3094-0": {
+    "name": "Urea nitrogen (BUN)",
+    "what": "The amount of urea nitrogen in the blood. Urea is a waste product from breaking down protein, and the kidneys remove it in urine.",
+    "why": "Read with creatinine to check the kidneys. The BUN-to-creatinine ratio helps tell kidney disease from other causes.",
+    "high": "A result above the printed range can mean the kidneys are removing less waste. It also rises with dehydration, a high-protein diet, burns, a recent heart attack and some medicines, and it tends to rise with age.",
+    "low": "A result below the printed range is usually from a low-protein diet, malnutrition or liver disease, and is not often a concern.",
+    "affects": "Dehydration, how much protein you eat, and age."
+  },
+  "3091-6": {
+    "name": "Urea",
+    "what": "The main waste product from breaking down protein. The kidneys remove it in urine. (BUN on some reports is the same substance, counted only by its nitrogen.)",
+    "why": "Read with creatinine to check the kidneys.",
+    "high": "A result above the printed range can mean the kidneys are removing less waste. It also rises with dehydration, a high-protein diet, burns, a recent heart attack and some medicines, and it tends to rise with age.",
+    "low": "A result below the printed range is usually from a low-protein diet, malnutrition or liver disease, and is not often a concern.",
+    "affects": "Dehydration, how much protein you eat, and age."
+  },
+  "3084-1": {
+    "name": "Uric acid",
+    "what": "A waste product formed when the body breaks down purines, which come from your own cells and from some foods and drinks. The kidneys remove most of it in urine.",
+    "why": "Checked when gout, kidney stones or kidney disease are being looked into, and during some cancer treatments.",
+    "high": "Uric acid above the printed range can form crystals in the joints (gout) or kidney stones, but many people with a high value never have problems. It rises with red meat, organ meat, some seafood, alcohol and sugary drinks, with kidney disease, water pills (diuretics) and some other medicines, and in pregnancy with pre-eclampsia.",
+    "low": "Uric acid below the printed range is uncommon and rarely a concern.",
+    "affects": "Diet and alcohol in the days before the test, aspirin and other medicines, niacin (vitamin B3) and dehydration."
+  },
+  "1968-7": {
+    "name": "Bilirubin, direct",
+    "what": "The part of bilirubin that the liver has already processed (conjugated) so that it can leave the body in bile.",
+    "why": "Splitting total bilirubin into direct and indirect helps tell a liver or bile duct problem from red cells breaking down too fast.",
+    "high": "Direct bilirubin above the printed range points to the liver or the bile ducts: liver disease such as hepatitis, or a blockage in the bile ducts.",
+    "low": "A result below the printed range is not a concern.",
+    "affects": "Strenuous exercise, certain foods and some medicines can raise bilirubin, and some medicines lower it. The lab may ask for fasting."
+  },
+  "1971-1": {
+    "name": "Bilirubin, indirect",
+    "what": "The part of bilirubin not yet processed by the liver. It is calculated as total bilirubin minus direct bilirubin.",
+    "why": "Splitting total bilirubin into direct and indirect helps tell a liver or bile duct problem from red cells breaking down too fast.",
+    "high": "Indirect bilirubin above the printed range is seen when red cells break down faster than usual, in newborn jaundice, and in Gilbert's syndrome, a common and harmless inherited trait.",
+    "low": "A result below the printed range is not a concern.",
+    "affects": "Strenuous exercise, certain foods and some medicines can raise bilirubin, and some medicines lower it. The lab may ask for fasting."
+  },
+  "1975-2": {
+    "name": "Bilirubin, total",
+    "what": "A yellow substance made when old red blood cells are broken down. The liver removes it through bile. Too much of it in the blood turns the skin and eyes yellow (jaundice).",
+    "why": "Checks the liver and the bile ducts, and looks into jaundice and conditions where red cells break down too fast.",
+    "high": "Bilirubin above the printed range can be seen with liver disease (such as hepatitis), a blockage in the bile ducts, or red cells breaking down faster than they are replaced. A mildly raised value in an otherwise healthy person is often Gilbert's syndrome, a common and harmless inherited trait.",
+    "low": "A result below the printed range is not a concern.",
+    "affects": "Strenuous exercise, certain foods and some medicines can raise it, and some medicines lower it. The lab may ask for fasting."
+  },
+  "1742-6": {
+    "name": "ALT (SGPT)",
+    "what": "An enzyme found mainly in liver cells. When liver cells are injured they leak ALT into the blood.",
+    "why": "The most specific routine blood check for liver injury. Part of the liver function tests.",
+    "high": "ALT above the printed range points to liver cell injury: hepatitis, other liver diseases (fatty liver is a common one), cirrhosis, an infection, reduced blood flow to the liver, some medicines (including some cholesterol and pain medicines) or poisons. A mild rise is common and often settles, and the level does not measure how much damage there is.",
+    "low": "A result below the printed range is uncommon and not usually a concern. Rarely it is seen with vitamin B6 deficiency or long-term kidney disease.",
+    "affects": "Weight, hard exercise, some medicines and supplements, and where you are in the menstrual cycle."
+  },
+  "1920-8": {
+    "name": "AST (SGOT)",
+    "what": "An enzyme found in the liver, but also in the heart, the muscles and other organs.",
+    "why": "Read with ALT to check the liver. Because it is also in muscle and heart, a rise can come from there too.",
+    "high": "AST above the printed range is seen with liver injury (hepatitis, alcohol, fatty liver, some medicines), but also after muscle injury or hard exercise, with heart problems, pancreatitis, burns and seizures. The pattern together with ALT helps tell these apart.",
+    "low": "A result below the printed range is not a concern.",
+    "affects": "Exercise, muscle injury, some medicines and pregnancy."
+  },
+  "6768-6": {
+    "name": "Alkaline phosphatase",
+    "what": "An enzyme found mainly in the liver, the bile ducts and the bones. Growing bones and the placenta make it too.",
+    "why": "Part of the liver function tests. A high value can come from the liver and bile ducts or from bone.",
+    "high": "ALP above the printed range can be seen with a blocked bile duct, liver disease (hepatitis, cirrhosis), bone conditions such as Paget's disease, some infections, heart failure and Hodgkin lymphoma. It is normally higher in children and teenagers, whose bones are growing, and in pregnancy. A GGT test helps tell liver from bone.",
+    "low": "ALP below the printed range is uncommon. It can be seen with malnutrition, zinc or protein deficiency, thyroid disease and some rare conditions.",
+    "affects": "Growing age, pregnancy, a fatty meal before the test and some medicines (contraceptive pills lower it)."
+  },
+  "2324-2": {
+    "name": "GGT",
+    "what": "Gamma-glutamyl transferase: an enzyme found mainly in the liver and the bile ducts.",
+    "why": "Used with ALP to tell whether a high ALP comes from the liver or from bone, and to check for bile duct problems and alcohol-related strain on the liver.",
+    "high": "GGT above the printed range can be seen with alcohol use, fatty liver, hepatitis, a blocked bile duct, pancreatitis, diabetes, heart failure and many medicines.",
+    "low": "A result below the printed range is not a concern.",
+    "affects": "Alcohol (even moderate amounts) and smoking raise it, many medicines raise it, and it falls after meals."
+  },
+  "10834-0": {
+    "name": "Globulin",
+    "what": "A group of blood proteins other than albumin. Some are made by the liver and others by the immune system (the antibodies). On most reports it is calculated as total protein minus albumin.",
+    "why": "Part of the liver function tests. It gives a rough picture of the immune proteins.",
+    "high": "Globulin above the printed range can be seen with long-lasting infections (such as tuberculosis or hepatitis), inflammatory and autoimmune conditions, liver disease and, rarely, blood cancers such as multiple myeloma.",
+    "low": "Globulin below the printed range can be seen with liver disease, kidney disease and malnutrition.",
+    "affects": "Dehydration raises it. Pregnancy and some medicines change it."
+  },
+  "1751-7": {
+    "name": "Albumin",
+    "what": "The main protein in the blood, made by the liver. It keeps fluid inside the blood vessels and carries hormones, vitamins and medicines around the body.",
+    "why": "Part of the liver function tests. A check of nutrition and of how the liver and kidneys are working.",
+    "high": "Albumin above the printed range is almost always a sign of dehydration.",
+    "low": "Albumin below the printed range can be seen with liver disease, kidney disease (albumin leaks into the urine), poor nutrition, infection, gut conditions that stop protein being absorbed, thyroid disease and large burns. It is normally lower in pregnancy.",
+    "affects": "Not eating for a day or two, pregnancy and contraceptive pills lower it. Steroids and some hormone medicines raise it."
+  },
+  "2885-2": {
+    "name": "Total protein",
+    "what": "All the protein in the liquid part of the blood: albumin plus the globulins.",
+    "why": "Part of the liver function tests. Used to look at nutrition, the liver and the kidneys.",
+    "high": "Total protein above the printed range is most often dehydration (the albumin part rises). It is also seen with long-lasting infections such as viral hepatitis or HIV and, rarely, with multiple myeloma, a blood cancer.",
+    "low": "Total protein below the printed range can be seen with liver disease, kidney disease, poor nutrition and gut conditions that stop protein being absorbed. It is normally a little lower in pregnancy.",
+    "affects": "Dehydration, pregnancy and some medicines."
+  },
+  "3016-3": {
+    "name": "TSH",
+    "what": "Thyroid-stimulating hormone, made by the pituitary gland in the brain. It tells the thyroid how much hormone to make: when thyroid hormone is low, TSH goes up, and when it is high, TSH goes down.",
+    "why": "The first and most sensitive check of the thyroid. Also used to adjust the dose of thyroid medicine.",
+    "high": "TSH above the printed range usually means the thyroid is underactive (hypothyroidism) and the pituitary is pushing it harder. Hashimoto's disease is the most common cause. Too low a dose of thyroid medicine can also raise it, and it is normally a little higher after the age of 80.",
+    "low": "TSH below the printed range usually means there is too much thyroid hormone (hyperthyroidism, or too high a dose of thyroid medicine). It is also a little low in the first months of pregnancy and during a serious illness.",
+    "affects": "Pregnancy, serious illness and some medicines. If it is out of range, doctors normally check T4 and T3 as well before deciding anything."
+  },
+  "3024-7": {
+    "name": "Free T4",
+    "what": "Thyroxine (T4) is the main hormone the thyroid makes. \"Free\" T4 is the part not attached to blood proteins, which is the part that can act in the body.",
+    "why": "Read with TSH to confirm an underactive or overactive thyroid and to follow treatment.",
+    "high": "Free T4 above the printed range with a low TSH means an overactive thyroid (Graves' disease, a hot thyroid nodule, thyroiditis) or too much thyroid medicine. Too much iodine can also do it.",
+    "low": "Free T4 below the printed range with a high TSH means an underactive thyroid (Hashimoto's disease, after thyroid surgery or radioiodine, too little iodine). Low T4 together with a low TSH is uncommon and points to the pituitary.",
+    "affects": "Pregnancy, serious illness, contraceptive pills, steroids and some other medicines."
+  },
+  "3051-0": {
+    "name": "Free T3",
+    "what": "Triiodothyronine (T3) is the more active thyroid hormone. \"Free\" T3 is the part not attached to blood proteins.",
+    "why": "Mainly used to confirm an overactive thyroid when TSH is low. It is not much use for finding an underactive thyroid.",
+    "high": "Free T3 above the printed range with a low TSH points to an overactive thyroid.",
+    "low": "A low T3 is less useful on its own. It drops during any serious illness and with fasting, so it is read together with TSH and T4.",
+    "affects": "Serious illness, fasting and some medicines."
+  },
+  "3026-2": {
+    "name": "T4, total",
+    "what": "All the thyroxine (T4) in the blood, both the free part and the part bound to proteins. T4 is the main hormone the thyroid makes.",
+    "why": "Read with TSH to check for an underactive or overactive thyroid and to follow treatment.",
+    "high": "Total T4 above the printed range with a low TSH means an overactive thyroid or too much thyroid medicine. Because most T4 is bound to proteins, pregnancy, contraceptive pills and serious illness can also change total T4 without the thyroid itself being abnormal.",
+    "low": "Total T4 below the printed range with a high TSH means an underactive thyroid. A change in blood proteins (for example from illness or some medicines) can also lower it without a thyroid problem.",
+    "affects": "Pregnancy, contraceptive pills, steroids and serious illness change the proteins that carry T4, and so change this value."
+  },
+  "3053-6": {
+    "name": "T3, total",
+    "what": "All the triiodothyronine (T3) in the blood, both the free part and the part bound to proteins. T3 is the more active thyroid hormone.",
+    "why": "Mainly used to confirm an overactive thyroid when TSH is low, and to follow treatment.",
+    "high": "Total T3 above the printed range with a low TSH points to an overactive thyroid. Pregnancy and contraceptive pills can also raise it by raising the proteins it binds to.",
+    "low": "A low T3 is less useful on its own. It drops during any serious illness and with fasting, so it is read together with TSH and T4.",
+    "affects": "Serious illness, fasting, pregnancy, contraceptive pills and some other medicines."
+  },
+  "2951-2": {
+    "name": "Sodium",
+    "what": "The main salt (electrolyte) in the blood. It controls the amount of water in and around the cells and helps nerves and muscles work. The kidneys keep it within a narrow range.",
+    "why": "Part of the electrolyte panel. Used to check the body's water balance, the kidneys and the effect of some medicines.",
+    "high": "Sodium above the printed range usually means the body is short of water: not drinking enough, diarrhoea, fever or water pills (diuretics). Adrenal gland or kidney problems are less common causes.",
+    "low": "Sodium below the printed range is more common. It can come from losing salt (vomiting, diarrhoea, water pills) or from the body holding on to too much water (heart failure, liver cirrhosis, kidney disease, some brain and lung conditions, and many medicines including some painkillers and antidepressants).",
+    "affects": "Drinking a lot of fluid before the test, age and medicines."
+  },
+  "2823-3": {
+    "name": "Potassium",
+    "what": "An electrolyte that the nerves, the muscles and the heart need to work properly. Almost all of it is inside the cells, and the kidneys keep the small amount in the blood steady.",
+    "why": "Part of the electrolyte panel. Watched closely in kidney disease, high blood pressure and heart disease, and with medicines that move potassium.",
+    "high": "Potassium above the printed range can come from the kidneys working less well, some blood pressure medicines and water pills, uncontrolled type 1 diabetes, Addison's disease, or injuries, burns and surgery. Quite often the cause is the sample itself, for example clenching and relaxing the fist during the blood draw, and the lab may ask for a repeat.",
+    "low": "Potassium below the printed range is most often from water pills, or from losing fluid through vomiting, diarrhoea or heavy sweating. Overuse of laxatives, some adrenal gland conditions, kidney disease and heavy alcohol use are other causes.",
+    "affects": "Clenching and relaxing the fist during the blood draw, some medicines and supplements. Natural liquorice lowers it."
+  },
+  "2075-0": {
+    "name": "Chloride",
+    "what": "An electrolyte that comes mostly from salt. It works with sodium to keep the body's water and acid balance.",
+    "why": "Part of the electrolyte panel. Usually read together with sodium and bicarbonate.",
+    "high": "Chloride above the printed range is usually seen with dehydration, kidney disease or too much acid in the blood (metabolic acidosis).",
+    "low": "Chloride below the printed range can follow prolonged vomiting, heart failure, lung disease, Addison's disease or too little acid in the blood (alkalosis).",
+    "affects": "Fluid intake, vomiting or diarrhoea, antacids and some other medicines. It tends to move together with sodium."
+  },
+  "17861-6": {
+    "name": "Calcium",
+    "what": "The amount of calcium in the blood. Only about 1% of the body's calcium is in the blood. The rest is in the bones and teeth. Blood calcium keeps the nerves, muscles and heart working.",
+    "why": "Part of routine panels. Used to look at the bones, the kidneys, the parathyroid glands and vitamin D.",
+    "high": "Calcium above the printed range can be seen with overactive parathyroid glands, some cancers, bone conditions such as Paget's disease, and taking too much vitamin D for a long time.",
+    "low": "Calcium below the printed range is often because blood protein (albumin) is low, for example with liver disease or malnutrition. Other causes are low vitamin D or magnesium, too little calcium in the diet, underactive parathyroid glands, kidney disease and pancreatitis.",
+    "affects": "The albumin level, dehydration, vitamin D and calcium supplements and some medicines. A blood calcium test says nothing about how strong the bones are."
+  },
+  "62292-8": {
+    "name": "Vitamin D (25-OH)",
+    "what": "The storage form of vitamin D (25-hydroxy vitamin D) in the blood. The skin makes vitamin D in sunlight, and a few foods and supplements also supply it. It helps the body absorb calcium for the bones and muscles.",
+    "why": "Checked when bone pain, muscle weakness, weak bones or a condition that affects absorption raises the question of deficiency, and to follow supplement treatment.",
+    "high": "Vitamin D above the printed range almost always comes from taking too much in supplements. Very high levels can harm the kidneys and blood vessels.",
+    "low": "Vitamin D below the printed range is very common, especially with little sun on bare skin (staying indoors, covered clothing, sunscreen). It can also come from gut conditions that reduce absorption, kidney or liver disease and some medicines (steroids, some cholesterol and weight-loss medicines).",
+    "affects": "The season and the time spent outdoors, sunscreen, supplements, and which form the lab reports. Total vitamin D (D2 plus D3) is the number to look at."
+  },
+  "2132-9": {
+    "name": "Vitamin B12",
+    "what": "A vitamin needed to make healthy red blood cells and to keep the nerves working. It comes from animal foods (milk, eggs, meat, fish), and the gut needs a stomach protein to absorb it.",
+    "why": "Checked for anaemia with large red cells, tingling or numbness, memory problems, and in people on a vegetarian or vegan diet, after stomach or bowel surgery, with gut conditions, or on some long-term medicines.",
+    "high": "B12 above the printed range usually comes from supplements or injections and is not harmful in itself. Rarely it is seen with liver disease or some blood conditions.",
+    "low": "B12 below the printed range can cause anaemia and nerve damage over time. Causes include a diet with no animal foods, poor absorption (pernicious anaemia, coeliac or Crohn's disease, stomach or bowel surgery) and some long-term medicines.",
+    "affects": "Supplements and injections, inflammation and some medicines. A borderline result is often repeated or checked with other tests."
+  },
+  "2276-4": {
+    "name": "Ferritin",
+    "what": "A protein that stores iron. The blood level mirrors how much iron the body has in store.",
+    "why": "The best single check of iron stores: low with iron deficiency, high with iron overload. Also used to follow iron treatment.",
+    "high": "Ferritin above the printed range can mean too much iron (haemochromatosis, repeated transfusions), but it also rises with any inflammation or infection, liver disease, heavy alcohol use, obesity, an overactive thyroid and some cancers.",
+    "low": "Ferritin below the printed range means the iron stores are used up: iron deficiency, even before anaemia shows. Common reasons are heavy periods, pregnancy, a low-iron diet, blood loss from the gut and poor absorption.",
+    "affects": "Any infection or inflammation raises it and can hide a deficiency. The lab may ask for fasting."
+  },
+  "2502-3": {
+    "name": "Iron saturation",
+    "what": "The share of the iron-carrying protein (transferrin) that is actually carrying iron: serum iron divided by TIBC, as a percentage.",
+    "why": "A steadier picture of iron status than serum iron alone. Used for both iron deficiency and iron overload.",
+    "high": "Saturation above the printed range is a key sign of iron overload (haemochromatosis). It is also seen with liver disease and lead poisoning.",
+    "low": "Saturation below the printed range is typical of iron deficiency and of some other anaemias.",
+    "affects": "The time of day, menstruation, contraceptive pills and oestrogen treatment."
+  },
+  "2500-7": {
+    "name": "Iron binding capacity (TIBC)",
+    "what": "Total iron-binding capacity: how much iron the blood proteins (mainly transferrin) could carry. The body makes more transferrin when iron is short.",
+    "why": "Read with serum iron and ferritin to tell iron deficiency from other kinds of anaemia.",
+    "high": "TIBC above the printed range is typical of iron deficiency, because the body makes more carrier protein.",
+    "low": "TIBC below the printed range can be seen with iron overload (haemochromatosis) and liver disease.",
+    "affects": "Contraceptive pills and oestrogen treatment, and the menstrual cycle."
+  },
+  "2498-4": {
+    "name": "Iron",
+    "what": "The amount of iron travelling in the blood, attached to the carrier protein transferrin. It changes through the day and with recent meals.",
+    "why": "Read with TIBC, saturation and ferritin to find iron deficiency or iron overload.",
+    "high": "Serum iron above the printed range can be seen with iron overload (haemochromatosis), liver disease and lead poisoning.",
+    "low": "Serum iron below the printed range is seen with iron deficiency and some other anaemias, and with thalassaemia. It varies through the day, so ferritin and saturation matter more.",
+    "affects": "The time of day (higher in the morning), menstruation, contraceptive pills and oestrogen treatment. The lab may ask for fasting."
+  }
+}
