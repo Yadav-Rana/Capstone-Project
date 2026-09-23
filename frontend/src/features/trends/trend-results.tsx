@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { ButtonLink } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { useT } from "@/i18n/client";
@@ -77,6 +78,9 @@ export function TrendResults() {
             <p className="text-xs text-muted">{s.unmapped(data.unmapped.map((u) => u.name).join(", "))}</p>
           )}
           {data.skipped_units > 0 && <p className="text-xs text-muted">{s.skippedUnits(data.skipped_units)}</p>}
+          <Link href="/glossary" className="min-h-11 inline-flex items-center self-start text-sm font-semibold text-accent-strong">
+            {s.aboutTests}
+          </Link>
         </>
       )}
     </section>

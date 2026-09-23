@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { LineChart, Mic, Stethoscope, Upload } from "lucide-react";
+import { BookOpen, LineChart, Mic, Stethoscope, Upload } from "lucide-react";
 import { authClient } from "@/lib/auth/client";
 import { useReports } from "@/lib/api/reports";
 import { useT } from "@/i18n/client";
@@ -51,6 +51,22 @@ export function HomeScreen() {
             </li>
           ))}
         </ul>
+      </section>
+
+      <section>
+        <Link
+          href="/glossary"
+          className="flex min-h-16 items-center gap-4 rounded-card border border-border bg-surface px-4 py-3 shadow-card hover:bg-surface-2"
+          data-testid="home-glossary"
+        >
+          <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent-strong">
+            <BookOpen className="size-6" aria-hidden />
+          </span>
+          <span>
+            <span className="block font-bold">{t.home.glossary.title}</span>
+            <span className="text-sm text-muted">{t.home.glossary.hint}</span>
+          </span>
+        </Link>
       </section>
     </div>
   );

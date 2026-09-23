@@ -9,6 +9,7 @@ import { intlLocales, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import type { TrendFlag, TrendPoint, TrendSeries } from "@/lib/api/types";
 import { formatDate } from "@/lib/format";
+import { TestInfo } from "@/features/glossary/test-info";
 
 const noop = () => () => {};
 // Recharts measures its container: render the chart only once mounted so
@@ -251,6 +252,7 @@ export function TrendCard({ series }: { series: TrendSeries }) {
       ) : (
         <p className="text-sm text-muted">{t.trends.oneResult}</p>
       )}
+      <TestInfo code={series.code} />
     </Card>
   );
 }

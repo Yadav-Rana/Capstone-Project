@@ -112,9 +112,11 @@ export function useReviewItem(reportId: string) {
       qc.setQueriesData<PageItems[]>({ queryKey: itemsPrefix(reportId) }, (pages) =>
         pages?.map((p) => ({ ...p, items: p.items.map((i) => (i.id === itemId ? { ...i, review } : i)) })),
       );
-      // checked values feed the precaution cards and the trend charts
+      // checked values feed the precaution cards, the trend charts and
+      // the value's own explanation (interpretation only once checked)
       qc.invalidateQueries({ queryKey: predictionKeys.predictions });
       qc.invalidateQueries({ queryKey: trendKeys.trends });
+      qc.invalidateQueries({ queryKey: ["explanation", reportId] });
     },
     onError: (e) => {
       // 409: the page was read again - its values are new, reload them
@@ -138,6 +140,7 @@ export function useConfirmPage(reportId: string) {
         qc.invalidateQueries({ queryKey: itemsPrefix(reportId) }),
         qc.invalidateQueries({ queryKey: predictionKeys.predictions }),
         qc.invalidateQueries({ queryKey: trendKeys.trends }),
+        qc.invalidateQueries({ queryKey: ["explanation", reportId] }),
       ]),
   });
 }

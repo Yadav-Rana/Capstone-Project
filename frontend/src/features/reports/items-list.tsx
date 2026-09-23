@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Check, Pencil, RotateCcw, X } from "lucide-react";
+import { BookOpen, Check, Pencil, RotateCcw, X } from "lucide-react";
 import { Badge, type Tone } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useT } from "@/i18n/client";
@@ -12,6 +12,7 @@ import { confidenceLevel, printedRange, rangeStatus } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import { useReveal } from "@/lib/motion";
 import { ErrorNote } from "./error-note";
+import { ExplanationPanel } from "@/features/glossary/explanation-panel";
 
 const statusTone: Record<ReviewStatus, Tone> = {
   unreviewed: "warn",
@@ -156,6 +157,7 @@ function ItemRow({
   const review = useReviewItem(reportId);
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState(false);
+  const [explain, setExplain] = useState(false);
   const ref = useRef<HTMLLIElement>(null);
   useEffect(() => {
     if (active) ref.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
@@ -233,6 +235,21 @@ function ItemRow({
         </Badge>
       </div>
       {rejected && <p className="mt-1 text-xs text-muted">{t.review.rejectedNote}</p>}
+
+      {/* plain-language explanation: the glossary entry for the checked
+          name's LOINC code; the interpretation only once the value is checked */}
+      {item.loinc_code && (
+        <button
+          type="button"
+          onClick={() => setExplain((v) => !v)}
+          aria-expanded={explain}
+          className="-ml-3 mt-1 inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-accent-strong hover:bg-surface-2"
+          data-testid="explain-toggle"
+        >
+          <BookOpen className="size-4" aria-hidden /> {explain ? t.explain.close : t.explain.open}
+        </button>
+      )}
+      {explain && item.loinc_code && <ExplanationPanel reportId={reportId} item={item} />}
 
       {(open || editing) && (
         <div className="mt-3">

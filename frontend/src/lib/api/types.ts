@@ -190,3 +190,42 @@ export interface Trends {
   skipped_units: number;
   mapping_version: string;
 }
+
+// -- glossary & grounded explanations (backend app/glossary, app/explain) ----
+
+export interface GlossaryEntry {
+  code: string; // LOINC
+  category: string;
+  unit: string;
+  name: string;
+  what: string;
+  why: string;
+  high: string; // what a result ABOVE the printed range can go with
+  low: string; // ... BELOW
+  affects: string;
+  sources: string[]; // MedlinePlus pages the entry was written from
+}
+
+export interface Glossary {
+  version: string;
+  locale: Locale;
+  entries: GlossaryEntry[];
+}
+
+export interface ExplanationResult {
+  flag: TrendFlag; // the checked value against the range printed on its report
+  value: string | null;
+  unit: string | null;
+  ref_low: string | null;
+  ref_high: string | null;
+  meaning: string | null; // entry.high / entry.low, null when in range or no range
+}
+
+/** result is null until the value is confirmed or corrected. */
+export interface Explanation {
+  code: string;
+  checked: boolean;
+  version: string;
+  entry: GlossaryEntry;
+  result: ExplanationResult | null;
+}
