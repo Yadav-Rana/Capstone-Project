@@ -18,7 +18,7 @@ from ..asr.engine import ASRUnavailable, get_asr_engine
 from ..asr.parse import parse_vitals
 from ..auth import current_user_id
 from ..config import get_settings
-from ..db import get_session
+from ..db import get_read_session, get_session
 from ..models import VitalLog
 from ..schemas import VitalIn, VitalOut, VoiceCandidate, VoiceParseOut
 
@@ -39,7 +39,7 @@ MAX_AUDIO_BYTES = 15 * 1024 * 1024  # ~90s of webm/opus with headroom
 
 @router.get("", response_model=list[VitalOut])
 async def list_vitals(
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = Depends(get_read_session),
     user_id: str = Depends(current_user_id),
 ) -> list[VitalLog]:
     result = await session.scalars(

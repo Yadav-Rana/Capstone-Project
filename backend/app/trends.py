@@ -17,7 +17,7 @@ from datetime import datetime
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import selectinload
+from sqlalchemy.orm import joinedload, selectinload
 
 from . import loinc
 from .models import Extraction, Page, Report
@@ -78,8 +78,10 @@ async def build_trends(session: AsyncSession, user_id: str) -> Trends:
         .where(Report.user_id == user_id, Extraction.is_valid.is_(True))
         .order_by(Extraction.page_id, Extraction.created_at.desc())
         .distinct(Extraction.page_id)   # newest valid read per page
+        # page + report ride along in the same SELECT (two fewer ~260 ms
+        # round trips to Neon); items stay a second query
         .options(selectinload(Extraction.items),
-                 selectinload(Extraction.page).selectinload(Page.report))))
+                 joinedload(Extraction.page).joinedload(Page.report))))
     reviews = await latest_reviews(
         session, [i.id for e in extractions for i in e.items])
 

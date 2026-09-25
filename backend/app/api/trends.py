@@ -5,7 +5,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from .. import loinc
 from ..auth import current_user_id
-from ..db import get_session
+from ..db import get_read_session, get_session
 from ..schemas import TrendPointOut, TrendSeriesOut, TrendsOut, UnmappedOut
 from ..trends import build_trends
 
@@ -14,7 +14,7 @@ router = APIRouter(tags=["trends"])
 
 @router.get("/trends", response_model=TrendsOut)
 async def get_trends(
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = Depends(get_read_session),
     user_id: str = Depends(current_user_id),
 ) -> TrendsOut:
     t = await build_trends(session, user_id)

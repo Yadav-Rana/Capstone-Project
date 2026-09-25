@@ -12,7 +12,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..auth import current_user_id
-from ..db import get_session
+from ..db import get_read_session, get_session
 from ..models import HealthProfile, RiskAssessment
 from ..predictions.engine import Assessment, get_prediction_engine
 from ..predictions.values import gather_inputs
@@ -23,7 +23,7 @@ router = APIRouter(tags=["predictions"])
 
 @router.get("/profile", response_model=ProfileOut)
 async def get_profile(
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = Depends(get_read_session),
     user_id: str = Depends(current_user_id),
 ) -> ProfileOut:
     profile = await session.get(HealthProfile, user_id)
@@ -58,19 +58,21 @@ def _changed(stored: RiskAssessment | None, a: Assessment) -> bool:
 
 @router.get("/predictions", response_model=list[PredictionOut])
 async def get_predictions(
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = Depends(get_read_session),
     user_id: str = Depends(current_user_id),
 ) -> list[PredictionOut]:
     engine = get_prediction_engine()
     inputs = await gather_inputs(session, user_id)
+    # the latest stored row per condition in ONE query (Neon is ~260 ms
+    # away per round trip; one lookup per condition was three)
+    latest = {row.condition: row for row in await session.scalars(
+        select(RiskAssessment)
+        .where(RiskAssessment.user_id == user_id)
+        .order_by(RiskAssessment.condition, RiskAssessment.created_at.desc())
+        .distinct(RiskAssessment.condition))}
     out: list[PredictionOut] = []
     for a in engine.assess(inputs):
-        stored = await session.scalar(
-            select(RiskAssessment)
-            .where(RiskAssessment.user_id == user_id,
-                   RiskAssessment.condition == a.condition)
-            .order_by(RiskAssessment.created_at.desc())
-            .limit(1))
+        stored = latest.get(a.condition)
         if _changed(stored, a):
             stored = RiskAssessment(
                 user_id=user_id, condition=a.condition, engine=engine.name,

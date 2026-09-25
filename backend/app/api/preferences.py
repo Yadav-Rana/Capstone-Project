@@ -13,7 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..auth import current_user_id
 from ..consent import CONSENT_VERSION, is_given
-from ..db import get_session
+from ..db import get_read_session, get_session
 from ..models import UserPreference
 from ..schemas import ConsentIn, ConsentOut, PreferencesIn, PreferencesOut
 
@@ -40,7 +40,7 @@ async def _get_or_create(session: AsyncSession, user_id: str) -> UserPreference:
 
 @router.get("/preferences", response_model=PreferencesOut)
 async def get_preferences(
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = Depends(get_read_session),
     user_id: str = Depends(current_user_id),
 ) -> PreferencesOut:
     return _out(await session.get(UserPreference, user_id))

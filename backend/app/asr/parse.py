@@ -58,6 +58,12 @@ _BP_PAIR = re.compile(
     r"(\d{2,3})\s*(?:/|over|by|par|batta|पर|बटा|बटे|से|ओवर|बाय|ਓਵਰ|ਬਟਾ|ਬਾਈ|ਬਾਇ)"
     r"\s*(\d{2,3})",
     re.IGNORECASE)
+# "BP is 80 and 125", "bp 120, 80", "बीपी 130 और 85": two numbers joined by
+# "and" (any language) or a comma. Only counts next to a BP keyword, and the
+# larger number is the systolic whichever was said first (people often say
+# the lower one first).
+_BP_LOOSE = re.compile(
+    r"(\d{2,3})\s*(?:,|and|aur|te|और|ਅਤੇ|ਤੇ)\s*(\d{2,3})", re.IGNORECASE)
 _NUMBER = re.compile(r"\d{1,3}(?:\.\d+)?")
 # a keyword AFTER its number only wins with nothing before it
 _AFTER_PENALTY = 20
@@ -91,6 +97,21 @@ def parse_vitals(transcript: str) -> list[Candidate]:
             continue
         window = _window(low, m.start(), m.end(), radius=40)
         if any(k in window for k in _KEYWORDS["bp"]) or "/" in m.group(0):
+            out.append(Candidate(kind="bp", value=sys_v, value2=dia_v,
+                                 unit=_UNITS["bp"],
+                                 matched=_window(text, m.start(), m.end())))
+            used.append((m.start(), m.end()))
+
+    for m in _BP_LOOSE.finditer(low):
+        if any(s <= m.start() < e for s, e in used):
+            continue
+        a, b = float(m.group(1)), float(m.group(2))
+        sys_v, dia_v = max(a, b), min(a, b)
+        if not (_BP_SYS[0] <= sys_v <= _BP_SYS[1]
+                and _BP_DIA[0] <= dia_v <= _BP_DIA[1] and sys_v > dia_v):
+            continue
+        window = _window(low, m.start(), m.end(), radius=40)
+        if any(k in window for k in _KEYWORDS["bp"]):
             out.append(Candidate(kind="bp", value=sys_v, value2=dia_v,
                                  unit=_UNITS["bp"],
                                  matched=_window(text, m.start(), m.end())))

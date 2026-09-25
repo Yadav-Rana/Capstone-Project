@@ -17,7 +17,7 @@ from sqlalchemy.orm import selectinload
 
 from .. import consent, explain, glossary, loinc, recovery, redact
 from ..auth import current_user_id
-from ..db import get_session
+from ..db import get_read_session, get_session
 from ..extract import (digital_pages_needing_parse, extract_report,
                        scanned_pages_eligible)
 from ..ingest import ingest_report
@@ -111,7 +111,7 @@ def _files_intact(report: Report, suffix: str) -> bool:
 
 @router.get("", response_model=list[ReportOut])
 async def list_reports(
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = Depends(get_read_session),
     user_id: str = Depends(current_user_id),
 ) -> list[Report]:
     result = await session.scalars(
@@ -123,7 +123,7 @@ async def list_reports(
 @router.get("/{report_id}", response_model=ReportDetail)
 async def get_report(
     report_id: uuid.UUID,
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = Depends(get_read_session),
     user_id: str = Depends(current_user_id),
 ) -> Report:
     report = await session.scalar(
@@ -188,7 +188,7 @@ async def get_page_image(
     page_index: int,
     sent: bool = Query(False, description="the masked copy that was sent "
                                           "to the AI service instead"),
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = Depends(get_read_session),
     user_id: str = Depends(current_user_id),
 ) -> FileResponse:
     """The rendered PNG of one page (every page kind is rendered at
@@ -218,7 +218,7 @@ async def get_page_image(
 @router.get("/{report_id}/items", response_model=list[PageItemsOut])
 async def get_report_items(
     report_id: uuid.UUID,
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = Depends(get_read_session),
     user_id: str = Depends(current_user_id),
 ) -> list[PageItemsOut]:
     """Structured items per page, each from the NEWEST valid extraction of
@@ -356,7 +356,7 @@ async def explain_item(
     report_id: uuid.UUID,
     item_id: uuid.UUID,
     locale: Locale = Query("en"),
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = Depends(get_read_session),
     user_id: str = Depends(current_user_id),
 ) -> ExplanationOut:
     """Plain-language explanation of one value (app/explain.py): the vetted

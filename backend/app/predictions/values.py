@@ -18,7 +18,7 @@ from datetime import datetime, timezone
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import selectinload
+from sqlalchemy.orm import joinedload, selectinload
 
 from ..models import Extraction, HealthProfile, Page, Report, VitalLog
 from ..review import TRUSTED, ReviewedValue, effective, latest_reviews
@@ -171,7 +171,7 @@ async def gather_inputs(session: AsyncSession, user_id: str) -> PredictionInputs
         .order_by(Extraction.page_id, Extraction.created_at.desc())
         .distinct(Extraction.page_id)
         .options(selectinload(Extraction.items),
-                 selectinload(Extraction.page).selectinload(Page.report))))
+                 joinedload(Extraction.page).joinedload(Page.report))))
     reviews = await latest_reviews(
         session, [i.id for e in extractions for i in e.items])
     for e in extractions:
