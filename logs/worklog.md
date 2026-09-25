@@ -1555,3 +1555,58 @@ the "Show what was sent" toggle is absent on a cache-by-hash read (the
 bytes never left for that page), which the desktop run hits after the
 mobile run read the same fixture - the spec now branches on the "from an
 identical page read earlier" note. Browser E2E (tests/run.py) 13/13 - the consent screen after the language screen, "Not now" then the upload note and the "Read the notice and decide" panel, agree from there, the AI read, "Show what was sent" with its caption, the profile card, the Speak line, the custom language menu on every switch.
+
+## 2026-09-25 - Speed, layout, skeletons, in-flight work, custom language menu, demo reports
+
+Owner feedback after trying the consent build: switching screens lost
+work in progress, spinners everywhere, content pushed to the left with an
+empty right half, big layout jumps between tabs (Trends, Doctor), the
+report page cluttered on the phone, and "BP is 80 and 125" not picked up
+by Speak. Plus a request for 5-10 detailed hypothetical reports for demos.
+
+Root cause of most of the "broken" feel was latency, not layout: every
+API call took 1-3 s. Measured: Neon is ~260 ms per round trip from here,
+and a GET cost ping + BEGIN + SELECT + ROLLBACK = 4 trips; via
+`localhost` the browser first tried ::1, where nothing listened, and lost
+~2 s more per call. Fixes (backend): pre-ping only for connections idle
+> 20 s; GET endpoints on an AUTOCOMMIT view of the same pool
+(`get_read_session`); joinedload for page -> report hops; the predictions
+endpoint's three per-condition lookups became one DISTINCT ON query;
+`python -m app` now binds 127.0.0.1 AND ::1 (two pre-bound sockets - a
+single "::" bind is IPv6-only on Windows). /reports 3.1 s -> 0.5 s via
+localhost; /health 1.2 s -> 0.8 s; trends 4.2 s -> ~1.5 s.
+
+Voice: `_BP_LOOSE` pairs "80 and 125" / "120, 80" / "130 और 85" next to a
+BP keyword, larger number = systolic; prediction_cases +4, all green.
+
+Frontend: `Page` / `PageHeader` / `Section` on every screen (reading vs
+wide widths, centred), `scrollbar-gutter: stable`, skeleton components
+replace every spinner (rows, cards, text lines - the Doctor page keeps its
+header while the sheet loads), the report page caps the page image to
+60 dvh on phones so the values list is one scroll away and the header no
+longer wraps badges into the metadata, precaution cards wrap the band
+under the title instead of squeezing it, the wordmark no longer wraps on
+narrow phones. In-flight work: uploads are a keyed mutation shown in an
+activity bar under the header (with Open once done), and the Upload
+screen no longer navigates a user who already left; the last Speak result
+sits in a module store (voice-store.ts), written by the mutation's
+onSuccess, so leaving mid-processing and returning shows what was heard.
+Language switcher: custom listbox top-right next to the theme toggle
+(done earlier today, part of the same feedback).
+
+Demo reports (`demo/`): make_reports.py draws nine reports with pymupdf -
+Ramesh Kumar (prediabetes found, worse, then improved, across two labs),
+Simran Kaur (iron-deficiency anaemia recovering), Harjeet Singh (kidney
+disease progressing, new diabetes), a phone photo of one report for the
+masking path, and a dengue panel with a qualitative NS1 row. `--check`
+parses them exactly as the app does: 9/9 files, every row found and
+mapped to a LOINC code. Masking on the photo: name, UHID, age/sex,
+referrer, mobile, address painted over; lab name and dates kept.
+
+Tests: e2e_api 103/103, review_api / trends_api / prediction_api ALL OK
+on the read-session code (glossary_api, consent_api ALL OK);
+browser E2E 13/13 (stub extractor: Gemini was answering 503 during the
+run; the first attempt also caught Page dropping data-testid, now forwarded). Docker Desktop kept exiting on this machine
+(daemon pipe gone twice mid-session); the image was rebuilt and RapidOCR
+verified inside it, but the container is not the running backend - the
+dev `python -m app` on 8000 is, with real engines.

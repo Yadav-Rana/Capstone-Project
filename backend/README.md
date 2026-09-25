@@ -60,6 +60,14 @@ step), so a test user + token is a two-request script (see `tests/`).
 
 ## Run locally (Windows)
 
+`python -m app` listens on **both** loopback addresses (127.0.0.1 and ::1):
+browsers resolve `localhost` to ::1 first and a refused IPv6 connect cost
+~2 s per API call on Windows before the IPv4 retry. Before starting it,
+make sure nothing else holds port 8000 (`netstat -ano | findstr :8000`) -
+a stale server from an earlier session answers with old code and old
+response shapes, which looks exactly like a frontend bug.
+
+
 ```powershell
 cd backend
 uv sync
@@ -93,6 +101,19 @@ If the files are ever lost while the DB rows survive (a container run without
 the volume), the report shows "Couldn't read" and the log says *image missing
 on disk*. Re-uploading the same file restores it: the upload endpoint answers
 200 with the same report id and re-runs ingestion.
+
+## Database round trips (`app/db.py`)
+
+Neon is about 260 ms away per round trip from the owner's network, so a
+GET used to cost a full second before any work: ping, BEGIN, SELECT,
+ROLLBACK. Two rules keep reads at one trip: the pool pre-ping only runs
+for a connection idle longer than 20 s (`PING_AFTER_S`), and GET
+endpoints use `get_read_session` - the same pool in AUTOCOMMIT isolation,
+so a SELECT is a single statement with no transaction around it. Writes
+keep `get_session` (transactional). Queries that walk report -> page ->
+extraction use `joinedload` for the many-to-one hops so they ride in one
+SELECT; the predictions endpoint fetches the latest stored assessment per
+condition in one `DISTINCT ON` query.
 
 ## Migrations
 

@@ -105,6 +105,26 @@ src/features/       home/ · reports/ (upload, list, detail, page-viewer,
                     · voice/ · auth/
 ```
 
+## Layout and loading conventions
+
+- Every screen renders inside `Page` (`src/components/page.tsx`): `wide`
+  (dashboards, the report page) or `reading` (forms, notices, glossary,
+  doctor sheet), both centred in the shell, with `PageHeader` / `Section`
+  for identical title spacing. `html { scrollbar-gutter: stable }` keeps
+  the width the same between a short page and a long one, so nothing
+  shifts sideways when switching tabs.
+- Loading states are **skeletons** shaped like the content
+  (`src/components/ui/skeleton.tsx`: list rows, cards, text lines), never a
+  lone spinner - the layout is already in place when the data lands.
+- Work outlives its screen: an upload is a keyed mutation shown in the
+  **activity bar** under the header until it finishes (with an *Open*
+  link), the last voice result lives in `src/lib/voice-store.ts` so
+  leaving Speak mid-processing and coming back shows what was heard, and a
+  page being read by the AI keeps going on the server (the report page
+  polls again when reopened).
+- The language switcher is a custom menu (button + listbox, keyboard and
+  outside-click aware), top-right next to the theme toggle everywhere.
+
 ## Screens
 
 - **Home** — greeting + the four big actions (Upload / Speak / Trends /
@@ -175,6 +195,12 @@ src/features/       home/ · reports/ (upload, list, detail, page-viewer,
   nags; the API refuses to send anything until "I agree". Speak says
   whether the clip leaves (Bhashini) or stays (local Whisper); Profile
   shows the current answer with "Change your answer".
+
+## Demo data
+
+`demo/reports/` holds nine invented lab reports (three patients with a
+story each, one phone photo for the masking path, one dengue panel with
+a qualitative row) and `demo/README.md` a ten-minute walkthrough.
 
 ## Testing
 
