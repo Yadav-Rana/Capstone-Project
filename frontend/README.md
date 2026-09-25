@@ -100,7 +100,8 @@ scripts/            render-icons.mjs (PNG icon set from icon.svg)
 src/features/       home/ · reports/ (upload, list, detail, page-viewer,
                     items-list) · trends/ · doctor/ · glossary/
                     (explanation-panel, test-info, glossary-screen,
-                    entry-details) · language/ · predictions/ · profile/
+                    entry-details) · language/ · consent/ (consent-screen,
+                    consent-gate, consent-card) · predictions/ · profile/
                     · voice/ · auth/
 ```
 
@@ -111,6 +112,9 @@ src/features/       home/ · reports/ (upload, list, detail, page-viewer,
   recent reports.
 - **Upload** — PDF/JPG/PNG ≤25 MB, client-side checks, then
   `POST /reports`; an identical file opens the existing report (API 200).
+  A one-line disclosure says photos and scans are read by an AI service
+  after masking and text-layer PDFs never leave; without consent, a note
+  links to the notice.
 - **Report** — polls `GET /reports/{id}` every 2 s while ingestion or an
   extraction runs (plus a 2-minute grace window right after queueing,
   because `POST /extract` answers 202 before its background task flips
@@ -123,6 +127,10 @@ src/features/       home/ · reports/ (upload, list, detail, page-viewer,
   judgement), confidence hints, and where the page came from (`pdftext`
   text layer vs an AI engine, cached or not). Scanned pages offer "Read
   with AI" (`POST /extract`); a 409 "re-queued" is shown as a restart.
+  Without consent the panel offers "Read the notice and decide" instead
+  (and a 403 from the API says the same). Once a page was sent, "Show
+  what was sent" swaps the image for the masked copy
+  (`…/image?sent=true`) with a count of the details painted over.
   **Verify & correct:** every value has Looks right / Fix / Remove (and
   Undo); Fix opens the page image cropped to that value's evidence box next
   to the form; a progress bar counts checked values with "confirm the
@@ -151,10 +159,22 @@ src/features/       home/ · reports/ (upload, list, detail, page-viewer,
 - **Language** — first screen after login (while `GET /preferences` has no
   locale): English / हिंदी / ਪੰਜਾਬੀ, each in its own script; tapping one
   switches the screen, Continue saves it to the account. The top bar has a
-  switcher everywhere (the sign-in pages too, browser-only there). The
+  switcher everywhere (the sign-in pages too, browser-only there): a custom
+  menu next to the theme toggle, every language in its own script, full
+  keyboard support (arrows, Enter, Escape). The
   locale lives in a cookie and is resolved on the server (`<html lang>`,
   page titles). A browser with the cookie keeps its choice; one without it
   (a new device) adopts the account's language after login.
+- **Consent** (`/consent`) — right after the language screen on first
+  login, and again whenever the notice version changes (`consent.version
+  != consent.current` on `GET /preferences`); reachable any time from
+  Profile. What is sent and to whom (a masked page to Gemini, a voice clip
+  to Bhashini), the one purpose, masking with a drawn example and its
+  limits, what never leaves, not medical advice, and the choice. "I agree"
+  / "Not now" both save (`POST /preferences/consent`), so the screen never
+  nags; the API refuses to send anything until "I agree". Speak says
+  whether the clip leaves (Bhashini) or stays (local Whisper); Profile
+  shows the current answer with "Change your answer".
 
 ## Testing
 

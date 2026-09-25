@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FileText, Image as ImageIcon, UploadCloud } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -8,6 +9,7 @@ import { Card } from "@/components/ui/card";
 import { useUploadReport } from "@/lib/api/reports";
 import { formatBytes } from "@/lib/format";
 import { useT } from "@/i18n/client";
+import { useConsentGiven } from "@/features/consent/consent-gate";
 import { ErrorNote } from "./error-note";
 
 const ACCEPT = ["application/pdf", "image/jpeg", "image/png"];
@@ -21,6 +23,7 @@ export function UploadForm() {
   const [problem, setProblem] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const upload = useUploadReport();
+  const consented = useConsentGiven();
 
   function choose(f: File | null) {
     setProblem(null);
@@ -46,7 +49,17 @@ export function UploadForm() {
       <div>
         <h1 className="text-3xl font-bold">{t.upload.title}</h1>
         <p className="text-muted mt-1">{t.upload.lead}</p>
+        <p className="text-sm text-muted mt-2">{t.upload.privacy}</p>
       </div>
+
+      {consented === false && (
+        <p className="rounded-2xl bg-warn/15 text-fg px-4 py-3 text-sm" data-testid="upload-consent-note">
+          {t.upload.needConsent}{" "}
+          <Link href="/consent?next=/reports/upload" className="font-semibold underline underline-offset-2">
+            {t.consent.status.change}
+          </Link>
+        </p>
+      )}
 
       <input
         ref={input}

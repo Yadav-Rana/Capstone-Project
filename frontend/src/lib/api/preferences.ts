@@ -40,7 +40,24 @@ export function useSavePreferences() {
   return useMutation({
     mutationFn: saveInOrder,
     // written up front so the first-login gate sees a chosen language at once
-    onMutate: (locale) => qc.setQueryData<Preferences>(keys.preferences, { locale }),
+    onMutate: (locale) =>
+      qc.setQueryData<Preferences>(keys.preferences, (old) => (old ? { ...old, locale } : old)),
     onError: () => qc.invalidateQueries({ queryKey: keys.preferences }),
+  });
+}
+
+/** Answer the consent notice (yes or no) at the version the screen showed;
+ * the API refuses an outdated version, so a stale tab can never agree to
+ * a notice it has not seen. */
+export function useAnswerConsent() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (body: { version: string; given: boolean }) =>
+      apiJson<Preferences>("/preferences/consent", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      }),
+    onSuccess: (data) => qc.setQueryData<Preferences>(keys.preferences, data),
   });
 }

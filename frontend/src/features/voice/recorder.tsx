@@ -14,6 +14,7 @@ import type { Vital, VoiceCandidate, VoiceParse } from "@/lib/api/types";
 import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import { ErrorNote } from "@/features/reports/error-note";
+import { useConsentGiven } from "@/features/consent/consent-gate";
 
 const LANGUAGE_KEY = "speak.language";
 
@@ -113,6 +114,7 @@ export function VoiceRecorder() {
   const t = useT();
   const locale = useLocale();
   const s = t.speak;
+  const consented = useConsentGiven();
   const parse = useVoiceParse();
   const vitals = useVitals();
   const [recording, setRecording] = useState(false);
@@ -170,6 +172,12 @@ export function VoiceRecorder() {
       </div>
 
       {!supported && <p role="alert" className="text-bad font-medium">{s.unsupported}</p>}
+
+      {consented !== undefined && (
+        <p className="text-sm text-muted" data-testid="speak-privacy">
+          {consented ? s.privacyExternal : s.privacyLocal}
+        </p>
+      )}
 
       {supported && (
         <div className="flex flex-col items-center gap-3 py-4">

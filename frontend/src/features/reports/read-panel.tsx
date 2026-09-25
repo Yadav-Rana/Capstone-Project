@@ -1,6 +1,7 @@
 "use client";
 
-import { Check, RotateCcw, Sparkles } from "lucide-react";
+import Link from "next/link";
+import { Check, RotateCcw, ShieldOff, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Spinner } from "@/components/ui/spinner";
@@ -46,6 +47,7 @@ export function ReadPanel({
   notice,
   activeIndex,
   onActivate,
+  consented,
 }: {
   reportId: string;
   page: Page;
@@ -59,6 +61,7 @@ export function ReadPanel({
   notice: string | null;
   activeIndex: number | null;
   onActivate: (i: number | null) => void;
+  consented: boolean | undefined; // undefined while preferences load
 }) {
   const s = useT().detail;
   const noticeEl = notice && (
@@ -102,6 +105,27 @@ export function ReadPanel({
       return (
         <Card className="p-5" data-testid="read-panel">
           <p className="text-muted">{s.panel.digitalPending}</p>
+          {noticeEl}
+        </Card>
+      );
+    }
+    if (consented === false) {
+      return (
+        <Card className="p-5 flex flex-col gap-4" data-testid="read-panel">
+          <div className="flex items-start gap-3">
+            <ShieldOff className="size-6 mt-0.5 shrink-0 text-muted" aria-hidden />
+            <div>
+              <h2 className="text-lg font-bold leading-snug">{s.panel.needConsentTitle}</h2>
+              <p className="text-sm text-muted mt-1">{s.panel.needConsentLead}</p>
+            </div>
+          </div>
+          <Link
+            href={`/consent?next=/reports/${reportId}`}
+            className="min-h-12 inline-flex items-center justify-center rounded-full bg-accent-soft px-5 font-semibold text-accent-strong"
+            data-testid="consent-needed"
+          >
+            {s.panel.needConsentLink}
+          </Link>
           {noticeEl}
         </Card>
       );

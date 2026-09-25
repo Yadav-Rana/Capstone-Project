@@ -8,6 +8,7 @@ import { authClient } from "@/lib/auth/client";
 import { forgetToken } from "@/lib/api/client";
 import { cn } from "@/lib/cn";
 import { LanguageGate } from "@/features/language/language-gate";
+import { ConsentGate } from "@/features/consent/consent-gate";
 import { LanguageSwitcher } from "@/features/language/language-switcher";
 import { Wordmark } from "./logo";
 import { ThemeToggle } from "./theme-toggle";
@@ -69,6 +70,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-dvh flex flex-col">
       <LanguageGate />
+      <ConsentGate />
       <header className="sticky top-0 z-20 bg-bg/85 backdrop-blur border-b border-border print:hidden">
         <div className="mx-auto max-w-6xl px-4 h-16 flex items-center justify-between gap-2 md:gap-4">
           <Logo />

@@ -25,9 +25,12 @@ export function AuthForm({ mode, action }: { mode: "sign-in" | "sign-up"; action
   const passwordId = `${mode}-password`;
   return (
     <main className="min-h-dvh flex items-center justify-center p-6">
-      {/* before sign-in: this browser only; the account choice comes after login */}
-      <LanguageSwitcher persist={false} className="fixed top-3 left-3" />
-      <ThemeToggle className="fixed top-3 right-3" />
+      {/* top-right, together: language (this browser only before sign-in -
+          the account choice comes after login) and theme */}
+      <div className="fixed top-3 right-3 z-20 flex items-center gap-1">
+        <LanguageSwitcher persist={false} />
+        <ThemeToggle />
+      </div>
       <form ref={reveal} action={formAction} className="w-full max-w-sm flex flex-col gap-4" noValidate={false}>
         <div className="text-center mb-2">
           <LogoMark className="mx-auto size-16 mb-3" decorative />

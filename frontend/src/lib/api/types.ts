@@ -18,6 +18,21 @@ export interface Report {
   created_at: string;
 }
 
+export interface RedactedBox {
+  box: [number, number, number, number]; // 0-1000 of the page image, like item boxes
+  reason: string; // patient / name / id / contact / ... (":row" = the value next to a label)
+}
+
+/** What was painted over before this page's image left the server. The
+ * masked PNG itself is the page image with `sent=true`. */
+export interface Redaction {
+  version: string;
+  engine: string;
+  lines: number; // printed lines the OCR found on the page
+  boxes: RedactedBox[];
+  seconds: number;
+}
+
 export interface Page {
   id: string;
   page_index: number; // 0-based
@@ -26,6 +41,7 @@ export interface Page {
   height: number | null;
   text_chars: number | null;
   status: PageStatus;
+  redaction: Redaction | null; // null until the page was first sent
 }
 
 export interface ReportDetail extends Report {
@@ -77,8 +93,18 @@ export interface Item {
   review: Review;
 }
 
+/** The answer to the consent notice. The screen is due whenever `version`
+ * differs from `current` (never asked, or the notice changed since). */
+export interface Consent {
+  version: string | null;
+  given: boolean;
+  current: string;
+  answered_at: string | null;
+}
+
 export interface Preferences {
   locale: Locale | null; // null = not chosen yet (first login)
+  consent: Consent;
 }
 
 // -- prediction & precaution layer + vitals ---------------------------------

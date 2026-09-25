@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowLeft, Maximize2, Minimize2 } from "lucide-react";
+import { ArrowLeft, Eye, EyeOff, Maximize2, Minimize2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Spinner } from "@/components/ui/spinner";
@@ -14,6 +14,7 @@ import { formatBytes, formatDate } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import { ErrorNote, useErrorMessage } from "./error-note";
 import { PrecautionsSection } from "@/features/predictions/precautions-section";
+import { useConsentGiven } from "@/features/consent/consent-gate";
 import { PageViewer } from "./page-viewer";
 import { ReadPanel } from "./read-panel";
 import { PageStatusPill, ReportStatusPill } from "./status-pill";
@@ -70,6 +71,9 @@ export function ReportDetail({ id }: { id: string }) {
   // desktop: cap the page image to the viewport height ("fit") or let it
   // take the full column ("larger") for reading fine print
   const [fit, setFit] = useState(true);
+  // the masked copy that actually left the server, instead of the original
+  const [showSent, setShowSent] = useState(false);
+  const consented = useConsentGiven();
   // only notices that need a human's attention (errors, "nothing to read");
   // progress is shown by the panel's reading state, not by text here
   const [notice, setNotice] = useState<string | null>(null);
@@ -93,6 +97,8 @@ export function ReportDetail({ id }: { id: string }) {
     } catch (e) {
       if (e instanceof ApiError && e.status === 409 && e.detail.includes("re-queued")) {
         setNotice(t.detail.stalled);
+      } else if (e instanceof ApiError && e.status === 403) {
+        setNotice(t.detail.panel.needConsentLead);
       } else {
         setNotice(describeError(e));
       }
@@ -146,6 +152,18 @@ export function ReportDetail({ id }: { id: string }) {
                 <span>{t.detail.kind[page.kind] ?? page.kind}</span>
                 <PageStatusPill status={page.status} />
               </div>
+              {page.redaction && (
+                <button
+                  type="button"
+                  onClick={() => setShowSent((v) => !v)}
+                  aria-pressed={showSent}
+                  className="min-h-11 inline-flex items-center gap-2 rounded-full px-3 text-sm font-semibold text-fg/80 hover:bg-surface-2"
+                  data-testid="sent-toggle"
+                >
+                  {showSent ? <Eye className="size-4" aria-hidden /> : <EyeOff className="size-4" aria-hidden />}
+                  {showSent ? t.detail.sent.hide : t.detail.sent.show}
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => setFit((f) => !f)}
@@ -166,8 +184,14 @@ export function ReportDetail({ id }: { id: string }) {
                 activeIndex={active}
                 onActivate={setActive}
                 busy={page.status === "extracting"}
+                sent={showSent && !!page.redaction}
               />
             </div>
+            {showSent && page.redaction && (
+              <p className="text-sm text-muted" data-testid="sent-caption">
+                {page.redaction.boxes.length ? t.detail.sent.caption(page.redaction.boxes.length) : t.detail.sent.none}
+              </p>
+            )}
           </section>
 
           {/* on phones the next step sits above the tall image until the
@@ -191,6 +215,7 @@ export function ReportDetail({ id }: { id: string }) {
               notice={notice}
               activeIndex={active}
               onActivate={setActive}
+              consented={consented}
             />
           </aside>
         </div>

@@ -44,6 +44,8 @@ export const en = {
     tooBig: "That file is larger than 25 MB.",
     badType: "Only PDF, JPG and PNG files are supported.",
     duplicate: "You already uploaded this exact file - opening it.",
+    privacy: "Photos and scans are read by an AI service after the name and IDs printed on them are masked. PDFs with a text layer never leave our server.",
+    needConsent: "You have not agreed to sending pages to the AI service, so photos and scans will wait unread.",
   },
   status: {
     report: {
@@ -97,6 +99,12 @@ export const en = {
     loadingValues: "Loading values…",
     fit: "Fit to screen",
     larger: "Larger",
+    sent: {
+      show: "Show what was sent",
+      hide: "Show the original",
+      caption: (n: number) => `${n} details were masked before this page was sent.`,
+      none: "Nothing on this page needed masking.",
+    },
     panel: {
       pendingTitle: "Values not read yet",
       pendingLead: "AI reads the values printed on this page and shows where each one came from.",
@@ -111,6 +119,9 @@ export const en = {
       readingLead: "Finding the values and where they sit on the page. Usually under a minute.",
       failedLead: "The AI service was busy or the image was unclear. Trying again usually works.",
       digitalPending: "Nothing to read here - values on this page come from its text layer.",
+      needConsentTitle: "Your permission is needed",
+      needConsentLead: "Reading this page means sending a masked copy of it to an AI service, and you have not agreed to that.",
+      needConsentLink: "Read the notice and decide",
     },
   },
   review: {
@@ -314,6 +325,8 @@ export const en = {
     vitalKind: { bp: "Blood pressure", glucose: "Sugar", weight: "Weight", pulse: "Pulse" } as Record<string, string>,
     sourceVoice: "by voice",
     sourceManual: "entered by hand",
+    privacyExternal: "Your voice clip is sent to Bhashini, the Government of India's language service, to be turned into text.",
+    privacyLocal: "Your voice clip is turned into text on our own server. Nothing is sent out.",
   },
   doctor: {
     title: "Summary for the doctor",
@@ -373,6 +386,46 @@ export const en = {
     high: "Above the printed range",
     low: "Below the printed range",
     disclaimer: "General information from vetted sources, not advice about you. Your doctor reads your results together with your history.",
+  },
+  consent: {
+    title: "Your reports, and what leaves this app",
+    lead: "Sehat Sathi keeps your reports on its own server. Two things are sent to outside services, and only if you agree here.",
+    currentlyAgreed: "You have agreed. You can change your answer below.",
+    leaves: {
+      title: "What is sent, and to whom",
+      scan: "A photographed or scanned page is sent to Google Gemini, an AI service, to read the values printed on it.",
+      voice: "A voice clip from Speak is sent to Bhashini, the Government of India's language service, to turn it into text.",
+      purpose: "That is the only purpose. Nothing is sent for any other reason, and nothing is sold or shared beyond this.",
+    },
+    masked: {
+      title: "Masked before it goes",
+      body: "Before a page is sent, the app finds and blacks out the name, age, sex, hospital ID, referring doctor, phone number and address printed on it. The lab's name and the report date stay, because the reading needs them. On every report you can see exactly what was sent.",
+      limit: "Masking is a best effort. A name printed without a label, handwriting, or anything inside a barcode can slip through.",
+    },
+    stays: {
+      title: "What never leaves",
+      body: "PDFs with a text layer are read on our own server. Explanations, trends and precautions are worked out here too, without any AI service.",
+    },
+    notAdvice: {
+      title: "Not medical advice",
+      body: "Sehat Sathi explains what is printed on your reports. Only your doctor can say what a result means for you.",
+    },
+    rights: {
+      title: "Your choice, any time",
+      body: "You can say no now and still use text-layer PDFs and typed readings; photos and scans will wait unread. You can change your answer any time from Profile. Withdrawing stops any further sending, but what was already sent cannot be recalled.",
+    },
+    agree: "I agree",
+    decline: "Not now",
+    saving: "Saving…",
+    sample: { label: "Example of a masked page", patient: "Patient", age: "Age / Sex", doctor: "Ref. by", test: "Haemoglobin", value: "13.2 g/dL", range: "12.0 – 15.0" },
+    status: {
+      title: "Data sharing",
+      given: "You agreed to masked pages and voice clips being sent to outside services for reading.",
+      notGiven: "You have not agreed: photos and scans stay unread, and voice is handled on our own server.",
+      answeredOn: (date: string) => `Answered on ${date}`,
+      change: "Change your answer",
+      view: "Read the notice",
+    },
   },
   theme: { toDark: "Switch to dark mode", toLight: "Switch to light mode" },
   errors: {

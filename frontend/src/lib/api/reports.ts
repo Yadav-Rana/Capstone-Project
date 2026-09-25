@@ -10,7 +10,8 @@ export const keys = {
   reports: ["reports"] as const,
   report: (id: string) => ["reports", id] as const,
   items: (id: string, signature: string) => ["reports", id, "items", signature] as const,
-  pageImage: (id: string, index: number) => ["reports", id, "page-image", index] as const,
+  pageImage: (id: string, index: number, sent: boolean) =>
+    ["reports", id, "page-image", index, sent ? "sent" : "original"] as const,
 };
 
 /** True while something on the report is still being worked on. */
@@ -70,11 +71,13 @@ export function useItems(report: ReportDetail | undefined) {
 }
 
 /** The rendered page PNG as an object URL (the API needs the bearer header,
- * so a plain <img src> can't fetch it). */
-export function usePageImage(reportId: string, index: number, enabled: boolean) {
+ * so a plain <img src> can't fetch it). `sent` asks for the masked copy
+ * that actually left the server instead. */
+export function usePageImage(reportId: string, index: number, enabled: boolean, sent = false) {
   return useQuery({
-    queryKey: keys.pageImage(reportId, index),
-    queryFn: async () => URL.createObjectURL(await apiBlob(`/reports/${reportId}/pages/${index}/image`)),
+    queryKey: keys.pageImage(reportId, index, sent),
+    queryFn: async () =>
+      URL.createObjectURL(await apiBlob(`/reports/${reportId}/pages/${index}/image${sent ? "?sent=true" : ""}`)),
     enabled,
     staleTime: Infinity,
     gcTime: 10 * 60_000,

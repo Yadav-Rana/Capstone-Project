@@ -24,6 +24,7 @@ export function PageViewer({
   activeIndex,
   onActivate,
   busy,
+  sent = false,
 }: {
   reportId: string;
   page: Page;
@@ -31,15 +32,17 @@ export function PageViewer({
   activeIndex: number | null;
   onActivate: (index: number | null) => void;
   busy?: boolean;
+  sent?: boolean; // show the masked copy that left the server
 }) {
   const t = useT();
-  const image = usePageImage(reportId, page.page_index, page.width != null);
+  const image = usePageImage(reportId, page.page_index, page.width != null, sent);
   const ratio = page.width && page.height ? `${page.width} / ${page.height}` : "3 / 4";
   return (
     <div
       className="relative w-full rounded-card overflow-hidden bg-surface-2 border border-border"
       style={{ aspectRatio: ratio }}
       data-testid="page-viewer"
+      data-sent={sent}
     >
       {image.data ? (
         // eslint-disable-next-line @next/next/no-img-element -- object URL from an authenticated fetch
