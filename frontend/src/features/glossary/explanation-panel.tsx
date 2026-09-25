@@ -1,6 +1,6 @@
 "use client";
 
-import { Spinner } from "@/components/ui/spinner";
+import { TextSkeleton } from "@/components/ui/skeleton";
 import { useT } from "@/i18n/client";
 import { useExplanation } from "@/lib/api/glossary";
 import type { Item } from "@/lib/api/types";
@@ -16,7 +16,7 @@ import { EntryDetails } from "./entry-details";
 export function ExplanationPanel({ reportId, item }: { reportId: string; item: Item }) {
   const t = useT();
   const q = useExplanation(reportId, item.id, true);
-  if (q.isPending) return <Spinner label={t.explain.loading} />;
+  if (q.isPending) return <TextSkeleton lines={5} className="mt-3 rounded-2xl border border-border bg-surface px-4 py-3" />;
   if (q.error) return <ErrorNote error={q.error} />;
   const ex = q.data;
   const range = printedRange(item.review, t);

@@ -425,6 +425,11 @@ export const hi: Dictionary = {
       view: "सूचना पढ़ें",
     },
   },
+  activity: {
+    uploading: (name: string) => `${name} अपलोड हो रही है…`,
+    uploaded: (name: string) => `${name} अपलोड हो गई।`,
+    open: "खोलें",
+  },
   theme: { toDark: "डार्क मोड चालू करें", toLight: "लाइट मोड चालू करें" },
   errors: {
     generic: "कुछ गड़बड़ हो गई। कृपया फिर कोशिश करें।",

@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { EyeOff, Lock, Send, Stethoscope, UserCheck } from "lucide-react";
 import { LogoMark } from "@/components/logo";
 import { Button } from "@/components/ui/button";
-import { Spinner } from "@/components/ui/spinner";
+import { Skeleton, SkeletonGroup } from "@/components/ui/skeleton";
 import { useT } from "@/i18n/client";
 import { useAnswerConsent, usePreferences } from "@/lib/api/preferences";
 import { useReveal } from "@/lib/motion";
@@ -132,7 +132,12 @@ export function ConsentScreen({ next }: { next: string }) {
             </Button>
           </div>
         ) : (
-          !prefs.error && <Spinner />
+          !prefs.error && (
+            <SkeletonGroup className="flex flex-col gap-3">
+              <Skeleton className="h-14 rounded-full" />
+              <Skeleton className="h-14 rounded-full" />
+            </SkeletonGroup>
+          )
         )}
       </div>
     </main>

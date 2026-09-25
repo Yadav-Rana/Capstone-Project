@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { ButtonLink } from "@/components/ui/button";
-import { Spinner } from "@/components/ui/spinner";
+import { CardsSkeleton } from "@/components/ui/skeleton";
 import { useT } from "@/i18n/client";
 import { useTrends } from "@/lib/api/trends";
 import { cn } from "@/lib/cn";
@@ -31,7 +31,7 @@ export function TrendResults() {
         <h2 className="text-xl font-bold">{s.results}</h2>
         <p className="text-sm text-muted mt-0.5">{s.resultsLead}</p>
       </div>
-      {trends.isPending && <Spinner />}
+      {trends.isPending && <CardsSkeleton cards={2} body="h-44" />}
       {trends.error && <ErrorNote error={trends.error} />}
       {data && (
         <>

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { BookOpen } from "lucide-react";
-import { Spinner } from "@/components/ui/spinner";
+import { TextSkeleton } from "@/components/ui/skeleton";
 import { useT } from "@/i18n/client";
 import { useGlossary } from "@/lib/api/glossary";
 import { EntryDetails } from "./entry-details";
@@ -28,7 +28,7 @@ export function TestInfo({ code }: { code: string }) {
       </button>
       {open && (
         <div className="rounded-2xl bg-surface-2/60 px-4 py-3" data-testid="test-info">
-          {g.isPending && <Spinner />}
+          {g.isPending && <TextSkeleton lines={4} />}
           {entry && <EntryDetails entry={entry} compact />}
         </div>
       )}

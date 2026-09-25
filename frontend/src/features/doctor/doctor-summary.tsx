@@ -2,7 +2,8 @@
 
 import { Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Spinner } from "@/components/ui/spinner";
+import { CardSkeleton } from "@/components/ui/skeleton";
+import { Page, PageHeader } from "@/components/page";
 import { useLocale, useT } from "@/i18n/client";
 import { authClient } from "@/lib/auth/client";
 import { usePredictions, useProfile } from "@/lib/api/predictions";
@@ -46,8 +47,28 @@ export function DoctorSummary() {
 
   const pending = trends.isPending || vitals.isPending || predictions.isPending || profile.isPending || reports.isPending;
   const error = trends.error ?? vitals.error ?? predictions.error ?? profile.error ?? reports.error;
-  if (pending) return <Spinner />;
-  if (error) return <ErrorNote error={error} />;
+  const header = (
+    <PageHeader
+      className="print:hidden"
+      title={s.title}
+      lead={s.lead}
+      action={
+        <Button onClick={() => window.print()} disabled={pending || !!error} data-testid="doctor-print">
+          <Printer className="size-5" aria-hidden /> {s.print}
+        </Button>
+      }
+    />
+  );
+  // the header stays put while the sheet loads, so the tab switch does not
+  // collapse the page to a dot and jump back
+  if (pending || error) {
+    return (
+      <Page width="reading" className="gap-5">
+        {header}
+        {error ? <ErrorNote error={error} /> : <CardSkeleton body="h-96" />}
+      </Page>
+    );
+  }
 
   const series = trends.data!.series;
   const flagged = series.filter((x) => outside(x.points[x.points.length - 1]));
@@ -74,16 +95,8 @@ export function DoctorSummary() {
   const reportList = (reports.data ?? []).filter((r) => usedReports.has(r.id));
 
   return (
-    <div className="flex flex-col gap-5 max-w-3xl" data-testid="doctor-summary">
-      <div className="flex flex-wrap items-start justify-between gap-3 print:hidden">
-        <div>
-          <h1 className="text-3xl font-bold">{s.title}</h1>
-          <p className="text-muted mt-1">{s.lead}</p>
-        </div>
-        <Button onClick={() => window.print()} data-testid="doctor-print">
-          <Printer className="size-5" aria-hidden /> {s.print}
-        </Button>
-      </div>
+    <Page width="reading" className="gap-5" data-testid="doctor-summary">
+      {header}
 
       <article className="flex flex-col gap-5 rounded-card border border-border bg-surface p-5 print:border-0 print:p-0 print:rounded-none">
         <header className="flex flex-wrap items-baseline justify-between gap-2">
@@ -205,6 +218,6 @@ export function DoctorSummary() {
 
         <p className="text-xs text-muted border-t border-border pt-2">{s.disclaimer}</p>
       </article>
-    </div>
+    </Page>
   );
 }

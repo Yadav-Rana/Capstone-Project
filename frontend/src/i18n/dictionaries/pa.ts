@@ -425,6 +425,11 @@ export const pa: Dictionary = {
       view: "ਸੂਚਨਾ ਪੜ੍ਹੋ",
     },
   },
+  activity: {
+    uploading: (name: string) => `${name} ਅੱਪਲੋਡ ਹੋ ਰਹੀ ਹੈ…`,
+    uploaded: (name: string) => `${name} ਅੱਪਲੋਡ ਹੋ ਗਈ।`,
+    open: "ਖੋਲ੍ਹੋ",
+  },
   theme: { toDark: "ਡਾਰਕ ਮੋਡ ਚਾਲੂ ਕਰੋ", toLight: "ਲਾਈਟ ਮੋਡ ਚਾਲੂ ਕਰੋ" },
   errors: {
     generic: "ਕੁਝ ਗੜਬੜ ਹੋ ਗਈ। ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",

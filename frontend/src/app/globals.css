@@ -87,6 +87,10 @@
 
 html {
   background: var(--bg);
+  /* the vertical scrollbar's space is always reserved, so a short page
+     (Doctor while it loads) and a long one (Trends) share the same width
+     and the header never shifts sideways between tabs */
+  scrollbar-gutter: stable;
 }
 
 body {

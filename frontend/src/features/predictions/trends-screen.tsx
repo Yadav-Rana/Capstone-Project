@@ -1,6 +1,7 @@
 "use client";
 
-import { Spinner } from "@/components/ui/spinner";
+import { Skeleton, SkeletonGroup } from "@/components/ui/skeleton";
+import { Page, PageHeader, Section } from "@/components/page";
 import { useLocale, useT } from "@/i18n/client";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { useVitals } from "@/lib/api/vitals";
@@ -22,19 +23,21 @@ export function TrendsScreen() {
   const s = t.trends;
   const vitals = useVitals();
   return (
-    <div className="flex flex-col gap-8">
-      <section>
-        <h1 className="text-3xl font-bold">{s.title}</h1>
-        <p className="text-muted mt-1">{s.lead}</p>
-      </section>
+    <Page className="gap-8">
+      <PageHeader title={s.title} lead={s.lead} />
 
       <TrendResults />
 
       <PrecautionsSection />
 
-      <section className="flex flex-col gap-2" aria-label={s.logged}>
-        <h2 className="text-xl font-bold">{s.logged}</h2>
-        {vitals.isPending && <Spinner />}
+      <Section title={s.logged} aria-label={s.logged}>
+        {vitals.isPending && (
+          <SkeletonGroup className="flex flex-col gap-2">
+            {[0, 1, 2].map((i) => (
+              <Skeleton key={i} className="h-12 rounded-2xl" />
+            ))}
+          </SkeletonGroup>
+        )}
         {vitals.error && <ErrorNote error={vitals.error} />}
         {vitals.data && vitals.data.length === 0 && <p className="text-muted">{s.noVitals}</p>}
         <ul className="flex flex-col gap-2">
@@ -48,7 +51,7 @@ export function TrendsScreen() {
             </li>
           ))}
         </ul>
-      </section>
-    </div>
+      </Section>
+    </Page>
   );
 }

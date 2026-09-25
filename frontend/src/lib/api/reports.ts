@@ -84,9 +84,14 @@ export function usePageImage(reportId: string, index: number, enabled: boolean, 
   });
 }
 
+/** Keyed so the upload keeps going - and stays visible in the activity
+ * bar - when the user leaves the upload screen before it finishes. */
+export const UPLOAD_KEY = ["upload"] as const;
+
 export function useUploadReport() {
   const qc = useQueryClient();
   return useMutation({
+    mutationKey: UPLOAD_KEY,
     mutationFn: async (file: File): Promise<{ report: Report; duplicate: boolean }> => {
       const body = new FormData();
       body.append("file", file, file.name);

@@ -5,7 +5,9 @@ import { Check, Mic, Square, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Spinner } from "@/components/ui/spinner";
+import { Skeleton, SkeletonGroup } from "@/components/ui/skeleton";
+import { Page, PageHeader, Section } from "@/components/page";
+import { voiceStore } from "@/lib/voice-store";
 import { useLocale, useT } from "@/i18n/client";
 import { isLocale, localeNames, locales } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
@@ -119,8 +121,13 @@ export function VoiceRecorder() {
   const vitals = useVitals();
   const [recording, setRecording] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
-  const [result, setResult] = useState<VoiceParse | null>(null);
-  const [dismissed, setDismissed] = useState<number[]>([]);
+  // what was heard last time lives outside the component (lib/voice-store):
+  // leaving Speak while the clip is being understood, or after, and coming
+  // back shows the same result and candidates
+  const heard = useSyncExternalStore(voiceStore.subscribe, voiceStore.get, () => null);
+  const result: VoiceParse | null = heard?.result ?? null;
+  const dismissed = heard?.dismissed ?? [];
+  const setDismissed = (update: (d: number[]) => number[]) => heard && voiceStore.set({ ...heard, dismissed: update(heard.dismissed) });
   const stored = useSyncExternalStore(subscribeLanguage, storedLanguage, () => null);
   const language: SpeakLanguage = stored ?? locale;
   const recorder = useRef<MediaRecorder | null>(null);
@@ -131,8 +138,7 @@ export function VoiceRecorder() {
 
   async function start() {
     setProblem(null);
-    setResult(null);
-    setDismissed([]);
+    voiceStore.set(null);
     const spokenIn = language;
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -144,7 +150,7 @@ export function VoiceRecorder() {
         stream.getTracks().forEach((track) => track.stop());
         const blob = new Blob(chunks.current, { type: rec.mimeType || "audio/webm" });
         try {
-          setResult(await parse.mutateAsync({ blob, language: spokenIn }));
+          await parse.mutateAsync({ blob, language: spokenIn }); // onSuccess fills the store
         } catch {
           /* parse.error renders below */
         }
@@ -165,11 +171,8 @@ export function VoiceRecorder() {
   const recent = vitals.data?.slice(0, 6) ?? [];
 
   return (
-    <div className="flex flex-col gap-6 max-w-xl">
-      <div>
-        <h1 className="text-3xl font-bold">{s.title}</h1>
-        <p className="text-muted mt-1">{s.lead}</p>
-      </div>
+    <Page width="reading" className="gap-6">
+      <PageHeader title={s.title} lead={s.lead} />
 
       {!supported && <p role="alert" className="text-bad font-medium">{s.unsupported}</p>}
 
@@ -256,9 +259,14 @@ export function VoiceRecorder() {
         </section>
       )}
 
-      <section className="flex flex-col gap-2" aria-label={s.recent}>
-        <h2 className="text-xl font-bold">{s.recent}</h2>
-        {vitals.isPending && <Spinner />}
+      <Section title={s.recent} aria-label={s.recent}>
+        {vitals.isPending && (
+          <SkeletonGroup className="flex flex-col gap-2">
+            {[0, 1, 2].map((i) => (
+              <Skeleton key={i} className="h-12 rounded-2xl" />
+            ))}
+          </SkeletonGroup>
+        )}
         {vitals.error && <ErrorNote error={vitals.error} />}
         {vitals.data && recent.length === 0 && <p className="text-muted">{t.trends.noVitals}</p>}
         <ul className="flex flex-col gap-2">
@@ -271,7 +279,7 @@ export function VoiceRecorder() {
             </li>
           ))}
         </ul>
-      </section>
-    </div>
+      </Section>
+    </Page>
   );
 }

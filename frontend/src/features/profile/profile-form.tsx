@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Spinner } from "@/components/ui/spinner";
+import { CardSkeleton, SkeletonGroup } from "@/components/ui/skeleton";
+import { Page, PageHeader } from "@/components/page";
 import { useProfile, useSaveProfile } from "@/lib/api/predictions";
 import type { Profile } from "@/lib/api/types";
 import { useT } from "@/i18n/client";
@@ -85,8 +86,19 @@ function NumberField({
 }
 
 export function ProfileForm() {
+  const t = useT();
   const profile = useProfile();
-  if (profile.isPending) return <Spinner />;
+  if (profile.isPending) {
+    return (
+      <Page width="reading" className="gap-4">
+        <PageHeader title={t.profile.title} lead={t.profile.lead} />
+        <SkeletonGroup className="flex flex-col gap-4">
+          <CardSkeleton body="h-56" />
+          <CardSkeleton body="h-96" />
+        </SkeletonGroup>
+      </Page>
+    );
+  }
   if (profile.error) return <ErrorNote error={profile.error} />;
   // the form owns its draft from here, seeded once with what is saved
   return <ProfileFields initial={{ ...EMPTY, ...profile.data }} />;
@@ -124,11 +136,8 @@ function ProfileFields({ initial }: { initial: Profile }) {
   );
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-4 max-w-xl">
-      <div>
-        <h1 className="text-3xl font-bold">{s.title}</h1>
-        <p className="text-muted mt-1">{s.lead}</p>
-      </div>
+    <form onSubmit={submit} className="mx-auto w-full max-w-3xl flex flex-col gap-4">
+      <PageHeader title={s.title} lead={s.lead} />
 
       <Card className="p-5 flex flex-col gap-4">
         <div className="grid gap-4 sm:grid-cols-2">

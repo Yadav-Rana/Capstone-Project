@@ -1,11 +1,12 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FileText, Image as ImageIcon, UploadCloud } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Page, PageHeader } from "@/components/page";
 import { useUploadReport } from "@/lib/api/reports";
 import { formatBytes } from "@/lib/format";
 import { useT } from "@/i18n/client";
@@ -24,6 +25,12 @@ export function UploadForm() {
   const [note, setNote] = useState<string | null>(null);
   const upload = useUploadReport();
   const consented = useConsentGiven();
+  // leaving mid-upload must not yank the user to the report later: the
+  // upload itself carries on (keyed mutation, shown in the activity bar)
+  const mounted = useRef(true);
+  useEffect(() => () => {
+    mounted.current = false;
+  }, []);
 
   function choose(f: File | null) {
     setProblem(null);
@@ -38,6 +45,7 @@ export function UploadForm() {
     e.preventDefault();
     if (!file) return;
     const { report, duplicate } = await upload.mutateAsync(file);
+    if (!mounted.current) return;
     if (duplicate) setNote(t.upload.duplicate);
     router.push(`/reports/${report.id}`);
   }
@@ -45,12 +53,10 @@ export function UploadForm() {
   const Icon = file?.type === "application/pdf" ? FileText : ImageIcon;
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-4 max-w-xl">
-      <div>
-        <h1 className="text-3xl font-bold">{t.upload.title}</h1>
-        <p className="text-muted mt-1">{t.upload.lead}</p>
-        <p className="text-sm text-muted mt-2">{t.upload.privacy}</p>
-      </div>
+    <Page width="reading" className="gap-4">
+    <form onSubmit={submit} className="flex flex-col gap-4">
+      <PageHeader title={t.upload.title} lead={t.upload.lead} />
+      <p className="text-sm text-muted">{t.upload.privacy}</p>
 
       {consented === false && (
         <p className="rounded-2xl bg-warn/15 text-fg px-4 py-3 text-sm" data-testid="upload-consent-note">
@@ -112,5 +118,6 @@ export function UploadForm() {
         {upload.isPending ? t.upload.uploading : t.upload.submit}
       </Button>
     </form>
+    </Page>
   );
 }

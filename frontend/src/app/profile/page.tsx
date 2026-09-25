@@ -11,11 +11,9 @@ export async function generateMetadata(): Promise<Metadata> {
 export default function ProfilePage() {
   return (
     <AppShell>
-      <div className="flex flex-col gap-8">
+      <div className="mx-auto w-full max-w-3xl flex flex-col gap-8">
         <ProfileForm />
-        <div className="max-w-xl">
-          <ConsentCard />
-        </div>
+        <ConsentCard />
       </div>
     </AppShell>
   );

@@ -40,21 +40,23 @@ export function PrecautionCard({ prediction: p }: { prediction: Prediction }) {
   const needsReading = p.missing.includes("blood_pressure") || p.missing.includes("series.glucose");
   return (
     <Card className="p-5 flex flex-col gap-3" data-testid={`precaution-${p.condition}`}>
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex items-center gap-3 min-w-0">
-          <span aria-hidden className="size-11 rounded-2xl bg-accent-soft text-accent-strong grid place-items-center shrink-0">
-            <Icon className="size-6" />
-          </span>
-          <div className="min-w-0">
-            <h3 className="font-bold leading-tight">{s.condition[p.condition]}</h3>
-            <p className="text-xs text-muted mt-0.5">{s.conditionHint[p.condition]}</p>
-          </div>
+      {/* the band wraps under the title on a narrow card instead of
+          squeezing the title into a column of single words */}
+      <div className="flex flex-wrap items-start gap-x-3 gap-y-2">
+        <span aria-hidden className="size-11 rounded-2xl bg-accent-soft text-accent-strong grid place-items-center shrink-0">
+          <Icon className="size-6" />
+        </span>
+        <div className="min-w-40 flex-1">
+          <h3 className="font-bold leading-tight">{s.condition[p.condition]}</h3>
+          <p className="text-xs text-muted mt-0.5">{s.conditionHint[p.condition]}</p>
         </div>
-        {computed ? (
-          <Badge tone={bandTone[p.band!]}>{s.bands[p.band!]}</Badge>
-        ) : (
-          <Badge tone="neutral">{s.status[p.status]}</Badge>
-        )}
+        <div className="shrink-0 pt-1">
+          {computed ? (
+            <Badge tone={bandTone[p.band!]}>{s.bands[p.band!]}</Badge>
+          ) : (
+            <Badge tone="neutral">{s.status[p.status]}</Badge>
+          )}
+        </div>
       </div>
 
       {computed && p.drivers.length > 0 && (

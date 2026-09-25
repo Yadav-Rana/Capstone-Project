@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { ChevronDown, Search } from "lucide-react";
-import { Spinner } from "@/components/ui/spinner";
+import { Skeleton, SkeletonGroup } from "@/components/ui/skeleton";
+import { Page, PageHeader } from "@/components/page";
 import { useT } from "@/i18n/client";
 import { useGlossary } from "@/lib/api/glossary";
 import type { GlossaryEntry } from "@/lib/api/types";
@@ -29,12 +30,23 @@ export function GlossaryScreen() {
   const shown = entries.filter((e) => (active === "all" || e.category === active) && matches(e, needle));
 
   return (
-    <div className="flex flex-col gap-5 max-w-3xl">
-      <div>
-        <h1 className="text-3xl font-bold">{t.glossary.title}</h1>
-        <p className="text-muted mt-1">{t.glossary.lead}</p>
-      </div>
-      {g.isPending && <Spinner />}
+    <Page width="reading" className="gap-5">
+      <PageHeader title={t.glossary.title} lead={t.glossary.lead} />
+      {g.isPending && (
+        <SkeletonGroup className="flex flex-col gap-5">
+          <Skeleton className="h-12 rounded-2xl" />
+          <span className="flex gap-2">
+            {[0, 1, 2, 3, 4].map((i) => (
+              <Skeleton key={i} className="h-11 w-24 rounded-full" />
+            ))}
+          </span>
+          <span className="flex flex-col gap-2">
+            {[0, 1, 2, 3, 4, 5].map((i) => (
+              <Skeleton key={i} className="h-16 rounded-2xl" />
+            ))}
+          </span>
+        </SkeletonGroup>
+      )}
       {g.error && <ErrorNote error={g.error} />}
       {g.data && (
         <>
@@ -96,6 +108,6 @@ export function GlossaryScreen() {
           <p className="text-xs text-muted">{t.glossary.disclaimer}</p>
         </>
       )}
-    </div>
+    </Page>
   );
 }

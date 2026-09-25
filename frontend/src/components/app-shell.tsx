@@ -10,6 +10,7 @@ import { cn } from "@/lib/cn";
 import { LanguageGate } from "@/features/language/language-gate";
 import { ConsentGate } from "@/features/consent/consent-gate";
 import { LanguageSwitcher } from "@/features/language/language-switcher";
+import { ActivityBar } from "@/features/reports/activity-bar";
 import { Wordmark } from "./logo";
 import { ThemeToggle } from "./theme-toggle";
 
@@ -44,7 +45,7 @@ function UserMenu() {
     window.location.assign("/auth/sign-in");
   }
   return (
-    <div className="flex items-center gap-0.5 sm:gap-2">
+    <div className="flex items-center gap-0 sm:gap-2 shrink-0">
       <LanguageSwitcher />
       <ThemeToggle />
       <span className="hidden lg:inline text-sm text-fg/80 max-w-40 truncate">{name}</span>
@@ -92,6 +93,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <UserMenu />
         </div>
       </header>
+      <ActivityBar />
 
       <main className="flex-1 mx-auto w-full max-w-6xl px-4 py-6 pb-28 md:pb-10 print:max-w-none print:p-0">{children}</main>
 

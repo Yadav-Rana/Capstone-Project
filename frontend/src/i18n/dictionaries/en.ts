@@ -427,6 +427,11 @@ export const en = {
       view: "Read the notice",
     },
   },
+  activity: {
+    uploading: (name: string) => `Uploading ${name}…`,
+    uploaded: (name: string) => `${name} uploaded.`,
+    open: "Open",
+  },
   theme: { toDark: "Switch to dark mode", toLight: "Switch to light mode" },
   errors: {
     generic: "Something went wrong. Please try again.",

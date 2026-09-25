@@ -5,7 +5,8 @@ import { useState } from "react";
 import { ArrowLeft, Eye, EyeOff, Maximize2, Minimize2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
-import { Spinner } from "@/components/ui/spinner";
+import { CardSkeleton, Skeleton, SkeletonGroup } from "@/components/ui/skeleton";
+import { Page as Layout } from "@/components/page";
 import { useLocale, useT } from "@/i18n/client";
 import { ApiError } from "@/lib/api/client";
 import { eligiblePages, useExtract, useItems, useReport } from "@/lib/api/reports";
@@ -79,7 +80,23 @@ export function ReportDetail({ id }: { id: string }) {
   const [notice, setNotice] = useState<string | null>(null);
   const busy = report.data?.pages.some((p) => p.status === "extracting") ?? false;
 
-  if (report.isPending) return <Spinner label={t.detail.loadingReport} />;
+  if (report.isPending) {
+    return (
+      <Layout className="gap-5">
+        <Skeleton className="h-5 w-32" />
+        <SkeletonGroup className="flex flex-col gap-5" label={t.detail.loadingReport}>
+          <span className="flex flex-col gap-2">
+            <Skeleton className="h-8 w-1/2" />
+            <Skeleton className="h-4 w-1/3" />
+          </span>
+          <span className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(20rem,24rem)] items-start">
+            <Skeleton className="w-full rounded-card aspect-[3/4]" />
+            <CardSkeleton body="h-64" />
+          </span>
+        </SkeletonGroup>
+      </Layout>
+    );
+  }
   if (report.error) return <ErrorNote error={report.error} />;
   const r = report.data;
   const pages = [...r.pages].sort((a, b) => a.page_index - b.page_index);
@@ -106,21 +123,21 @@ export function ReportDetail({ id }: { id: string }) {
   }
 
   return (
-    <div className="flex flex-col gap-5">
-      <Link href="/reports" className="inline-flex items-center gap-1 text-sm font-semibold text-accent-strong min-h-11">
+    <Layout className="gap-5">
+      <Link href="/reports" className="inline-flex items-center gap-1 text-sm font-semibold text-accent-strong min-h-11 self-start">
         <ArrowLeft className="size-4" aria-hidden /> {t.reports.back}
       </Link>
 
-      <header className="flex flex-wrap items-center gap-x-4 gap-y-2">
+      <header className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
         <div className="min-w-0 flex-1">
-          <h1 className="text-2xl font-bold break-words">{r.filename}</h1>
-          <p className="text-sm text-muted">
+          <h1 className="text-2xl font-bold break-words leading-tight">{r.filename}</h1>
+          <p className="text-sm text-muted mt-1">
             {formatDate(r.created_at, locale)}
             {r.page_count != null && ` · ${t.reports.pages(r.page_count)}`}
             {` · ${formatBytes(r.byte_size)}`}
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 sm:pt-1">
           {eligible > 0 && (
             <Badge tone="warn">
               {t.status.page.pending}: {t.reports.pages(eligible)}
@@ -131,9 +148,7 @@ export function ReportDetail({ id }: { id: string }) {
       </header>
 
       {(r.status === "uploaded" || r.status === "processing") && (
-        <Card className="p-5">
-          <Spinner label={t.detail.readingPages} />
-        </Card>
+        <CardSkeleton body="h-40" />
       )}
 
       {r.status === "failed" && (
@@ -173,8 +188,13 @@ export function ReportDetail({ id }: { id: string }) {
                 {fit ? t.detail.larger : t.detail.fit}
               </button>
             </div>
+            {/* phones: the page scrolls inside a capped frame so the values
+                list is never a whole A4 page away; desktop: full column */}
             <div
-              className={cn("w-full", fit && "lg:w-[min(100%,calc((100dvh_-_9rem)*var(--ar)))]")}
+              className={cn(
+                "w-full max-h-[60dvh] overflow-y-auto rounded-card lg:max-h-none lg:overflow-visible",
+                fit && "lg:w-[min(100%,calc((100dvh_-_9rem)*var(--ar)))]",
+              )}
               style={{ "--ar": aspect.toFixed(4) } as React.CSSProperties}
             >
               <PageViewer
@@ -223,6 +243,6 @@ export function ReportDetail({ id }: { id: string }) {
 
       {/* once anything was read, show what the accumulated record implies */}
       {r.status === "done" && pages.some((p) => p.status === "extracted") && <PrecautionsSection />}
-    </div>
+    </Layout>
   );
 }

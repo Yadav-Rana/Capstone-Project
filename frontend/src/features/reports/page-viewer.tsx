@@ -1,6 +1,6 @@
 "use client";
 
-import { Spinner } from "@/components/ui/spinner";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useT } from "@/i18n/client";
 import { usePageImage } from "@/lib/api/reports";
 import type { Item, Page, ReviewStatus } from "@/lib/api/types";
@@ -48,9 +48,7 @@ export function PageViewer({
         // eslint-disable-next-line @next/next/no-img-element -- object URL from an authenticated fetch
         <img src={image.data} alt={t.detail.page(page.page_index)} className="absolute inset-0 size-full" />
       ) : (
-        <div className="absolute inset-0 grid place-items-center">
-          <Spinner />
-        </div>
+        <Skeleton className="absolute inset-0 rounded-none" />
       )}
       {items.map((it) => {
         const [x0, y0, x1, y1] = it.box;
@@ -81,11 +79,7 @@ export function PageViewer({
           />
         );
       })}
-      {busy && (
-        <div className="absolute inset-0 bg-bg/70 grid place-items-center">
-          <Spinner />
-        </div>
-      )}
+      {busy && <div className="absolute inset-0 bg-bg/60 animate-pulse" aria-hidden />}
     </div>
   );
 }

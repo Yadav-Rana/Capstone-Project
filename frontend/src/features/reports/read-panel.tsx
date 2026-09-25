@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Check, RotateCcw, ShieldOff, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Spinner } from "@/components/ui/spinner";
+
 import { useT } from "@/i18n/client";
 import type { Page, PageItems } from "@/lib/api/types";
 import { ErrorNote } from "./error-note";
@@ -74,7 +74,9 @@ export function ReadPanel({
     return (
       <Card className="p-5 flex flex-col gap-4" data-testid="read-panel">
         <div className="flex items-start gap-3">
-          <Spinner className="mt-1 shrink-0" />
+          <span aria-hidden className="mt-0.5 size-8 shrink-0 rounded-full bg-accent-soft text-accent-strong grid place-items-center animate-pulse">
+            <Sparkles className="size-4" />
+          </span>
           <div>
             <h2 className="text-lg font-bold leading-snug">{s.panel.readingTitle}</h2>
             <p className="text-sm text-muted mt-1">{s.panel.readingLead}</p>
@@ -161,7 +163,14 @@ export function ReadPanel({
   if (!pageItems) {
     return (
       <Card className="p-5" data-testid="read-panel">
-        {itemsPending ? <Spinner label={s.loadingValues} /> : <p className="text-muted">{s.noItems}</p>}
+        {itemsPending ? (
+          <span role="status" aria-live="polite" className="flex flex-col gap-3">
+            <span className="sr-only">{s.loadingValues}</span>
+            <SkeletonRows />
+          </span>
+        ) : (
+          <p className="text-muted">{s.noItems}</p>
+        )}
       </Card>
     );
   }

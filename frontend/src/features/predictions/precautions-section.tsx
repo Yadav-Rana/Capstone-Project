@@ -1,6 +1,6 @@
 "use client";
 
-import { Spinner } from "@/components/ui/spinner";
+import { CardsSkeleton } from "@/components/ui/skeleton";
 import { usePredictions } from "@/lib/api/predictions";
 import { useT } from "@/i18n/client";
 import { useReveal } from "@/lib/motion";
@@ -21,7 +21,7 @@ export function PrecautionsSection({ heading = true }: { heading?: boolean }) {
           <p className="text-sm text-muted mt-0.5">{s.lead}</p>
         </div>
       )}
-      {predictions.isPending && <Spinner />}
+      {predictions.isPending && <CardsSkeleton cards={3} className="xl:grid-cols-3" body="h-24" />}
       {predictions.error && <ErrorNote error={predictions.error} />}
       {predictions.data && (
         <>

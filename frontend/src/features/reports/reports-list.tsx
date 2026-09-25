@@ -2,7 +2,8 @@
 
 import { Upload } from "lucide-react";
 import { ButtonLink } from "@/components/ui/button";
-import { Spinner } from "@/components/ui/spinner";
+import { ListSkeleton } from "@/components/ui/skeleton";
+import { Page, PageHeader } from "@/components/page";
 import { useReports } from "@/lib/api/reports";
 import { useT } from "@/i18n/client";
 import { ErrorNote } from "./error-note";
@@ -14,14 +15,16 @@ export function ReportsList() {
   const reports = useReports();
   const list = useReveal<HTMLUListElement>(reports.data?.length ?? 0);
   return (
-    <div className="flex flex-col gap-5">
-      <div className="flex items-center justify-between gap-4">
-        <h1 className="text-3xl font-bold">{t.reports.title}</h1>
-        <ButtonLink href="/reports/upload">
-          <Upload className="size-5" aria-hidden /> {t.reports.upload}
-        </ButtonLink>
-      </div>
-      {reports.isPending && <Spinner />}
+    <Page className="gap-5">
+      <PageHeader
+        title={t.reports.title}
+        action={
+          <ButtonLink href="/reports/upload">
+            <Upload className="size-5" aria-hidden /> {t.reports.upload}
+          </ButtonLink>
+        }
+      />
+      {reports.isPending && <ListSkeleton rows={4} />}
       {reports.error && <ErrorNote error={reports.error} />}
       {reports.data?.length === 0 && <p className="text-muted">{t.reports.empty}</p>}
       <ul ref={list} className="grid gap-3 md:grid-cols-2">
@@ -31,6 +34,6 @@ export function ReportsList() {
           </li>
         ))}
       </ul>
-    </div>
+    </Page>
   );
 }
