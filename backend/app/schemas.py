@@ -7,6 +7,21 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 
+class RedactedBox(BaseModel):
+    box: list[int]   # [x0,y0,x1,y1] in 0-1000 of the page image, like item boxes
+    reason: str      # patient / name / honorific / id / contact / ... (":row" = same-row value)
+
+
+class RedactionOut(BaseModel):
+    """What was painted over before this page's image left the server
+    (app/redact.py). The masked PNG itself is GET .../image?sent=true."""
+    version: str
+    engine: str
+    lines: int       # printed lines the OCR found on the page
+    boxes: list[RedactedBox]
+    seconds: float
+
+
 class PageOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -17,6 +32,7 @@ class PageOut(BaseModel):
     height: int | None
     text_chars: int | None
     status: str
+    redaction: RedactionOut | None = None   # null until first sent
 
 
 class ReportOut(BaseModel):
@@ -185,8 +201,24 @@ class PreferencesIn(BaseModel):
     locale: Locale
 
 
+class ConsentOut(BaseModel):
+    """The user's answer to the consent notice (app/consent.py). The screen
+    is due whenever `version` differs from `current` - never asked, or the
+    notice changed since. `given` is the answer at that version."""
+    version: str | None      # notice version answered; null = never asked
+    given: bool              # false when unanswered, declined or outdated
+    current: str             # the version the server requires today
+    answered_at: datetime | None = None
+
+
+class ConsentIn(BaseModel):
+    version: str             # must be the current version (409 otherwise)
+    given: bool
+
+
 class PreferencesOut(BaseModel):
     locale: Locale | None = None   # null = not chosen yet (first login)
+    consent: ConsentOut
 
 
 # -- prediction & precaution layer (PLAN.md section 7) -----------------------

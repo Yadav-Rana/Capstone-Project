@@ -15,7 +15,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from .. import explain, glossary, loinc, recovery
+from .. import consent, explain, glossary, loinc, recovery, redact
 from ..auth import current_user_id
 from ..db import get_session
 from ..extract import (digital_pages_needing_parse, extract_report,
@@ -33,6 +33,10 @@ router = APIRouter(prefix="/reports", tags=["reports"])
 
 ALLOWED_MIME = MIME_SUFFIX
 MAX_UPLOAD_BYTES = 25 * 1024 * 1024
+# the 403 detail the frontend matches on to show the consent screen
+CONSENT_REQUIRED = ("consent required: scanned pages are sent (masked) to "
+                    "an outside AI service to be read, and this account has "
+                    "not agreed to that")
 
 
 @router.post("", response_model=ReportOut, status_code=201)
@@ -162,11 +166,16 @@ async def queue_extraction(
                                  "ingestion to finish before extracting")
     # pages stranded in 'extracting' by a crash become eligible again
     await recovery.release_stale_pages(session, report_id)
-    eligible = 0
-    for stmt in (scanned_pages_eligible(report_id),
-                 digital_pages_needing_parse(report_id)):
-        eligible += await session.scalar(
-            select(func.count()).select_from(stmt.subquery())) or 0
+    scanned = await session.scalar(select(func.count()).select_from(
+        scanned_pages_eligible(report_id).subquery())) or 0
+    digital = await session.scalar(select(func.count()).select_from(
+        digital_pages_needing_parse(report_id).subquery())) or 0
+    # scanned pages leave the server (masked, app/redact.py) and that needs
+    # the owner's consent (app/consent.py); digital pages are parsed here
+    # and never do, so they are re-queued regardless
+    if scanned and not await consent.has_consent(session, user_id):
+        raise HTTPException(403, CONSENT_REQUIRED)
+    eligible = scanned + digital
     if eligible:
         background.add_task(extract_report, report_id)
     return ExtractQueued(report_id=report_id, queued_pages=eligible)
@@ -177,13 +186,16 @@ async def queue_extraction(
 async def get_page_image(
     report_id: uuid.UUID,
     page_index: int,
+    sent: bool = Query(False, description="the masked copy that was sent "
+                                          "to the AI service instead"),
     session: AsyncSession = Depends(get_session),
     user_id: str = Depends(current_user_id),
 ) -> FileResponse:
     """The rendered PNG of one page (every page kind is rendered at
     ingestion) - the canvas the 0-1000 item boxes are drawn on. Ownership
     is checked through the report; a page not rendered yet is a 404 the
-    client should re-poll, not an error."""
+    client should re-poll, not an error. `sent=true` returns what actually
+    left the server for this page (app/redact.py), 404 until it has."""
     page = await session.scalar(
         select(Page)
         .join(Report, Page.report_id == Report.id)
@@ -191,7 +203,12 @@ async def get_page_image(
                Page.page_index == page_index))
     if page is None or page.width is None:
         raise HTTPException(404, "page image not found")
-    path = page_image_path(str(report_id), page_index)
+    if sent:
+        if not page.redaction or not page.image_sha256:
+            raise HTTPException(404, "this page has not been sent anywhere")
+        path = redact.sent_path(page.image_sha256)
+    else:
+        path = page_image_path(str(report_id), page_index)
     if not path.is_file():
         raise HTTPException(404, "page image not found")
     return FileResponse(path, media_type="image/png",

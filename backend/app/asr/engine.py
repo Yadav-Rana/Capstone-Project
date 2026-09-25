@@ -239,12 +239,15 @@ class StubASREngine:
                          engine=self.name)
 
 
-def get_asr_engine() -> ASREngine:
-    """The engine POST /vitals/voice runs, per ASR_ENGINE / ASR_FALLBACK."""
+def get_asr_engine(external: bool = True) -> ASREngine:
+    """The engine POST /vitals/voice runs, per ASR_ENGINE / ASR_FALLBACK.
+    `external=False` (no consent to send the clip anywhere, app/consent.py)
+    forces the local Whisper model whatever ASR_ENGINE says - the stub is
+    local too, so tests keep it."""
     s = get_settings()
     if s.asr_engine == "stub":
         return StubASREngine()
-    if s.asr_engine == "whisper":
+    if s.asr_engine == "whisper" or not external:
         return WhisperEngine()
     if s.asr_fallback:
         return FallbackASREngine(BhashiniEngine(), WhisperEngine())

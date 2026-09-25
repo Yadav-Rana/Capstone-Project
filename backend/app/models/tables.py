@@ -83,6 +83,10 @@ class Page(TimestampMixin, Base):
     text: Mapped[str | None] = mapped_column(Text)  # digital pages: extracted text layer
     status: Mapped[str] = mapped_column(
         String(16), server_default=sql("'pending'"))
+    # what was painted over before the image left the server (app/redact.py
+    # audit: version, boxes in 0-1000 space with reasons, sent_sha256).
+    # Null until the page is first sent; digital pages never are.
+    redaction: Mapped[dict | None] = mapped_column(JSONB)
 
     report: Mapped[Report] = relationship(back_populates="pages")
     extractions: Mapped[list["Extraction"]] = relationship(
@@ -287,13 +291,20 @@ class RiskAssessment(TimestampMixin, Base):
 
 
 class UserPreference(TimestampMixin, Base):
-    """Settings that follow the account across devices - today the
-    interface language, picked on the first screen after login. A null
-    locale means "not chosen yet", which is what shows that screen."""
+    """Settings that follow the account across devices: the interface
+    language, picked on the first screen after login (a null locale means
+    "not chosen yet", which is what shows that screen), and the answer to
+    the consent notice (app/consent.py). consent_version is the notice
+    version the user answered - null means never asked; a version older
+    than the current one means the screen comes back. consent_given is
+    the answer itself, so "no" is remembered and not re-asked."""
     __tablename__ = "user_preferences"
 
     user_id: Mapped[str] = mapped_column(String(64), primary_key=True)
     locale: Mapped[str | None] = mapped_column(String(8))
+    consent_version: Mapped[str | None] = mapped_column(String(32))
+    consent_given: Mapped[bool | None] = mapped_column(Boolean)
+    consented_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
     __table_args__ = (
         CheckConstraint("locale in ('en','hi','pa')", name="locale"),

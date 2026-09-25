@@ -20,7 +20,13 @@ dependencies = [
     "pyjwt[crypto]>=2.9",
     "faster-whisper>=1.2.1",
     "av>=18.1.0",
+    # local OCR for app/redact.py (identifiers masked before a page leaves)
+    "rapidocr>=3.9.2",
+    "opencv-python-headless>=4.10",
 ]
 
 [tool.uv]
 package = false
+# rapidocr pins the full opencv-python (needs libGL, useless on a server);
+# the headless build above provides the same cv2 module without it.
+override-dependencies = ["opencv-python ; python_version < '0'"]

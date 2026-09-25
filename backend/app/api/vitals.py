@@ -13,6 +13,7 @@ from fastapi import APIRouter, Depends, Form, HTTPException, UploadFile
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from .. import consent
 from ..asr.engine import ASRUnavailable, get_asr_engine
 from ..asr.parse import parse_vitals
 from ..auth import current_user_id
@@ -75,6 +76,7 @@ async def voice_to_candidates(
     file: UploadFile,
     # the speaker's language picks the Bhashini model; omitted = ASR_LANGUAGE
     language: Literal["hi", "en", "pa"] | None = Form(None),
+    session: AsyncSession = Depends(get_session),
     user_id: str = Depends(current_user_id),
 ) -> VoiceParseOut:
     # browsers send parameters ("audio/webm;codecs=opus") - match the bare type
@@ -94,7 +96,10 @@ async def voice_to_candidates(
     path = audio_dir / f"{uuid.uuid4()}{suffix}"
     path.write_bytes(data)
 
-    engine = get_asr_engine()
+    # the clip leaves the server (Bhashini) only with consent (app/consent.py);
+    # otherwise the local Whisper model transcribes it - slower, never sent
+    engine = get_asr_engine(
+        external=await consent.has_consent(session, user_id))
     try:
         result = await engine.transcribe(path, language)
     except ASRUnavailable as exc:  # service down and no fallback left

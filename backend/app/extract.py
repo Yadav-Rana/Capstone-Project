@@ -10,9 +10,14 @@ avoid the next, because the precision path is 20 requests/day):
 3. quota - atomically spend one quota_ledger slot; exhausted means the page
    STAYS pending (a later run picks it up after the Pacific-midnight reset),
    never failed.
-4. engine call -> contract.validate() (the same referee that benchmarked all
-   three engines) -> extraction row + flattened extracted_items. Raw model
-   text is kept on disk as evidence, like the bench runners' .raw.txt.
+4. anonymise (app/redact.py: identifiers painted over, audit on the page
+   row) -> engine call on the MASKED image -> contract.validate() (the
+   same referee that benchmarked all three engines) -> extraction row +
+   flattened extracted_items. Raw model text is kept on disk as evidence,
+   like the bench runners' .raw.txt.
+
+Nothing scanned leaves at all without the owner's consent (app/consent.py):
+extract_report() checks it before the ladder and leaves the pages pending.
 
 Digital pages (a real text layer) never enter that ladder: app/digital.py
 parses the text layer into the same contract at ingestion time, zero
@@ -31,7 +36,7 @@ import uuid
 import pdfplumber
 from sqlalchemy import select, update
 
-from . import digital, loinc
+from . import consent, digital, loinc, redact
 from .db import SessionLocal
 from .models import ExtractedItem, Extraction, Page, Report
 from .storage import MIME_SUFFIX, page_image_path, page_raw_path, upload_path
@@ -218,7 +223,13 @@ async def _extract_page(session, page: Page, engine: Engine) -> None:
 
     image_path = page_image_path(str(page.report_id), page.page_index)
     try:
-        image_bytes = await asyncio.to_thread(image_path.read_bytes)
+        # the engine only ever sees the MASKED copy (app/redact.py); a
+        # redaction failure is caught below and never falls back to the
+        # original bytes
+        image_bytes, audit = await redact.for_sending(image_path,
+                                                      page.image_sha256)
+        page.redaction = audit
+        await session.commit()
         result = await engine.extract(image_bytes, "image/png",
                                       page.width or 0, page.height or 0)
     except QuotaExhaustedError:
@@ -255,6 +266,18 @@ async def extract_report(report_id, engine: Engine | None = None) -> None:
         if digital_pages:
             await _reparse_digital(session, report_id, digital_pages)
         pages = list(await session.scalars(scanned_pages_eligible(report_id)))
+        if not pages:
+            return
+        # scanned pages leave the server (masked) - only with the owner's
+        # consent, checked HERE and not just at the endpoint: consent can
+        # be withdrawn between queueing and running, and auto-extract has
+        # no endpoint at all. Without it the pages simply stay pending.
+        report = await session.get(Report, report_id)
+        if report is None or not await consent.has_consent(session,
+                                                            report.user_id):
+            log.info("report %s: %d scanned page(s) left pending - no "
+                     "consent to send", report_id, len(pages))
+            return
         for page in pages:
             try:
                 await _extract_page(session, page, engine)
