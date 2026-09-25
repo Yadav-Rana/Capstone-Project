@@ -130,10 +130,17 @@ deterministic via the naming convention in `app/models/base.py`).
   copy the payload with `cached_from` lineage, zero requests; else spend one
   `quota_ledger` slot atomically and call the engine. Quota exhausted leaves
   pages `pending` for a later run (Pacific-midnight reset), never `failed`.
+  A scanned page would leave the server, so without the owner's consent
+  (`app/consent.py`) the request is `403 consent required` - and the
+  worker checks again before every send. The engine only ever receives
+  the **masked copy** of the page (`app/redact.py`, below).
 - `GET /reports/{id}/pages/{index}/image` — the rendered PNG of one page
   (any kind), `Cache-Control: private`; ownership checked through the
   report, so a foreign or unrendered page is a `404`. Needs the bearer
   header like everything else (the frontend fetches it into an object URL).
+  `?sent=true` returns the masked copy that actually left the server for
+  this page (`404` until it has); the page's `redaction` field on
+  `GET /reports/{id}` carries the audit (boxes in 0-1000 space + reasons).
 - `GET /reports/{id}/items` — structured items per page from the **newest
   valid extraction** (append-only lineage: re-runs add rows, newest wins).
   The `engine` field tells the client where a page's items came from
@@ -154,7 +161,8 @@ deterministic via the naming convention in `app/models/base.py`).
   profile, logged vitals and **only confirmed or corrected** report values.
 - `GET/POST /vitals` · `POST /vitals/voice` — vitals logging; the voice
   endpoint takes a clip + `language` (`hi`/`en`/`pa`), transcribes it
-  (Bhashini, local Whisper as fallback) and returns candidates only.
+  (Bhashini, local Whisper as fallback - and Whisper only, without the
+  user's consent to send the clip out) and returns candidates only.
 - `GET /trends` — every confirmed/corrected lab value grouped by LOINC code
   (`app/loinc.py` maps printed names, `app/trends.py` builds the series):
   one series per test across all reports and labs, in one canonical unit,
@@ -163,8 +171,14 @@ deterministic via the naming convention in `app/models/base.py`).
   fit the test (left out, never plotted on a wrong scale). Items served by
   `GET /reports/{id}/items` carry the same code, computed from the checked
   name.
-- `GET/POST /preferences` — `{locale: en|hi|pa|null}`; null until the user
-  picks a language on the first screen after login.
+- `GET/POST /preferences` — `{locale: en|hi|pa|null, consent: {version,
+  given, current, answered_at}}`; locale is null until the user picks a
+  language on the first screen after login; the consent screen is due
+  whenever `version != current`.
+- `POST /preferences/consent` — `{version, given}`: the answer to the
+  consent notice (`app/consent.py`). `version` must be the current one
+  (`409` otherwise); `given: false` is an answer too (declined, or
+  withdrawn later from Profile).
 - `GET /glossary?locale=` — the vetted plain-language glossary
   (`app/glossary/`, PLAN §10): one entry per LOINC code in the catalogue,
   six fields (name, what, why, high, low, affects) written from the
@@ -226,6 +240,23 @@ is the `prompt_version` slot — bump it after a rule change and
 `POST /extract` re-parses digital pages, appending rows and keeping the old
 ones as lineage.
 
+## Anonymisation and consent (`app/redact.py`, `app/consent.py`)
+
+Two things leave the server, and only these two: the image of a scanned
+page (to Gemini) and a voice clip (to Bhashini). Both need the account's
+consent (PLAN §11), checked server-side at the worker and the endpoint.
+Before a page image is sent it is **masked**: a local OCR pass (RapidOCR -
+CPU, no network, models inside the wheel) finds every printed line, rules
+flag the identifiers (patient/name labels, honorifics, age/sex, hospital
+ids, referrer, phone/e-mail/Aadhaar, address, ward/bed) and the value box
+next to each label, and those boxes are painted black. The lab name and
+the report date are kept. The masked PNG is cached by the original's
+`image_sha256` under `data/sent/`, the audit lands in `pages.redaction`,
+and a redaction failure fails the page rather than sending the original.
+`tests/redact_cases.py` measures it: 12 real benchmark reports with no
+result row or test name masked, and a synthetic page whose identifiers
+are unreadable afterwards while every test row survives.
+
 ## Testing
 
 E2E API test scripts live in `backend/tests/` — **local only, gitignored by
@@ -240,8 +271,11 @@ origin, page images), then deletes everything it created. `uv run python tests/e
 `--live` for one real Gemini request). Sibling suites in the same folder:
 `review_api.py` (verify-and-correct, preferences), `trends_api.py`,
 `glossary_api.py` (glossary content in three languages, the
-verify-before-explain gate, Indian number grouping), `loinc_cases.py`,
-`prediction_cases.py`, `prediction_api.py`, `bhashini_smoke.py`.
+verify-before-explain gate, Indian number grouping), `consent_api.py`
+(the consent answer, the worker and endpoint gates, the masked copy and
+its audit), `redact_cases.py` (masking rules, synthetic and benchmark
+pages), `loinc_cases.py`, `prediction_cases.py`, `prediction_api.py`,
+`bhashini_smoke.py`.
 
 ## Schema (v1)
 

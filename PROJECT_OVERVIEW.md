@@ -195,7 +195,7 @@ Key flow principles:
 - [ ] Curate vetted glossary (MedlinePlus-style) for top ~30 tests
 - [ ] Grounded explanation engine (template-constrained Gemini)
 - [ ] Out-of-range flagging (against report's own printed ranges)
-- [ ] Disclaimers, consent screen, anonymization step
+- [x] Disclaimers, consent screen, anonymization step (2026-09-25, PLAN §11: OCR-based masking before every Gemini call, versioned consent enforced server-side)
 - [ ] Vernacular output: Hindi (+1 regional) via IndicTrans2
 - **Milestone:** report in → grounded plain-language Hindi explanation out, with citations
 

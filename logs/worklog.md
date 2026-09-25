@@ -1469,3 +1469,89 @@ haemoglobin cites two pages so identical link names were ambiguous (links
 now carry the page name - also better for screen readers), and the search
 filter had to be cleared before the Hindi count check. Docker image
 rebuilt and running on the new code.
+
+## 2026-09-25 - Anonymisation before external AI calls + consent screen (PLAN section 11)
+
+Scoped to what actually leaves the server: the image of a scanned page
+(Gemini) and a voice clip (Bhashini). Digital PDFs, explanations, trends
+and predictions never call anything, and the notice says so.
+
+Anonymisation (app/redact.py, redact-v1): the engine only ever receives
+a masked copy of the page. RapidOCR (pip, CPU, models inside the wheel,
+opencv-python-headless via a uv override so the Docker image needs no
+libGL) lists every printed line with its box, about 6 s a page; rules
+flag identifier lines (patient/name labels, honorific + name, age/sex,
+UHID/reg/lab/bill ids, referrer, mobile/phone/e-mail/Aadhaar shapes,
+address, ward/bed) and a bare label takes the nearest box to its right
+plus continuations, stopping at the next column. Lab name and report
+date are kept on purpose. Weak rules (place words, ward/bed) never beat
+a line that looks like a result, so no test row can vanish. Fail closed:
+an OCR error fails the page, never sends the original. Masked PNG cached
+by the original's image_sha256 under data/sent/, audit (boxes in 0-1000
+space + reasons) on pages.redaction and in GET /reports/{id};
+GET .../pages/{i}/image?sent=true serves what left.
+
+Consent (app/consent.py, consent-v1): user_preferences.consent_version /
+consent_given / consented_at (migration 9ee934f81a5f, applied to dev and
+prod). Versioned so a changed notice re-asks; "Not now" is recorded too.
+Enforced server-side: extract_report() leaves scanned pages pending
+without it (auto-extract included), POST /extract is 403 when a scanned
+page would be sent (digital re-parse still 202), POST /vitals/voice picks
+local Whisper instead of Bhashini. POST /preferences/consent refuses an
+outdated version (409).
+
+Frontend: /consent screen after the language screen (plain language in
+en/hi/pa: what is sent and to whom, the single purpose, masking with a
+drawn example and its limits, what never leaves, not medical advice, the
+choice), ConsentGate in the app shell, upload disclosure + no-consent
+note, report panel offers "Read the notice and decide" instead of the AI
+read, "Show what was sent" toggle with the masked-detail count on every
+sent page, Speak says whether the clip leaves or stays, Profile shows the
+answer with "Change your answer". Hindi/Punjabi copy written in-house;
+owner native-speaker review pending as before.
+
+Tuning on the way (tests/redact_cases.py drove it): the first row
+extension took the whole row and lost "Report Date" next to "Address";
+a weak word in a name-only OCR box ("Bed Side Glucose") took the result
+column; "ph" matched urine pH; "colony" would have masked a colony count;
+"Ph." was not matched because of a trailing word boundary. Final: bare
+labels only take the nearest box, weak rules narrowed, 86/86 including
+12 real benchmark pages with no result row or test name masked and a
+synthetic page whose identifiers are unreadable afterwards with all 9
+test rows intact. Visual check of the masked bench page: patient, bill,
+ref-by, ward and verified-by rows black, values and date untouched; the
+pathologist's stamp name survives (no label, no honorific) - the stated
+limit.
+
+Tests: consent_api.py 27/27 (answer flow incl. 409, worker gate under
+AUTO_EXTRACT, endpoint 403, digital 202, voice local, audit + sent image,
+ownership, withdraw). e2e_api 102/103 first run - the one failure was the
+quota phase waiting 10 s for a page whose first send now includes the OCR
+pass; wait widened to 40 s, re-run 103/103. review_api had one stale
+expectation (the whole /preferences body == {locale: null}; it now
+carries the consent block) - fixed, ALL OK; trends_api, prediction_api,
+glossary_api ALL OK. Frontend tsc + eslint (0 errors) + production build
+from a clean .next. Docker image rebuilt; RapidOCR verified inside the
+Linux container (headless cv2, no libGL). Migration applied to dev and
+prod.
+
+Also today, on the owner's request: the language switcher is a custom
+menu now (button + listbox styled like the app, each language in its own
+script with "Language" in that language underneath, keyboard: arrows /
+Enter / Escape / Tab, closes on outside click) and on the sign-in pages it
+sits top-right next to the theme toggle instead of floating at the left
+as a native <select>. Playwright picks a language through the menu now
+(chooseLanguage helper) instead of selectOption.
+
+Two hours lost to local plumbing, worth recording: THREE backend servers
+from earlier sessions were still listening on port 8000 (one on 0.0.0.0,
+one on [::1]) - the browser resolved localhost to the old one, which
+still served the old /preferences shape, so the consent gate never fired
+while every API suite (on 127.0.0.1) passed. Before a browser run: netstat
+for :8000, kill every listener, then start the one backend. Also: start
+that backend WITHOUT ASR_ENGINE=stub (the stub echoes raw audio bytes as
+the transcript, so the voice step of predictions.spec finds nothing); and
+the "Show what was sent" toggle is absent on a cache-by-hash read (the
+bytes never left for that page), which the desktop run hits after the
+mobile run read the same fixture - the spec now branches on the "from an
+identical page read earlier" note. Browser E2E (tests/run.py) 13/13 - the consent screen after the language screen, "Not now" then the upload note and the "Read the notice and decide" panel, agree from there, the AI read, "Show what was sent" with its caption, the profile card, the Speak line, the custom language menu on every switch.
