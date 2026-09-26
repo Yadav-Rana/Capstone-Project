@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ApiError, apiBlob, apiJson, apiRequest } from "./client";
 import { keys as predictionKeys } from "./predictions";
 import { keys as trendKeys } from "./trends";
-import type { ExtractQueued, PageItems, Report, ReportDetail, Review, ReviewIn } from "./types";
+import type { Check, ConfirmPageResult, ExtractQueued, ImplausibleDetail, PageItems, Report, ReportDetail, Review, ReviewIn } from "./types";
 
 export const keys = {
   reports: ["reports"] as const,
@@ -136,12 +136,19 @@ export function useReviewItem(reportId: string) {
   });
 }
 
-/** Confirm every still-unchecked value on one page. */
+/** The check an API refusal carried: a value that cannot be real. */
+export function implausibleCheck(error: unknown): Check | null {
+  if (!(error instanceof ApiError) || error.status !== 422 || error.code !== "implausible") return null;
+  return (error.data as unknown as ImplausibleDetail).check ?? null;
+}
+
+/** Confirm every still-unchecked value on one page (values that cannot be
+ * real are left for the user: `needs_look`). */
 export function useConfirmPage(reportId: string) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (pageIndex: number) =>
-      apiJson<{ confirmed: number }>(`/reports/${reportId}/pages/${pageIndex}/confirm`, { method: "POST" }),
+      apiJson<ConfirmPageResult>(`/reports/${reportId}/pages/${pageIndex}/confirm`, { method: "POST" }),
     // returning the refetch keeps the button busy until the rows show it
     onSuccess: () =>
       Promise.all([
@@ -151,6 +158,29 @@ export function useConfirmPage(reportId: string) {
         qc.invalidateQueries({ queryKey: ["explanation", reportId] }),
       ]),
   });
+}
+
+/** Delete a report and everything read from it. Every view that could
+ * still show it - the list, trends, precautions, the doctor summary - is
+ * updated or refetched. The report's own cached queries are NOT dropped
+ * here: its page is still mounted and would refetch into a 404; call
+ * forgetReport once that page is gone. */
+export function useDeleteReport(reportId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () => apiRequest(`/reports/${reportId}`, { method: "DELETE" }),
+    onSuccess: () => {
+      qc.setQueryData<Report[]>(keys.reports, (list) => list?.filter((r) => r.id !== reportId));
+      qc.invalidateQueries({ queryKey: keys.reports, exact: true });
+      qc.invalidateQueries({ queryKey: predictionKeys.predictions });
+      qc.invalidateQueries({ queryKey: trendKeys.trends });
+    },
+  });
+}
+
+/** Drop a deleted report's cached detail, items and page images. */
+export function forgetReport(qc: ReturnType<typeof useQueryClient>, reportId: string) {
+  qc.removeQueries({ queryKey: keys.report(reportId) });
 }
 
 export function useExtract(reportId: string) {

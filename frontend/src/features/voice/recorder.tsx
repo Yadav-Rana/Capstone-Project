@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { Check, Mic, Square, X } from "lucide-react";
+import { AlertTriangle, Check, Mic, Square, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -87,6 +87,26 @@ function CandidateRow({
       note: transcript,
     });
     setState("saved");
+  }
+  // a reading that cannot be real is never offered for saving (the API
+  // would refuse it): the user is asked to record it again
+  if (candidate.check) {
+    return (
+      <Card className="p-4 flex flex-col gap-2 border-bad/30" data-testid="voice-candidate" data-check="impossible">
+        <div className="flex items-center gap-3">
+          <span className="min-w-0 flex-1 font-semibold">
+            {vitalText(t, candidate.kind, candidate.value, candidate.value2, candidate.unit)}
+          </span>
+          <Badge tone="bad">
+            <AlertTriangle className="size-3.5" aria-hidden /> {t.review.check.badge}
+          </Badge>
+          <Button type="button" variant="ghost" onClick={onDone} className="min-h-11 px-3 text-sm">
+            <X className="size-4" aria-hidden /> {t.speak.dismiss}
+          </Button>
+        </div>
+        <p className="text-sm text-bad">{t.speak.impossible}</p>
+      </Card>
+    );
   }
   return (
     <Card className="p-4 flex items-center gap-3" data-testid="voice-candidate">

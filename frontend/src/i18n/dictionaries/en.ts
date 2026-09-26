@@ -32,6 +32,7 @@ export const en = {
     upload: "Upload",
     pages: (n: number | null) => (n == null ? "" : n === 1 ? "1 page" : `${n} pages`),
     back: "Back to reports",
+    deleted: "Report deleted.",
   },
   upload: {
     title: "Upload a report",
@@ -63,6 +64,15 @@ export const en = {
   },
   detail: {
     loadingReport: "Loading report…",
+    remove: {
+      open: "Delete report",
+      title: "Delete this report?",
+      body: "The page images, the values read from it and your checks are removed for good. Your trends, precautions and doctor summary are worked out again without it.",
+      confirm: "Delete for good",
+      cancel: "Keep it",
+      working: "Deleting…",
+      busy: "This report is still being read. You can delete it once that finishes.",
+    },
     readingPages: "Reading the pages of your report. This takes a few seconds.",
     failed: "We couldn't read this file.",
     page: (i: number) => `Page ${i + 1}`,
@@ -157,6 +167,21 @@ export const en = {
       nameRequired: "The test name can't be empty.",
     },
     stale: "This page was read again. The new values are shown - please check them.",
+    check: {
+      badge: "Can't be right",
+      impossible: (low: string, high: string, unit: string) =>
+        `This can't be a real result. Real results are between ${low} and ${high} ${unit}. Compare it with the page - a missed decimal point or the wrong unit is the usual cause.`,
+      impossiblePair: "No real blood pressure reads like this. Compare it with the page.",
+      reversed: "The range reads backwards: its low end is above its high end. Compare it with the page and fix the range.",
+      ask: "Check this value against the page before saving it.",
+      keep: "The page says this - keep it",
+      kept: "Kept as printed. Left out of your trends and precautions.",
+      keptRange: "Kept as printed. Its range is not used to mark it high or low.",
+    },
+    confirmAllNeedsLook: (n: number) =>
+      n === 1
+        ? "1 value can't be right as it reads - check it on its own below."
+        : `${n} values can't be right as they read - check them on their own below.`,
   },
   auth: {
     signIn: "Sign in",
@@ -203,6 +228,8 @@ export const en = {
     unmapped: (names: string) => `Not grouped yet: ${names}.`,
     skippedUnits: (n: number) =>
       n === 1 ? "1 value was left out: its unit did not match the test." : `${n} values were left out: their units did not match the test.`,
+    skippedUnusual: (n: number) =>
+      n === 1 ? "1 value left out: it can't be a real result." : `${n} values left out: they can't be real results.`,
     showTable: "Show as table",
     showChart: "Show as chart",
     date: "Date",
@@ -318,6 +345,7 @@ export const en = {
     dismiss: "Not this",
     savedOne: "Saved.",
     nothingFound: "No reading was recognised. Try saying the name and the number, like “sugar 140”.",
+    impossible: "This can't be a real reading, so it can't be saved. Record it again and say the numbers clearly.",
     micDenied: "Microphone access was blocked. Allow it in your browser settings and try again.",
     unsupported: "Voice recording is not supported in this browser.",
     tryAgain: "Record again",

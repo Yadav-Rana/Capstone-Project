@@ -1,13 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { BookOpen, Check, Pencil, RotateCcw, X } from "lucide-react";
+import { AlertTriangle, BookOpen, Check, Pencil, RotateCcw, X } from "lucide-react";
 import { Badge, type Tone } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { useT } from "@/i18n/client";
+import { useLocale, useT } from "@/i18n/client";
+import type { Dictionary } from "@/i18n/dictionaries";
 import { ApiError } from "@/lib/api/client";
-import { useConfirmPage, usePageImage, useReviewItem } from "@/lib/api/reports";
-import type { Item, Page, PageItems, ReviewAction, ReviewStatus } from "@/lib/api/types";
+import { implausibleCheck, useConfirmPage, usePageImage, useReviewItem } from "@/lib/api/reports";
+import type { Check as ValueCheck, Item, Page, PageItems, ReviewAction, ReviewStatus } from "@/lib/api/types";
 import { confidenceLevel, printedRange, rangeStatus } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import { useReveal } from "@/lib/motion";
@@ -22,6 +23,18 @@ const statusTone: Record<ReviewStatus, Tone> = {
 };
 
 type Draft = { name: string; value: string; unit: string; ref_low: string; ref_high: string };
+
+/** Why a value cannot be real as it reads, in the reader's language. */
+export function checkMessage(check: ValueCheck, t: Dictionary, locale: string): string {
+  if (check.problem === "range_reversed") return t.review.check.reversed;
+  if (check.low == null || check.high == null) return t.review.check.impossiblePair;
+  const n = new Intl.NumberFormat(locale === "en" ? "en-IN" : `${locale}-IN`, { maximumFractionDigits: 2 });
+  return t.review.check.impossible(n.format(check.low), n.format(check.high), check.unit ?? "");
+}
+
+/** A decision the API refused because the value cannot be real: shown with
+ * the reason and a way to keep it as printed anyway (or fix it). */
+type Pending = { action: ReviewAction; draft?: Draft; check: ValueCheck };
 
 function SourceLine({ page }: { page: PageItems }) {
   const t = useT();
@@ -154,10 +167,12 @@ function ItemRow({
   onActivate: (i: number | null) => void;
 }) {
   const t = useT();
+  const locale = useLocale();
   const review = useReviewItem(reportId);
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState(false);
   const [explain, setExplain] = useState(false);
+  const [pending, setPending] = useState<Pending | null>(null);
   const ref = useRef<HTMLLIElement>(null);
   useEffect(() => {
     if (active) ref.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
@@ -171,14 +186,25 @@ function ItemRow({
   const conf = confidenceLevel(item.confidence);
   const original = `${item.value ?? "—"}${item.unit ? ` ${item.unit}` : ""}`;
   const stale = review.error instanceof ApiError && review.error.status === 409;
+  const check = rejected ? null : r.check;
+  const flagged = check != null && !r.kept_unusual;
 
-  async function decide(action: ReviewAction, draft?: Draft) {
+  async function decide(action: ReviewAction, draft?: Draft, keep = false) {
     try {
-      await review.mutateAsync({ itemId: item.id, action, ...draft });
+      await review.mutateAsync({ itemId: item.id, action, ...draft, ...(keep ? { keep_unusual: true } : {}) });
       setEditing(false);
-    } catch {
-      /* review.error renders below */
+      setPending(null);
+    } catch (e) {
+      // a value that cannot be real: ask, instead of showing an error
+      const refused = implausibleCheck(e);
+      if (refused) setPending({ action, draft, check: refused });
     }
+  }
+
+  function confirmValue() {
+    // known to be flagged already - ask straight away, no round trip
+    if (flagged && check) setPending({ action: "confirmed", check });
+    else decide("confirmed");
   }
 
   const small = "min-h-11 px-4 text-sm";
@@ -220,7 +246,13 @@ function ItemRow({
         ) : (
           <span className="text-muted">{t.detail.range.none}</span>
         )}
+        {flagged && (
+          <Badge tone="bad" data-testid="check-badge">
+            <AlertTriangle className="size-3.5" aria-hidden /> {t.review.check.badge}
+          </Badge>
+        )}
         {!rejected &&
+          !check &&
           (range === "low" || range === "high" ? (
             <Badge tone="warn">{t.detail.range[range]}</Badge>
           ) : range === "in" ? (
@@ -235,6 +267,16 @@ function ItemRow({
         </Badge>
       </div>
       {rejected && <p className="mt-1 text-xs text-muted">{t.review.rejectedNote}</p>}
+      {check && flagged && !pending && (
+        <p className="mt-1.5 text-sm text-bad" data-testid="check-message">
+          {checkMessage(check, t, locale)}
+        </p>
+      )}
+      {check && r.kept_unusual && (
+        <p className="mt-1 text-xs text-muted" data-testid="check-kept">
+          {check.problem === "impossible" ? t.review.check.kept : t.review.check.keptRange}
+        </p>
+      )}
 
       {/* plain-language explanation: the glossary entry for the checked
           name's LOINC code; the interpretation only once the value is checked */}
@@ -258,18 +300,55 @@ function ItemRow({
         </div>
       )}
 
+      {pending && (
+        <div role="alert" className="mt-3 flex flex-col gap-2 rounded-2xl bg-bad-soft px-4 py-3" data-testid="check-ask">
+          <p className="text-sm font-semibold text-bad">{t.review.check.ask}</p>
+          <p className="text-sm text-fg/90">{checkMessage(pending.check, t, locale)}</p>
+          <div className="flex flex-wrap gap-2">
+            {!editing && (
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => {
+                  setPending(null);
+                  setOpen(true);
+                  setEditing(true);
+                }}
+                disabled={review.isPending}
+                className={small}
+              >
+                <Pencil className="size-4" aria-hidden /> {t.review.edit}
+              </Button>
+            )}
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={() => decide(pending.action, pending.draft, true)}
+              disabled={review.isPending}
+              className={small}
+              data-testid="check-keep"
+            >
+              {t.review.check.keep}
+            </Button>
+          </div>
+        </div>
+      )}
+
       {editing ? (
         <ReviewForm
           item={item}
           pending={review.isPending}
           onSave={(draft) => decide("corrected", draft)}
-          onCancel={() => setEditing(false)}
+          onCancel={() => {
+            setEditing(false);
+            setPending(null);
+          }}
         />
       ) : (
         <div className="mt-2 flex flex-wrap gap-2">
           {status === "unreviewed" ? (
             <>
-              <Button type="button" variant="secondary" onClick={() => decide("confirmed")} disabled={review.isPending} className={small}>
+              <Button type="button" variant="secondary" onClick={confirmValue} disabled={review.isPending} className={small}>
                 <Check className="size-4" aria-hidden /> {t.review.confirm}
               </Button>
               <Button type="button" variant="ghost" onClick={() => setEditing(true)} disabled={review.isPending} className={small}>
@@ -293,7 +372,7 @@ function ItemRow({
           )}
         </div>
       )}
-      {review.error != null && (
+      {review.error != null && !implausibleCheck(review.error) && (
         <div className="mt-2">
           {stale ? (
             <p role="alert" className="rounded-2xl bg-warn-soft text-warn px-4 py-3 text-sm font-medium">
@@ -326,7 +405,7 @@ export function ItemsList({
   const t = useT();
   const list = useReveal<HTMLUListElement>(page.page_id + page.extracted_at);
   const confirmAll = useConfirmPage(reportId);
-  const [confirmed, setConfirmed] = useState<number | null>(null);
+  const [confirmed, setConfirmed] = useState<{ confirmed: number; needs_look: number } | null>(null);
   const total = page.items.length;
   const checked = page.items.filter((i) => i.review.status !== "unreviewed").length;
   const remaining = total - checked;
@@ -334,7 +413,7 @@ export function ItemsList({
   async function confirmRest() {
     try {
       const res = await confirmAll.mutateAsync(page.page_index);
-      setConfirmed(res.confirmed);
+      setConfirmed(res);
     } catch {
       /* confirmAll.error renders below */
     }
@@ -380,9 +459,14 @@ export function ItemsList({
                 <span className="text-xs text-muted">{t.review.confirmAllHint}</span>
               </div>
             )}
-            {confirmed != null && confirmed > 0 && remaining === 0 && (
+            {confirmed != null && confirmed.confirmed > 0 && remaining === 0 && (
               <p role="status" className="text-xs font-medium text-accent-strong">
-                {t.review.confirmAllDone(confirmed)}
+                {t.review.confirmAllDone(confirmed.confirmed)}
+              </p>
+            )}
+            {confirmed != null && confirmed.needs_look > 0 && remaining > 0 && (
+              <p role="status" className="text-sm font-medium text-bad" data-testid="needs-look">
+                {t.review.confirmAllNeedsLook(confirmed.needs_look)}
               </p>
             )}
             {confirmAll.error != null && <ErrorNote error={confirmAll.error} />}

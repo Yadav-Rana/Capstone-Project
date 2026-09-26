@@ -6,9 +6,16 @@ export class ApiError extends Error {
   constructor(
     public status: number,
     public detail: string,
+    /** a structured detail ({code, message, ...}) when the API sent one */
+    public data: Record<string, unknown> | null = null,
   ) {
     super(detail);
     this.name = "ApiError";
+  }
+
+  /** The machine code of a structured detail, e.g. "implausible". */
+  get code(): string | null {
+    return typeof this.data?.code === "string" ? this.data.code : null;
   }
 }
 
@@ -68,13 +75,18 @@ async function request(path: string, init: RequestInit = {}, retried = false): P
   if (res.status === 401 && !retried) return request(path, init, true);
   if (!res.ok) {
     let detail = res.statusText;
+    let data: Record<string, unknown> | null = null;
     try {
       const body = await res.json();
       if (typeof body?.detail === "string") detail = body.detail;
+      else if (body?.detail && typeof body.detail === "object" && !Array.isArray(body.detail)) {
+        data = body.detail;
+        if (typeof body.detail.message === "string") detail = body.detail.message;
+      }
     } catch {
       /* non-JSON error body */
     }
-    throw new ApiError(res.status, detail);
+    throw new ApiError(res.status, detail, data);
   }
   return res;
 }

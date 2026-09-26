@@ -1,16 +1,20 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { ArrowLeft, Eye, EyeOff, Maximize2, Minimize2 } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { ArrowLeft, Eye, EyeOff, Maximize2, Minimize2, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { CardSkeleton, Skeleton, SkeletonGroup } from "@/components/ui/skeleton";
 import { Page as Layout } from "@/components/page";
 import { useLocale, useT } from "@/i18n/client";
 import { ApiError } from "@/lib/api/client";
-import { eligiblePages, useExtract, useItems, useReport } from "@/lib/api/reports";
-import type { Page, PageItems } from "@/lib/api/types";
+import { eligiblePages, forgetReport, isBusy, useDeleteReport, useExtract, useItems, useReport } from "@/lib/api/reports";
+import type { Page, PageItems, ReportDetail as Report } from "@/lib/api/types";
+import { setFlash } from "@/lib/flash";
 import { formatBytes, formatDate } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import { ErrorNote, useErrorMessage } from "./error-note";
@@ -55,6 +59,85 @@ function PageTabs({
         </button>
       ))}
     </div>
+  );
+}
+
+/** "Delete report" and its confirmation. Deleting is permanent, so it
+ * always asks first, and says what goes with the report. */
+function DeleteReport({ report }: { report: Report }) {
+  const t = useT();
+  const d = t.detail.remove;
+  const router = useRouter();
+  const qc = useQueryClient();
+  const remove = useDeleteReport(report.id);
+  const [asking, setAsking] = useState(false);
+  // once deleted, the report's cache goes when this page does (earlier,
+  // the still-mounted page would refetch it into a 404)
+  const deleted = useRef(false);
+  const id = report.id;
+  useEffect(() => () => {
+    if (deleted.current) forgetReport(qc, id);
+  }, [qc, id]);
+  // the API refuses while a page is being read; say so before it has to
+  const busy = isBusy(report) || (remove.error instanceof ApiError && remove.error.status === 409);
+
+  async function confirm() {
+    try {
+      await remove.mutateAsync();
+      deleted.current = true;
+      setFlash(t.reports.deleted);
+      router.replace("/reports");
+    } catch {
+      /* remove.error renders below */
+    }
+  }
+
+  if (!asking) {
+    return (
+      <Button
+        type="button"
+        variant="ghost"
+        onClick={() => setAsking(true)}
+        className="min-h-11 px-3 text-sm text-bad hover:bg-bad-soft"
+        data-testid="delete-report"
+      >
+        <Trash2 className="size-4" aria-hidden /> {d.open}
+      </Button>
+    );
+  }
+  return (
+    <Card className="p-5 border-bad/30 flex flex-col gap-3" role="alertdialog" aria-labelledby="delete-title" data-testid="delete-confirm">
+      <h2 id="delete-title" className="text-lg font-bold">
+        {d.title}
+      </h2>
+      <p className="text-sm text-fg/90">{busy ? d.busy : d.body}</p>
+      {remove.error != null && !busy && <ErrorNote error={remove.error} />}
+      <div className="flex flex-wrap gap-2">
+        {!busy && (
+          <Button
+            type="button"
+            onClick={confirm}
+            disabled={remove.isPending}
+            className="min-h-11 px-4 text-sm bg-bad text-white hover:bg-bad/90"
+            data-testid="delete-confirm-button"
+          >
+            <Trash2 className="size-4" aria-hidden /> {remove.isPending ? d.working : d.confirm}
+          </Button>
+        )}
+        <Button
+          type="button"
+          variant="ghost"
+          onClick={() => {
+            setAsking(false);
+            remove.reset();
+          }}
+          disabled={remove.isPending}
+          className="min-h-11 px-4 text-sm"
+        >
+          {d.cancel}
+        </Button>
+      </div>
+    </Card>
   );
 }
 
@@ -243,6 +326,10 @@ export function ReportDetail({ id }: { id: string }) {
 
       {/* once anything was read, show what the accumulated record implies */}
       {r.status === "done" && pages.some((p) => p.status === "extracted") && <PrecautionsSection />}
+
+      <div className="border-t border-border pt-4">
+        <DeleteReport report={r} />
+      </div>
     </Layout>
   );
 }

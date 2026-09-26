@@ -56,6 +56,17 @@ export interface ExtractQueued {
 export type ReviewStatus = "unreviewed" | "confirmed" | "corrected" | "rejected";
 export type ReviewAction = "confirmed" | "corrected" | "rejected" | "reset";
 
+/** A value that cannot be real as it reads (backend app/plausibility.py).
+ * "impossible" carries the possible span in the test's usual unit (null for
+ * a blood-pressure pair that cannot be real as a pair); "range_reversed"
+ * means the printed range reads low above high. */
+export interface Check {
+  problem: "impossible" | "range_reversed";
+  low: number | null;
+  high: number | null;
+  unit: string | null;
+}
+
 /** The user's verdict on one value + its EFFECTIVE fields (corrected ones
  * after a correction, the extracted ones otherwise). */
 export interface Review {
@@ -66,6 +77,8 @@ export interface Review {
   ref_low: string | null;
   ref_high: string | null;
   reviewed_at: string | null;
+  check: Check | null; // on the effective fields
+  kept_unusual: boolean; // kept as printed past the check
 }
 
 export interface ReviewIn {
@@ -75,6 +88,19 @@ export interface ReviewIn {
   unit?: string;
   ref_low?: string;
   ref_high?: string;
+  keep_unusual?: boolean; // required to confirm/correct into a flagged value
+}
+
+export interface ConfirmPageResult {
+  confirmed: number;
+  needs_look: number; // flagged values left for the user to look at one by one
+}
+
+/** 422 detail when a value cannot be real (review or vitals). */
+export interface ImplausibleDetail {
+  code: "implausible";
+  message: string;
+  check: Check;
 }
 
 export interface Item {
@@ -167,6 +193,7 @@ export interface VoiceCandidate {
   value2: number | null;
   unit: string;
   matched: string;
+  check: Check | null; // cannot be real - saving it would be refused
 }
 
 export interface VoiceParse {
@@ -214,6 +241,7 @@ export interface Trends {
   unmapped: Array<{ name: string; count: number }>;
   unchecked: number;
   skipped_units: number;
+  skipped_unusual: number; // kept as printed, but cannot be real
   mapping_version: string;
 }
 

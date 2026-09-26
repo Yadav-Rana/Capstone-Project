@@ -14,11 +14,13 @@ export function Badge({
   tone = "neutral",
   className,
   children,
+  ...rest
 }: {
   tone?: Tone;
   className?: string;
   children: React.ReactNode;
-}) {
+} & React.HTMLAttributes<HTMLSpanElement>) {
+  // rest carries data-testid and aria-* through (see components/page.tsx)
   return (
     <span
       className={cn(
@@ -26,6 +28,7 @@ export function Badge({
         tones[tone],
         className,
       )}
+      {...rest}
     >
       {children}
     </span>
