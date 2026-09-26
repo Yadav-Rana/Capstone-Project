@@ -1610,3 +1610,41 @@ run; the first attempt also caught Page dropping data-testid, now forwarded). Do
 (daemon pipe gone twice mid-session); the image was rebuilt and RapidOCR
 verified inside it, but the container is not the running backend - the
 dev `python -m app` on 8000 is, with real engines.
+
+## 2026-09-26 - Impossible values and report deletion (PLAN §7c)
+
+Owner call: B-E of the remaining list (docs, deploy, evaluation, thesis)
+stay with the owner; A (product) continues, starting with report deletion
+and flags for impossible values, done properly with tests.
+
+Impossible values (`app/plausibility.py`, `plausibility-v1`): a possible
+span for all 54 catalogue tests, far wider than any reference range -
+misreads and unit slips, never real extremes - checked on the value
+converted from its printed unit (140 g/L passes, 140 g/dL does not), plus
+backwards printed ranges and BP pairs that cannot be real. Items carry
+`review.check`; confirm/correct into a flagged value is 422 `implausible`
+unless `keep_unusual` (stored as `item_reviews.kept_unusual`, migration
+4d1c7a2e9b10, applied to dev); confirm-page skips flagged values
+(`needs_look`); kept impossible values stay out of trends
+(`skipped_unusual`), predictions and the explanation's high/low; POST
+/vitals refuses impossible readings, voice candidates are flagged.
+Found on the way: "BP 300/20 and sugar 110" logged sugar 300 - the voice
+parser handed a lone number next to "BP" to the next keyword along. Fixed;
+a BP pair said after "BP" is always a BP candidate now (flagged if it
+cannot be real). Two old parser cases that expected such pairs to vanish
+silently were updated to the new behaviour.
+
+Report deletion: `DELETE /reports/{id}` - one cascading statement, files
+removed only when no other report shares the content-addressed bytes, 409
+while a page is being read or the report ingested (stranded work does not
+block). Two statements to Neon (was ~8, 3.1 s -> 1.6 s). UI: Delete report
+at the foot of the report page, confirmation, one-time notice on the list.
+The browser test caught CORS refusing DELETE (shown as "offline") - fixed.
+
+Tests: plausibility_cases (pure) ALL OK; delete_plausibility_api (new, real
+server + dev DB) ALL OK; e2e_api 103/103; review, trends, prediction,
+consent ALL OK; glossary_api ALL OK after its '7,3 per cumm' WBC case was
+given a plausible unit (the old premise is now refused, as intended);
+prediction_cases ALL OK; browser E2E: app + predictions specs 4/4, new
+checks spec 2/2 (mobile + desktop). Not done: the prod migration (blocked
+for owner approval); risk_assessments audit rows are kept on delete.
