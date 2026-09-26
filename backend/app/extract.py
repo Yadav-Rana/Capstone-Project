@@ -275,8 +275,9 @@ async def extract_report(report_id, engine: Engine | None = None) -> None:
         # be withdrawn between queueing and running, and auto-extract has
         # no endpoint at all. Without it the pages simply stay pending.
         report = await session.get(Report, report_id)
-        if report is None or not await consent.has_consent(session,
-                                                            report.user_id):
+        if report is None or report.is_deleted:
+            return   # deleted after queueing: nothing more is sent
+        if not await consent.has_consent(session, report.user_id):
             log.info("report %s: %d scanned page(s) left pending - no "
                      "consent to send", report_id, len(pages))
             return
@@ -288,8 +289,8 @@ async def extract_report(report_id, engine: Engine | None = None) -> None:
                             report_id, e)
                 return  # remaining pages stay pending for the next run
             except (StaleDataError, IntegrityError):
-                # DELETE /reports refuses a report with a page mid-read,
-                # but one can go between queueing and this task starting
-                log.warning("report %s was deleted while queued; stopping",
-                         report_id)
+                # the rows went away under the task (reports are only
+                # soft-deleted by the API, so this is a manual cleanup)
+                log.warning("report %s rows vanished mid-read; stopping",
+                            report_id)
                 return

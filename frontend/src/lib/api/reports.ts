@@ -160,7 +160,7 @@ export function useConfirmPage(reportId: string) {
   });
 }
 
-/** Delete a report and everything read from it. Every view that could
+/** Delete a report (soft: the API hides it everywhere). Every view that could
  * still show it - the list, trends, precautions, the doctor summary - is
  * updated or refetched. The report's own cached queries are NOT dropped
  * here: its page is still mounted and would refetch into a 404; call

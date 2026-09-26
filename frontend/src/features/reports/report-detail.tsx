@@ -62,8 +62,8 @@ function PageTabs({
   );
 }
 
-/** "Delete report" and its confirmation. Deleting is permanent, so it
- * always asks first, and says what goes with the report. */
+/** "Delete report" and its confirmation. The server only hides it (soft
+ * delete), but the app offers no way back, so it always asks first. */
 function DeleteReport({ report }: { report: Report }) {
   const t = useT();
   const d = t.detail.remove;

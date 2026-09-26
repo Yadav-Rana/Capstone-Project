@@ -174,7 +174,7 @@ async def gather_inputs(session: AsyncSession, user_id: str) -> PredictionInputs
         select(Extraction)
         .join(Page, Extraction.page_id == Page.id)
         .join(Report, Page.report_id == Report.id)
-        .where(Report.user_id == user_id, Extraction.is_valid.is_(True))
+        .where(Report.user_id == user_id, Report.is_deleted.is_(False), Extraction.is_valid.is_(True))
         .order_by(Extraction.page_id, Extraction.created_at.desc())
         .distinct(Extraction.page_id)
         .options(selectinload(Extraction.items),

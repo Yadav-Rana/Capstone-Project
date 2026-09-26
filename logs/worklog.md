@@ -1648,3 +1648,23 @@ given a plausible unit (the old premise is now refused, as intended);
 prediction_cases ALL OK; browser E2E: app + predictions specs 4/4, new
 checks spec 2/2 (mobile + desktop). Not done: the prod migration (blocked
 for owner approval); risk_assessments audit rows are kept on delete.
+
+## 2026-09-26 - Report deletion is a soft delete (owner decision)
+
+Owner: "delete should be soft delete only - a column is_deleted turned
+true". `reports.is_deleted` (migration 7b3e5f1c2a84); DELETE /reports/{id}
+now only sets it (one UPDATE ... RETURNING, 409 rule unchanged, 1.1 s) and
+erases nothing - rows and files stay. Every read filters it out: the owner
+filter on every report query in api/reports.py, trends, prediction inputs,
+the recovery sweep and the extraction worker (a report deleted after
+queueing sends nothing). unique(user_id, sha256) became a partial unique
+index over live reports, so the same file uploads again as a new report.
+The confirmation no longer says "removed for good": it leaves your reports,
+trends, precautions and summary, and cannot be brought back from the app
+(en/hi/pa). Migration 4d1c7a2e9b10 applied to prod on the owner's go-ahead.
+
+Tests: delete_plausibility_api rewritten for soft delete (404 everywhere
+after delete, rows/files kept, re-upload makes a new report beside the
+deleted one, a third upload finds the live copy) ALL OK; e2e_api 103/103;
+review, trends, prediction, glossary, consent ALL OK; browser checks spec
+2/2 (mobile + desktop).

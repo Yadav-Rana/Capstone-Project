@@ -76,7 +76,7 @@ async def build_trends(session: AsyncSession, user_id: str) -> Trends:
         select(Extraction)
         .join(Page, Extraction.page_id == Page.id)
         .join(Report, Page.report_id == Report.id)
-        .where(Report.user_id == user_id, Extraction.is_valid.is_(True))
+        .where(Report.user_id == user_id, Report.is_deleted.is_(False), Extraction.is_valid.is_(True))
         .order_by(Extraction.page_id, Extraction.created_at.desc())
         .distinct(Extraction.page_id)   # newest valid read per page
         # page + report ride along in the same SELECT (two fewer ~260 ms

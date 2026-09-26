@@ -77,6 +77,7 @@ async def requeue_stale_reports(session, report_id=None) -> int:
     # 'uploaded' that old means the ingestion task never got to its first
     # commit (DB hiccup right after the upload response) - same remedy
     stmt = select(Report).where(Report.status.in_(("uploaded", "processing")),
+                                Report.is_deleted.is_(False),
                                 Report.updated_at < _cutoff())
     if report_id is not None:
         stmt = stmt.where(Report.id == report_id)

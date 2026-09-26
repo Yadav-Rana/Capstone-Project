@@ -67,8 +67,8 @@ export const en = {
     remove: {
       open: "Delete report",
       title: "Delete this report?",
-      body: "The page images, the values read from it and your checks are removed for good. Your trends, precautions and doctor summary are worked out again without it.",
-      confirm: "Delete for good",
+      body: "It disappears from your reports, and your trends, precautions and doctor summary are worked out again without it. You cannot bring it back from the app.",
+      confirm: "Delete",
       cancel: "Keep it",
       working: "Deleting…",
       busy: "This report is still being read. You can delete it once that finishes.",

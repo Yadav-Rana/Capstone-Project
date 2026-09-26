@@ -5,18 +5,14 @@ Neon Auth bearer token (app/auth.py) and every query filters on it, so a
 foreign report id is a 404, never a leak.
 """
 
-import asyncio
 import hashlib
-import logging
-import shutil
 import uuid
 from datetime import timedelta
-from pathlib import Path
 
 from fastapi import (APIRouter, BackgroundTasks, Depends, HTTPException,
                      Query, Response, UploadFile)
 from fastapi.responses import FileResponse
-from sqlalchemy import delete, func, select
+from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -34,11 +30,8 @@ from ..schemas import (CheckOut, ConfirmPageOut, ExplanationOut,
                        ExplanationResultOut, ExtractQueued, ItemOut, Locale,
                        PageItemsOut, ReportDetail, ReportOut, ReviewIn,
                        ReviewOut)
-from ..storage import (MIME_SUFFIX, page_dir, page_image_path, save_upload,
-                       upload_path)
+from ..storage import MIME_SUFFIX, page_image_path, save_upload, upload_path
 from .glossary import entry_out
-
-log = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/reports", tags=["reports"])
 
@@ -72,7 +65,7 @@ async def upload_report(
 
     # cache-by-hash: same user + same bytes = the existing report, no rework
     existing = await session.scalar(
-        select(Report).where(Report.user_id == user_id,
+        select(Report).where(Report.user_id == user_id, Report.is_deleted.is_(False),
                              Report.sha256 == sha256)
         .options(selectinload(Report.pages)))
     if existing is not None:
@@ -126,7 +119,7 @@ async def list_reports(
     user_id: str = Depends(current_user_id),
 ) -> list[Report]:
     result = await session.scalars(
-        select(Report).where(Report.user_id == user_id)
+        select(Report).where(Report.user_id == user_id, Report.is_deleted.is_(False))
         .order_by(Report.created_at.desc()))
     return list(result)
 
@@ -139,7 +132,7 @@ async def get_report(
 ) -> Report:
     report = await session.scalar(
         select(Report)
-        .where(Report.id == report_id, Report.user_id == user_id)
+        .where(Report.id == report_id, Report.user_id == user_id, Report.is_deleted.is_(False))
         .options(selectinload(Report.pages)))
     if report is None:
         raise HTTPException(404, "report not found")
@@ -153,83 +146,39 @@ async def delete_report(
     session: AsyncSession = Depends(get_session),
     user_id: str = Depends(current_user_id),
 ) -> Response:
-    """Delete a report and everything read from it: pages, every
-    extraction, the values and the user's checks on them (FK cascade), and
-    the files - the page images, the raw model text, the upload and the
-    masked copies sent to the AI service, each unless another report still
-    uses the same bytes (storage is content-addressed). Trends, precaution
-    cards and the doctor summary are computed at read time, so the next
-    read no longer sees it.
+    """Soft delete: the report is marked `is_deleted` and disappears from
+    every read - the list, the report and its pages, values and images,
+    trends, precaution cards and the doctor summary (all computed at read
+    time from live reports only). Nothing is erased: the rows, the checks
+    and the files all stay, and the same file can be uploaded again as a
+    new report. A second delete is a 404, like any report not found.
 
     Refused (409) while the report is being worked on - ingestion or a page
-    being read - because that work would write into a report that no longer
-    exists; work stranded by a crash (older than the recovery threshold)
-    does not block."""
-    # Two statements (Neon is ~260 ms away per round trip). The first
-    # takes a row lock, so two deletes of one report queue up - the second
-    # then finds nothing (404) instead of racing over the files - and
-    # reads what the checks and the file cleanup need alongside it.
+    being read - so no read finishes on a report the user already removed;
+    work stranded by a crash (older than the recovery threshold) does not
+    block."""
     fresh = func.now() - timedelta(seconds=get_settings().stale_after_s)
-    row = (await session.execute(
-        select(Report.sha256, Report.mime_type,
-               Report.status.in_(("uploaded", "processing"))
-               & (Report.updated_at >= fresh),
-               select(func.count()).select_from(Page)
-               .where(Page.report_id == Report.id,
-                      Page.status == "extracting", Page.updated_at >= fresh)
-               .scalar_subquery(),
-               select(func.array_agg(Page.image_sha256))
-               .where(Page.report_id == Report.id,
-                      Page.image_sha256.is_not(None))
-               .scalar_subquery())
-        .where(Report.id == report_id, Report.user_id == user_id)
-        .with_for_update(of=Report))).first()
-    if row is None:
-        raise HTTPException(404, "report not found")
-    sha256, mime_type, ingesting, working, page_hashes = row
-    if working or ingesting:
+    # one round trip: mark it deleted unless it is live work, and say which
+    busy = (select(func.count()).select_from(Page)
+            .where(Page.report_id == Report.id, Page.status == "extracting",
+                   Page.updated_at >= fresh)
+            .scalar_subquery() > 0) | (
+        Report.status.in_(("uploaded", "processing"))
+        & (Report.updated_at >= fresh))
+    owned = (Report.id == report_id, Report.user_id == user_id,
+             Report.is_deleted.is_(False))
+    marked = await session.scalar(
+        update(Report).where(*owned, ~busy)
+        .values(is_deleted=True).returning(Report.id))
+    if marked is None:
+        exists = await session.scalar(select(Report.id).where(*owned))
+        await session.rollback()
+        if exists is None:
+            raise HTTPException(404, "report not found")
         raise HTTPException(409, "this report is still being read - delete "
                                  "it once that finishes")
-
-    hashes = set(page_hashes or ())
-    # The delete runs as a CTE of the second statement. The database
-    # cascades pages -> extractions -> items -> reviews (ON DELETE
-    # CASCADE) instead of the ORM loading every row; the rest of the
-    # statement sees the table as it was before the delete, hence the
-    # "another report" filters. Content-addressed files stay while any
-    # other row (any user) points at the same bytes.
-    gone = (delete(Report).where(Report.id == report_id)
-            .returning(Report.id).cte("gone"))
-    _, upload_shared, sent_shared = (await session.execute(select(
-        select(func.count()).select_from(gone).scalar_subquery(),
-        select(func.count()).select_from(Report)
-        .where(Report.sha256 == sha256, Report.id != report_id)
-        .scalar_subquery(),
-        select(func.array_agg(Page.image_sha256))
-        .where(Page.image_sha256.in_(hashes), Page.report_id != report_id)
-        .scalar_subquery()))).one()
     await session.commit()
-
-    # files go only after the rows are gone for good: a failed commit
-    # leaves everything as it was, a failed unlink only leaves an orphan
-    upload = upload_path(sha256, MIME_SUFFIX.get(mime_type, ""))
-    paths = [] if upload_shared else [upload]
-    for h in hashes - set(sent_shared or ()):
-        sent = redact.sent_path(h)
-        paths += [sent, sent.with_suffix(".json")]
-    await asyncio.to_thread(_remove_files, page_dir(str(report_id)), paths)
     return Response(status_code=204)
-
-
-def _remove_files(pages: Path, paths: list[Path]) -> None:
-    if pages.exists():
-        shutil.rmtree(pages, onerror=lambda *a: log.error(
-            "could not remove %s", a[1]))
-    for path in paths:
-        try:
-            path.unlink(missing_ok=True)
-        except OSError:
-            log.exception("could not remove %s", path)
 
 
 @router.post("/{report_id}/extract", response_model=ExtractQueued,
@@ -247,7 +196,7 @@ async def queue_extraction(
     extraction at the current parser version (zero model cost)."""
     report = await session.scalar(
         select(Report).where(Report.id == report_id,
-                             Report.user_id == user_id))
+                             Report.user_id == user_id, Report.is_deleted.is_(False)))
     if report is None:
         raise HTTPException(404, "report not found")
     if report.status in ("uploaded", "processing"):
@@ -295,7 +244,7 @@ async def get_page_image(
     page = await session.scalar(
         select(Page)
         .join(Report, Page.report_id == Report.id)
-        .where(Report.id == report_id, Report.user_id == user_id,
+        .where(Report.id == report_id, Report.user_id == user_id, Report.is_deleted.is_(False),
                Page.page_index == page_index))
     if page is None or page.width is None:
         raise HTTPException(404, "page image not found")
@@ -322,7 +271,7 @@ async def get_report_items(
     each item's review verdict and effective (possibly corrected) fields."""
     report = await session.scalar(
         select(Report).where(Report.id == report_id,
-                             Report.user_id == user_id))
+                             Report.user_id == user_id, Report.is_deleted.is_(False)))
     if report is None:
         raise HTTPException(404, "report not found")
     extractions = list(await session.scalars(
@@ -386,7 +335,7 @@ async def review_item(
         .join(Extraction, ExtractedItem.extraction_id == Extraction.id)
         .join(Page, Extraction.page_id == Page.id)
         .join(Report, Page.report_id == Report.id)
-        .where(Report.id == report_id, Report.user_id == user_id,
+        .where(Report.id == report_id, Report.user_id == user_id, Report.is_deleted.is_(False),
                ExtractedItem.id == item_id))).first()
     if found is None:
         raise HTTPException(404, "value not found")
@@ -441,7 +390,7 @@ async def confirm_page(
     page = await session.scalar(
         select(Page)
         .join(Report, Page.report_id == Report.id)
-        .where(Report.id == report_id, Report.user_id == user_id,
+        .where(Report.id == report_id, Report.user_id == user_id, Report.is_deleted.is_(False),
                Page.page_index == page_index))
     if page is None:
         raise HTTPException(404, "page not found")
@@ -488,7 +437,7 @@ async def explain_item(
         .join(Extraction, ExtractedItem.extraction_id == Extraction.id)
         .join(Page, Extraction.page_id == Page.id)
         .join(Report, Page.report_id == Report.id)
-        .where(Report.id == report_id, Report.user_id == user_id,
+        .where(Report.id == report_id, Report.user_id == user_id, Report.is_deleted.is_(False),
                ExtractedItem.id == item_id))).first()
     if found is None:
         raise HTTPException(404, "value not found")

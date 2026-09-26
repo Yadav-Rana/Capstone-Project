@@ -142,16 +142,17 @@ deterministic via the naming convention in `app/models/base.py`).
   pages wait `pending` for the extraction step.
 - `GET /reports` / `GET /reports/{id}` — list and detail (with per-page
   status) for polling.
-- `DELETE /reports/{id}` — `204`: the report and everything read from it
-  go - pages, every extraction, the values and the user's checks (one
-  statement; the database cascades), then the files: page images and raw
-  model text, the upload and the masked copies sent out, each unless
-  another report (any user) still shares the same bytes. Trends,
-  precautions and the doctor summary are computed at read time, so they
-  drop it on the next read. `409` while a page is being read or the report
-  ingested (that work would write into a deleted report); work stranded by
-  a crash, older than `STALE_AFTER_S`, does not block. The precaution audit
-  rows (`risk_assessments`) are kept: they record what was shown and when.
+- `DELETE /reports/{id}` — `204`, a **soft delete**: `reports.is_deleted`
+  is set and nothing else changes - every row (pages, extractions, values,
+  checks) and every file stays. Every read filters deleted reports out, so
+  from then on the report, its values, page images (the sent copy too),
+  reviews, explanations and `/extract` are `404`, and trends, precautions
+  and the doctor summary (computed at read time) no longer count it. The
+  one-report-per-user-and-file rule covers live reports only (partial
+  unique index), so the same file can be uploaded again as a new report.
+  `409` while a page is being read or the report ingested; work stranded by
+  a crash, older than `STALE_AFTER_S`, does not block. A second delete is
+  `404`. There is no restore endpoint.
 - `POST /reports/{id}/extract` — queue extraction over every eligible page:
   scanned pages (`pending`/`failed`) go to the VLM engine; digital pages
   are re-parsed only if they lack a valid `pdftext` row at the current

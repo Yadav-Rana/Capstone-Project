@@ -33,12 +33,6 @@ def save_upload(sha256: str, suffix: str, data: bytes) -> Path:
     return path
 
 
-def page_dir(report_id: str) -> Path:
-    """Everything rendered or read from one report's pages (not created
-    here: the delete path must not recreate what it removes)."""
-    return get_settings().data_dir / "pages" / str(report_id)
-
-
 def page_image_path(report_id: str, page_index: int) -> Path:
     path = get_settings().data_dir / "pages" / str(report_id) / f"{page_index}.png"
     path.parent.mkdir(parents=True, exist_ok=True)

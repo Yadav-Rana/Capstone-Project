@@ -51,13 +51,19 @@ class Report(TimestampMixin, Base):
         String(16), server_default=sql("'uploaded'"))
     page_count: Mapped[int | None] = mapped_column(Integer)
     error: Mapped[str | None] = mapped_column(Text)
+    # soft delete: DELETE /reports/{id} only sets this; every read filters
+    # it out, and every row and file stays
+    is_deleted: Mapped[bool] = mapped_column(
+        Boolean, server_default=sql("false"), nullable=False)
 
     pages: Mapped[list["Page"]] = relationship(
         back_populates="report", cascade="all, delete-orphan")
 
     __table_args__ = (
-        # same user re-uploading the same bytes = the same report row
-        UniqueConstraint("user_id", "sha256"),
+        # same user re-uploading the same bytes = the same LIVE report row;
+        # a deleted report does not block uploading the file again
+        Index("uq_reports_user_id_sha256_live", "user_id", "sha256",
+              unique=True, postgresql_where=sql("not is_deleted")),
         CheckConstraint(
             "status in ('uploaded','processing','done','failed')",
             name="status"),
