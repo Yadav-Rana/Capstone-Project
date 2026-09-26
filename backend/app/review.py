@@ -29,6 +29,7 @@ class ReviewedValue:
     ref_low: str | None
     ref_high: str | None
     reviewed_at: datetime | None
+    kept_unusual: bool = False   # kept as printed past the plausibility warning
 
 
 async def latest_reviews(session: AsyncSession,
@@ -50,7 +51,7 @@ def effective(item: ExtractedItem, review: ItemReview | None) -> ReviewedValue:
     src = review if review.action == "corrected" else item
     return ReviewedValue(review.action, item.kind, src.name or item.name,
                          src.value, src.unit, src.ref_low, src.ref_high,
-                         review.created_at)
+                         review.created_at, bool(review.kept_unusual))
 
 
 async def current_extraction_id(session: AsyncSession,

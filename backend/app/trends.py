@@ -19,7 +19,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import joinedload, selectinload
 
-from . import loinc
+from . import loinc, plausibility
 from .models import Extraction, Page, Report
 from .predictions.values import parse_number, parse_report_date
 from .review import TRUSTED, effective, latest_reviews
@@ -53,6 +53,7 @@ class Trends:
     unmapped: list[tuple[str, int]]
     unchecked: int
     skipped_units: int
+    skipped_unusual: int = 0
 
 
 def range_flag(value: float, lo: float | None, hi: float | None) -> str:
@@ -87,7 +88,7 @@ async def build_trends(session: AsyncSession, user_id: str) -> Trends:
 
     points: dict[str, list[Point]] = defaultdict(list)
     unmapped: Counter[str] = Counter()
-    unchecked = skipped = 0
+    unchecked = skipped = unusual = 0
     for e in extractions:
         report = e.page.report
         raw_date = ((e.payload or {}).get("page") or {}).get("report_date")
@@ -104,6 +105,12 @@ async def build_trends(session: AsyncSession, user_id: str) -> Trends:
             if code is None:
                 unmapped[v.name.strip()] += 1
                 continue
+            check = plausibility.check_value(v)
+            if check is not None and check.problem == "impossible":
+                # kept as printed by the user, but it cannot be real: one
+                # misread point would wreck the scale of the whole chart
+                unusual += 1
+                continue
             value = _convert(code, v.value, v.unit)
             if value is None:
                 # a number in a unit we cannot place on this test's scale
@@ -112,6 +119,8 @@ async def build_trends(session: AsyncSession, user_id: str) -> Trends:
                 continue
             lo = _convert(code, v.ref_low, v.unit)
             hi = _convert(code, v.ref_high, v.unit)
+            if check is not None:   # range_reversed: no usable range
+                lo = hi = None
             points[code].append(Point(at=at, value=round(value, 4),
                                       ref_low=lo, ref_high=hi,
                                       report_id=report.id,
@@ -126,4 +135,5 @@ async def build_trends(session: AsyncSession, user_id: str) -> Trends:
     series.sort(key=lambda s: (CATEGORY_ORDER.index(s.category), s.name))
     return Trends(series=series,
                   unmapped=sorted(unmapped.items(), key=lambda kv: (-kv[1], kv[0])),
-                  unchecked=unchecked, skipped_units=skipped)
+                  unchecked=unchecked, skipped_units=skipped,
+                  skipped_unusual=unusual)

@@ -13,7 +13,7 @@ alone, so an unverified misread can never be "explained".
 
 from dataclasses import dataclass
 
-from . import glossary, loinc
+from . import glossary, loinc, plausibility
 from .predictions.values import parse_number
 from .review import TRUSTED, ReviewedValue
 from .trends import range_flag
@@ -40,7 +40,12 @@ def explain(value: ReviewedValue, locale: str) -> Explanation | None:
     if value.status not in TRUSTED:
         return Explanation(code=code, checked=False, entry=entry, flag=None, meaning=None)
     number = parse_number(value.value)
-    if number is None:
+    check = plausibility.check_value(value)
+    if number is None or (check and check.problem == "impossible"):
+        # a value that cannot be real is never interpreted, even when the
+        # user kept it as printed
+        flag = "none"
+    elif check is not None:   # range_reversed: nothing to compare against
         flag = "none"
     else:
         flag = range_flag(number, parse_number(value.ref_low), parse_number(value.ref_high))

@@ -134,6 +134,11 @@ def _add_item(inputs: PredictionInputs, item: ReviewedValue,
     series = classify_item(item.name, item.kind)
     if series is None:
         return
+    # imported here: app.plausibility reads this module's parsers
+    from ..plausibility import check_value
+    check = check_value(item)
+    if check is not None and check.problem == "impossible":
+        return   # kept as printed, but never a basis for a precaution
     if series == "bp":
         pair = parse_bp_value(item.value)
         if pair:
@@ -145,6 +150,8 @@ def _add_item(inputs: PredictionInputs, item: ReviewedValue,
         return
     ref_low = parse_number(item.ref_low)
     ref_high = parse_number(item.ref_high)
+    if check is not None:   # range_reversed: the printed range is unusable
+        ref_low = ref_high = None
     if series in ("glucose_fasting", "total_chol"):
         per_mmol = (GLUCOSE_MGDL_PER_MMOL if series == "glucose_fasting"
                     else CHOL_MGDL_PER_MMOL)
@@ -185,7 +192,11 @@ async def gather_inputs(session: AsyncSession, user_id: str) -> PredictionInputs
     vitals = await session.scalars(
         select(VitalLog).where(VitalLog.user_id == user_id)
         .order_by(VitalLog.measured_at))
+    from ..plausibility import check_vital
     for v in vitals:
+        # POST /vitals refuses these; rows from before that rule are skipped
+        if check_vital(v.kind, v.value, v.value2, v.unit) is not None:
+            continue
         if v.kind == "bp":
             inputs.bp.append(SeriesPoint(at=v.measured_at, value=v.value,
                                          value2=v.value2, source="vital"))

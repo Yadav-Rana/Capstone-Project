@@ -27,4 +27,5 @@ async def get_trends(
             for s in t.series],
         unmapped=[UnmappedOut(name=n, count=c) for n, c in t.unmapped],
         unchecked=t.unchecked, skipped_units=t.skipped_units,
+        skipped_unusual=t.skipped_unusual,
         mapping_version=loinc.VERSION)

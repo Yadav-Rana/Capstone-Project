@@ -5,29 +5,40 @@ Neon Auth bearer token (app/auth.py) and every query filters on it, so a
 foreign report id is a 404, never a leak.
 """
 
+import asyncio
 import hashlib
+import logging
+import shutil
 import uuid
+from datetime import timedelta
+from pathlib import Path
 
 from fastapi import (APIRouter, BackgroundTasks, Depends, HTTPException,
                      Query, Response, UploadFile)
 from fastapi.responses import FileResponse
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from .. import consent, explain, glossary, loinc, recovery, redact
+from .. import (consent, explain, glossary, loinc, plausibility, recovery,
+               redact)
 from ..auth import current_user_id
+from ..config import get_settings
 from ..db import get_read_session, get_session
 from ..extract import (digital_pages_needing_parse, extract_report,
                        scanned_pages_eligible)
 from ..ingest import ingest_report
 from ..models import ExtractedItem, Extraction, ItemReview, Page, Report
 from ..review import FIELDS, current_extraction_id, effective, latest_reviews
-from ..schemas import (ConfirmPageOut, ExplanationOut, ExplanationResultOut,
-                       ExtractQueued, ItemOut, Locale, PageItemsOut,
-                       ReportDetail, ReportOut, ReviewIn, ReviewOut)
-from ..storage import MIME_SUFFIX, page_image_path, save_upload, upload_path
+from ..schemas import (CheckOut, ConfirmPageOut, ExplanationOut,
+                       ExplanationResultOut, ExtractQueued, ItemOut, Locale,
+                       PageItemsOut, ReportDetail, ReportOut, ReviewIn,
+                       ReviewOut)
+from ..storage import (MIME_SUFFIX, page_dir, page_image_path, save_upload,
+                       upload_path)
 from .glossary import entry_out
+
+log = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/reports", tags=["reports"])
 
@@ -134,6 +145,91 @@ async def get_report(
         raise HTTPException(404, "report not found")
     report.pages.sort(key=lambda p: p.page_index)
     return report
+
+
+@router.delete("/{report_id}", status_code=204, response_class=Response)
+async def delete_report(
+    report_id: uuid.UUID,
+    session: AsyncSession = Depends(get_session),
+    user_id: str = Depends(current_user_id),
+) -> Response:
+    """Delete a report and everything read from it: pages, every
+    extraction, the values and the user's checks on them (FK cascade), and
+    the files - the page images, the raw model text, the upload and the
+    masked copies sent to the AI service, each unless another report still
+    uses the same bytes (storage is content-addressed). Trends, precaution
+    cards and the doctor summary are computed at read time, so the next
+    read no longer sees it.
+
+    Refused (409) while the report is being worked on - ingestion or a page
+    being read - because that work would write into a report that no longer
+    exists; work stranded by a crash (older than the recovery threshold)
+    does not block."""
+    # Two statements (Neon is ~260 ms away per round trip). The first
+    # takes a row lock, so two deletes of one report queue up - the second
+    # then finds nothing (404) instead of racing over the files - and
+    # reads what the checks and the file cleanup need alongside it.
+    fresh = func.now() - timedelta(seconds=get_settings().stale_after_s)
+    row = (await session.execute(
+        select(Report.sha256, Report.mime_type,
+               Report.status.in_(("uploaded", "processing"))
+               & (Report.updated_at >= fresh),
+               select(func.count()).select_from(Page)
+               .where(Page.report_id == Report.id,
+                      Page.status == "extracting", Page.updated_at >= fresh)
+               .scalar_subquery(),
+               select(func.array_agg(Page.image_sha256))
+               .where(Page.report_id == Report.id,
+                      Page.image_sha256.is_not(None))
+               .scalar_subquery())
+        .where(Report.id == report_id, Report.user_id == user_id)
+        .with_for_update(of=Report))).first()
+    if row is None:
+        raise HTTPException(404, "report not found")
+    sha256, mime_type, ingesting, working, page_hashes = row
+    if working or ingesting:
+        raise HTTPException(409, "this report is still being read - delete "
+                                 "it once that finishes")
+
+    hashes = set(page_hashes or ())
+    # The delete runs as a CTE of the second statement. The database
+    # cascades pages -> extractions -> items -> reviews (ON DELETE
+    # CASCADE) instead of the ORM loading every row; the rest of the
+    # statement sees the table as it was before the delete, hence the
+    # "another report" filters. Content-addressed files stay while any
+    # other row (any user) points at the same bytes.
+    gone = (delete(Report).where(Report.id == report_id)
+            .returning(Report.id).cte("gone"))
+    _, upload_shared, sent_shared = (await session.execute(select(
+        select(func.count()).select_from(gone).scalar_subquery(),
+        select(func.count()).select_from(Report)
+        .where(Report.sha256 == sha256, Report.id != report_id)
+        .scalar_subquery(),
+        select(func.array_agg(Page.image_sha256))
+        .where(Page.image_sha256.in_(hashes), Page.report_id != report_id)
+        .scalar_subquery()))).one()
+    await session.commit()
+
+    # files go only after the rows are gone for good: a failed commit
+    # leaves everything as it was, a failed unlink only leaves an orphan
+    upload = upload_path(sha256, MIME_SUFFIX.get(mime_type, ""))
+    paths = [] if upload_shared else [upload]
+    for h in hashes - set(sent_shared or ()):
+        sent = redact.sent_path(h)
+        paths += [sent, sent.with_suffix(".json")]
+    await asyncio.to_thread(_remove_files, page_dir(str(report_id)), paths)
+    return Response(status_code=204)
+
+
+def _remove_files(pages: Path, paths: list[Path]) -> None:
+    if pages.exists():
+        shutil.rmtree(pages, onerror=lambda *a: log.error(
+            "could not remove %s", a[1]))
+    for path in paths:
+        try:
+            path.unlink(missing_ok=True)
+        except OSError:
+            log.exception("could not remove %s", path)
 
 
 @router.post("/{report_id}/extract", response_model=ExtractQueued,
@@ -261,9 +357,12 @@ def _item_out(item: ExtractedItem, review: ItemReview | None) -> ItemOut:
 
 def _review_out(item: ExtractedItem, review: ItemReview | None) -> ReviewOut:
     v = effective(item, review)
+    check = plausibility.check_value(v)
     return ReviewOut(status=v.status, name=v.name, value=v.value,
                      unit=v.unit, ref_low=v.ref_low, ref_high=v.ref_high,
-                     reviewed_at=v.reviewed_at)
+                     reviewed_at=v.reviewed_at,
+                     check=CheckOut(**check.as_dict()) if check else None,
+                     kept_unusual=v.kept_unusual and check is not None)
 
 
 def _clean(text: str | None) -> str | None:
@@ -307,8 +406,22 @@ async def review_item(
         if all(fields[f] == getattr(item, f) for f in FIELDS):
             action = "confirmed"   # saved unchanged = the user confirmed it
 
+    kept = False
+    if action in ("confirmed", "corrected"):
+        check = plausibility.check_item(kind=item.kind, **fields)
+        if check is not None and not body.keep_unusual:
+            # the frontend asks the user to look again and can resend with
+            # keep_unusual; the detail carries what it needs to say why
+            raise HTTPException(422, {
+                "code": "implausible",
+                "message": ("this value cannot be real as it reads - check "
+                            "it against the paper, or send keep_unusual to "
+                            "keep it as printed"),
+                "check": check.as_dict()})
+        kept = check is not None
+
     review = ItemReview(item_id=item.id, user_id=user_id, action=action,
-                        **fields)
+                        kept_unusual=kept, **fields)
     session.add(review)
     await session.commit()
     await session.refresh(review)
@@ -338,16 +451,21 @@ async def confirm_page(
     items = list(await session.scalars(
         select(ExtractedItem).where(ExtractedItem.extraction_id == extraction_id)))
     reviews = await latest_reviews(session, [i.id for i in items])
-    confirmed = 0
+    confirmed = needs_look = 0
     for item in items:
         latest = reviews.get(item.id)
         if latest is None or latest.action == "reset":
+            # a value that cannot be real is never confirmed in bulk: the
+            # user has to look at it on its own
+            if plausibility.check_value(item) is not None:
+                needs_look += 1
+                continue
             session.add(ItemReview(
                 item_id=item.id, user_id=user_id, action="confirmed",
                 **{f: getattr(item, f) for f in FIELDS}))
             confirmed += 1
     await session.commit()
-    return ConfirmPageOut(confirmed=confirmed)
+    return ConfirmPageOut(confirmed=confirmed, needs_look=needs_look)
 
 
 @router.get("/{report_id}/items/{item_id}/explanation",

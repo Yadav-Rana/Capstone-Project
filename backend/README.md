@@ -142,6 +142,16 @@ deterministic via the naming convention in `app/models/base.py`).
   pages wait `pending` for the extraction step.
 - `GET /reports` / `GET /reports/{id}` — list and detail (with per-page
   status) for polling.
+- `DELETE /reports/{id}` — `204`: the report and everything read from it
+  go - pages, every extraction, the values and the user's checks (one
+  statement; the database cascades), then the files: page images and raw
+  model text, the upload and the masked copies sent out, each unless
+  another report (any user) still shares the same bytes. Trends,
+  precautions and the doctor summary are computed at read time, so they
+  drop it on the next read. `409` while a page is being read or the report
+  ingested (that work would write into a deleted report); work stranded by
+  a crash, older than `STALE_AFTER_S`, does not block. The precaution audit
+  rows (`risk_assessments`) are kept: they record what was shown and when.
 - `POST /reports/{id}/extract` — queue extraction over every eligible page:
   scanned pages (`pending`/`failed`) go to the VLM engine; digital pages
   are re-parsed only if they lack a valid `pdftext` row at the current
@@ -167,29 +177,40 @@ deterministic via the naming convention in `app/models/base.py`).
   The `engine` field tells the client where a page's items came from
   (`pdftext` text layer vs a VLM); the shape is identical. Each item carries
   its `id` and `review` — the user's verdict (`unreviewed` / `confirmed` /
-  `corrected` / `rejected`) plus the effective fields.
+  `corrected` / `rejected`) plus the effective fields, and `review.check`:
+  the plausibility warning on those fields (`app/plausibility.py`, below),
+  `null` when nothing is wrong that the text can tell.
 - `POST /reports/{id}/items/{item_id}/review` — verify-and-correct one value
   (`app/review.py`): `{action: confirmed|corrected|rejected|reset, name?,
-  value?, unit?, ref_low?, ref_high?}`. Append-only `item_reviews` rows,
-  newest wins; the extracted value is never edited. A correction that
-  changes nothing is stored as `confirmed`. A value from a superseded
-  extraction (the page was read again) is `409`.
+  value?, unit?, ref_low?, ref_high?, keep_unusual?}`. Append-only
+  `item_reviews` rows, newest wins; the extracted value is never edited. A
+  correction that changes nothing is stored as `confirmed`. A value from a
+  superseded extraction (the page was read again) is `409`. Confirming or
+  correcting into a value that cannot be real is `422` with
+  `detail: {code: "implausible", message, check}` unless `keep_unusual:
+  true` (the page is the record and a lab can misprint); the override is
+  stored on the row (`kept_unusual`).
 - `POST /reports/{id}/pages/{index}/confirm` — confirm every still-unreviewed
   value on a page (existing verdicts are kept); `409` if the page has no
-  values yet.
+  values yet. Values that cannot be real are left unreviewed and counted:
+  `{confirmed, needs_look}`.
 - `GET /predictions` · `GET/POST /profile` — the precaution layer
   (`app/predictions/`, PLAN §7): three banded cards, computed from the health
   profile, logged vitals and **only confirmed or corrected** report values.
 - `GET/POST /vitals` · `POST /vitals/voice` — vitals logging; the voice
   endpoint takes a clip + `language` (`hi`/`en`/`pa`), transcribes it
   (Bhashini, local Whisper as fallback - and Whisper only, without the
-  user's consent to send the clip out) and returns candidates only.
+  user's consent to send the clip out) and returns candidates only, each
+  with a `check` when it cannot be real. `POST /vitals` refuses such a
+  reading outright (`422`, `detail.code "implausible"`): no paper backs a
+  logged vital, so it is a slip, never kept.
 - `GET /trends` — every confirmed/corrected lab value grouped by LOINC code
   (`app/loinc.py` maps printed names, `app/trends.py` builds the series):
   one series per test across all reports and labs, in one canonical unit,
   in report-date order, with the printed range converted and flagged; plus
   counts of unchecked values, unmapped names and values whose unit did not
-  fit the test (left out, never plotted on a wrong scale). Items served by
+  fit the test (left out, never plotted on a wrong scale) or that cannot
+  be real but were kept as printed (`skipped_unusual`). Items served by
   `GET /reports/{id}/items` carry the same code, computed from the checked
   name.
 - `GET/POST /preferences` — `{locale: en|hi|pa|null, consent: {version,
@@ -212,6 +233,15 @@ deterministic via the naming convention in `app/models/base.py`).
   high/low paragraph. Unreviewed or rejected values get the description
   alone; a checked name outside the catalogue is `404`; a superseded
   page read is `409`.
+- **Impossible values** (`app/plausibility.py`, `plausibility-v1`): every
+  catalogue test has a span no living person's result falls outside -
+  deliberately far wider than any reference range, to catch misreads and
+  unit slips (140 under g/dL is a g/L number; 65 % HbA1c is a lost decimal
+  point), never to judge real extremes. Checked on the value converted from
+  its printed unit, so 140 g/L passes. Also flagged: a printed range whose
+  low end is above its high end, a blood pressure that cannot be a pair
+  (300/20, 80/120). Kept impossible values stay out of trends, predictions
+  and the explanation's high/low; a reversed range is not used for flags.
 - Identity is the verified bearer token's `sub` (see Authentication); every
   query is scoped to it, so another user's report id is a `404`.
 

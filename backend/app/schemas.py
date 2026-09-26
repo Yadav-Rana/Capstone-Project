@@ -58,9 +58,22 @@ class ExtractQueued(BaseModel):
     queued_pages: int
 
 
+class CheckOut(BaseModel):
+    """A value that cannot be real as it reads (app/plausibility.py):
+    'impossible' carries the possible span in the test's canonical unit
+    (null for a blood pressure pair that cannot be real as a pair);
+    'range_reversed' means the printed range reads low above high."""
+    problem: Literal["impossible", "range_reversed"]
+    low: float | None = None
+    high: float | None = None
+    unit: str | None = None
+
+
 class ReviewOut(BaseModel):
     """The user's verdict on one value plus its EFFECTIVE fields: the
-    corrected ones after a correction, the extracted ones otherwise."""
+    corrected ones after a correction, the extracted ones otherwise.
+    `check` is the plausibility warning on those effective fields;
+    `kept_unusual` says the user kept them as printed despite it."""
     status: Literal["unreviewed", "confirmed", "corrected", "rejected"]
     name: str | None = None
     value: str | None = None
@@ -68,6 +81,8 @@ class ReviewOut(BaseModel):
     ref_low: str | None = None
     ref_high: str | None = None
     reviewed_at: datetime | None = None
+    check: CheckOut | None = None
+    kept_unusual: bool = False
 
 
 class ReviewIn(BaseModel):
@@ -79,10 +94,14 @@ class ReviewIn(BaseModel):
     unit: str | None = Field(None, max_length=64)
     ref_low: str | None = Field(None, max_length=64)
     ref_high: str | None = Field(None, max_length=64)
+    # confirming or correcting to a value that cannot be real is refused
+    # (422, detail.code "implausible") unless the user says to keep it
+    keep_unusual: bool = False
 
 
 class ConfirmPageOut(BaseModel):
     confirmed: int           # values that were unreviewed and are now confirmed
+    needs_look: int = 0      # unreviewed values left alone: they cannot be real as read
 
 
 class ItemOut(BaseModel):
@@ -145,6 +164,7 @@ class TrendsOut(BaseModel):
     unmapped: list[UnmappedOut]   # checked names not grouped yet
     unchecked: int                # values still waiting to be checked
     skipped_units: int            # left out: unit not known for that test
+    skipped_unusual: int = 0      # left out: kept as printed, cannot be real
     mapping_version: str
 
 
@@ -288,6 +308,7 @@ class VoiceCandidate(BaseModel):
     value2: float | None
     unit: str
     matched: str             # transcript fragment, shown for confirmation
+    check: CheckOut | None = None   # cannot be real - POST /vitals would refuse it
 
 
 class VoiceParseOut(BaseModel):

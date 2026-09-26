@@ -191,6 +191,10 @@ class ItemReview(Base):
     unit: Mapped[str | None] = mapped_column(String(64))
     ref_low: Mapped[str | None] = mapped_column(String(64))
     ref_high: Mapped[str | None] = mapped_column(String(64))
+    # the user kept a value that cannot be real as printed, past the
+    # plausibility warning (app/plausibility.py) - audit of the override
+    kept_unusual: Mapped[bool] = mapped_column(
+        Boolean, server_default=sql("false"), nullable=False)
     # clock_timestamp, not now(): now() is the transaction start, so two
     # decisions in one transaction would tie on "newest wins"
     created_at: Mapped[datetime] = mapped_column(

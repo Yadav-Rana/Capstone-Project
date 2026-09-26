@@ -13,14 +13,15 @@ from fastapi import APIRouter, Depends, Form, HTTPException, UploadFile
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from .. import consent
+from .. import consent, plausibility
 from ..asr.engine import ASRUnavailable, get_asr_engine
 from ..asr.parse import parse_vitals
 from ..auth import current_user_id
 from ..config import get_settings
 from ..db import get_read_session, get_session
 from ..models import VitalLog
-from ..schemas import VitalIn, VitalOut, VoiceCandidate, VoiceParseOut
+from ..schemas import (CheckOut, VitalIn, VitalOut, VoiceCandidate,
+                       VoiceParseOut)
 
 router = APIRouter(prefix="/vitals", tags=["vitals"])
 
@@ -60,6 +61,15 @@ async def log_vital(
     if body.kind == "bp" and body.value2 is not None \
             and body.value <= body.value2:
         raise HTTPException(422, "systolic must exceed diastolic")
+    check = plausibility.check_vital(body.kind, body.value, body.value2,
+                                     body.unit)
+    if check is not None:
+        # no paper behind a logged vital: a value that cannot be real is a
+        # slip of the tongue or the keyboard, never saved
+        raise HTTPException(422, {
+            "code": "implausible",
+            "message": "this reading cannot be real - say or type it again",
+            "check": check.as_dict()})
     vital = VitalLog(user_id=user_id, kind=body.kind, value=body.value,
                      value2=body.value2, unit=body.unit, source=body.source,
                      note=body.note)
@@ -113,5 +123,10 @@ async def voice_to_candidates(
         engine=result.engine, model_id=result.model_id,
         candidates=[VoiceCandidate(kind=c.kind, value=c.value,
                                    value2=c.value2, unit=c.unit,
-                                   matched=c.matched)
+                                   matched=c.matched, check=_check_out(c))
                     for c in candidates])
+
+
+def _check_out(c) -> CheckOut | None:
+    check = plausibility.check_vital(c.kind, c.value, c.value2, c.unit)
+    return CheckOut(**check.as_dict()) if check else None

@@ -35,6 +35,8 @@ import uuid
 
 import pdfplumber
 from sqlalchemy import select, update
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm.exc import StaleDataError
 
 from . import consent, digital, loinc, redact
 from .db import SessionLocal
@@ -285,3 +287,9 @@ async def extract_report(report_id, engine: Engine | None = None) -> None:
                 log.warning("stopping extraction of report %s: %s",
                             report_id, e)
                 return  # remaining pages stay pending for the next run
+            except (StaleDataError, IntegrityError):
+                # DELETE /reports refuses a report with a page mid-read,
+                # but one can go between queueing and this task starting
+                log.warning("report %s was deleted while queued; stopping",
+                         report_id)
+                return

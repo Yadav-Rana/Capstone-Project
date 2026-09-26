@@ -92,11 +92,21 @@ def parse_vitals(transcript: str) -> list[Candidate]:
     # BP pairs first - they would otherwise be eaten as two lone numbers
     for m in _BP_PAIR.finditer(low):
         sys_v, dia_v = float(m.group(1)), float(m.group(2))
+        window = _window(low, m.start(), m.end(), radius=40)
+        keyword = any(k in window for k in _KEYWORDS["bp"])
         if not (_BP_SYS[0] <= sys_v <= _BP_SYS[1]
                 and _BP_DIA[0] <= dia_v <= _BP_DIA[1] and sys_v > dia_v):
+            # outside the window: a stray "12/08" is a date, but a pair said
+            # right after "BP" is a BP reading that came out wrong - kept,
+            # so the plausibility check (app/plausibility.py) can say so
+            # instead of its numbers turning into some other vital
+            if keyword:
+                out.append(Candidate(kind="bp", value=sys_v, value2=dia_v,
+                                     unit=_UNITS["bp"],
+                                     matched=_window(text, m.start(), m.end())))
+                used.append((m.start(), m.end()))
             continue
-        window = _window(low, m.start(), m.end(), radius=40)
-        if any(k in window for k in _KEYWORDS["bp"]) or "/" in m.group(0):
+        if keyword or "/" in m.group(0):
             out.append(Candidate(kind="bp", value=sys_v, value2=dia_v,
                                  unit=_UNITS["bp"],
                                  matched=_window(text, m.start(), m.end())))
@@ -107,11 +117,12 @@ def parse_vitals(transcript: str) -> list[Candidate]:
             continue
         a, b = float(m.group(1)), float(m.group(2))
         sys_v, dia_v = max(a, b), min(a, b)
-        if not (_BP_SYS[0] <= sys_v <= _BP_SYS[1]
-                and _BP_DIA[0] <= dia_v <= _BP_DIA[1] and sys_v > dia_v):
-            continue
         window = _window(low, m.start(), m.end(), radius=40)
-        if any(k in window for k in _KEYWORDS["bp"]):
+        if not any(k in window for k in _KEYWORDS["bp"]):
+            continue
+        # a loose pair needs its keyword either way; out of the window it
+        # is kept for the plausibility check, like a "/" pair above
+        if sys_v != dia_v:
             out.append(Candidate(kind="bp", value=sys_v, value2=dia_v,
                                  unit=_UNITS["bp"],
                                  matched=_window(text, m.start(), m.end())))
@@ -139,8 +150,12 @@ def parse_vitals(transcript: str) -> list[Candidate]:
             s, e, kind = min(after, key=lambda sp: sp[0])
             options.append((s - m.end() + _AFTER_PENALTY, kind))
         for dist, kind in sorted(options):
-            if kind == "bp" or dist > _MAX_DISTANCE:
+            if dist > _MAX_DISTANCE:
                 continue
+            if kind == "bp":
+                # the nearest keyword is BP: a lone number there is half a
+                # reading, never the value of the next vital along
+                break
             lo, hi = _RANGES[kind]
             if lo <= value <= hi:
                 out.append(Candidate(kind=kind, value=value, value2=None,
