@@ -1,0 +1,173 @@
+{
+  "contract_version": "1.0",
+  "page": {
+    "index": 1,
+    "source": "photo",
+    "lab_name": "G.K. HOSPITAL & CLINICAL LAB",
+    "report_date": null
+  },
+  "items": [
+    {
+      "kind": "lab_test",
+      "name": "Blood Urea",
+      "value": "28",
+      "unit": "mg/dl",
+      "ref_low": "20",
+      "ref_high": "40",
+      "box": [
+        78,
+        401,
+        731,
+        421
+      ],
+      "confidence": 1.0,
+      "raw_text": "Blood Urea - 28 mg/dl 20-40mg/dl"
+    },
+    {
+      "kind": "lab_test",
+      "name": "S.Creatinine",
+      "value": "0.8",
+      "unit": "mg/dl",
+      "ref_low": "0.2",
+      "ref_high": "1.0",
+      "box": [
+        78,
+        432,
+        739,
+        453
+      ],
+      "confidence": 1.0,
+      "raw_text": "S.Creatinine - 0.8 mg/dl 0.2-1.0mg/dl"
+    },
+    {
+      "kind": "lab_test",
+      "name": "S.Protien T",
+      "value": "7.2",
+      "unit": "gm/dl",
+      "ref_low": "6.0",
+      "ref_high": "8.0",
+      "box": [
+        78,
+        501,
+        740,
+        521
+      ],
+      "confidence": 1.0,
+      "raw_text": "S.Protien T - 7.2 gm/dl 6.0-8.0gm/dl"
+    },
+    {
+      "kind": "lab_test",
+      "name": "Albumin",
+      "value": "4.1",
+      "unit": "gm/dl",
+      "ref_low": "3.5",
+      "ref_high": "5.5",
+      "box": [
+        78,
+        533,
+        739,
+        553
+      ],
+      "confidence": 1.0,
+      "raw_text": "Albumin - 4.1 gm/dl 3.5-5.5gm/dl"
+    },
+    {
+      "kind": "lab_test",
+      "name": "Globulin",
+      "value": "3.1",
+      "unit": "gm/dl",
+      "ref_low": "3.5",
+      "ref_high": "5.0",
+      "box": [
+        78,
+        564,
+        739,
+        585
+      ],
+      "confidence": 1.0,
+      "raw_text": "Globulin - 3.1 gm/dl 3.5-5.0gm/dl"
+    },
+    {
+      "kind": "lab_test",
+      "name": "S.Bilurubin(T)",
+      "value": "0.6",
+      "unit": "mg/dl",
+      "ref_low": "0.2",
+      "ref_high": "1.0",
+      "box": [
+        78,
+        596,
+        739,
+        616
+      ],
+      "confidence": 1.0,
+      "raw_text": "S.Bilurubin(T) - 0.6 mg/dl 0.2-1.0mg/dl"
+    },
+    {
+      "kind": "lab_test",
+      "name": "S.Bilurubin(D)",
+      "value": "0.2",
+      "unit": "mg/dl",
+      "ref_low": "0.0",
+      "ref_high": "0.3",
+      "box": [
+        78,
+        627,
+        739,
+        648
+      ],
+      "confidence": 1.0,
+      "raw_text": "S.Bilurubin(D) - 0.2 mg/dl 0.0-0.3mg/dl"
+    },
+    {
+      "kind": "lab_test",
+      "name": "SGOT",
+      "value": "36",
+      "unit": "U/L",
+      "ref_low": "05",
+      "ref_high": "35",
+      "box": [
+        78,
+        659,
+        718,
+        679
+      ],
+      "confidence": 1.0,
+      "raw_text": "SGOT - 36U/L 05-35 U/L"
+    },
+    {
+      "kind": "lab_test",
+      "name": "SGPT",
+      "value": "20",
+      "unit": "U/L",
+      "ref_low": "05",
+      "ref_high": "35",
+      "box": [
+        78,
+        691,
+        718,
+        711
+      ],
+      "confidence": 1.0,
+      "raw_text": "SGPT - 20 U/L 05-35 U/L"
+    },
+    {
+      "kind": "lab_test",
+      "name": "Alk phosphatase",
+      "value": "205",
+      "unit": "U/L",
+      "ref_low": "30",
+      "ref_high": "120",
+      "box": [
+        78,
+        722,
+        728,
+        743
+      ],
+      "confidence": 1.0,
+      "raw_text": "Alk phosphatase - 205 U/L 30-120 U/L"
+    }
+  ],
+  "item_count_claimed": 10,
+  "warnings": []
+}

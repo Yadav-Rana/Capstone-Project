@@ -1,0 +1,156 @@
+{
+  "contract_version": "1.0",
+  "page": {
+    "index": 1,
+    "source": "scan",
+    "lab_name": "AIG HOSPITALS",
+    "report_date": "18/04/25"
+  },
+  "items": [
+    {
+      "kind": "lab_test",
+      "name": "HEMOGLOBIN",
+      "value": "13.7",
+      "unit": "g/dl",
+      "ref_low": "13.0",
+      "ref_high": "17.0",
+      "box": [103, 373, 874, 403],
+      "confidence": 0.98,
+      "raw_text": "HEMOGLOBIN 13.7 g/dl 13.0 - 17.0"
+    },
+    {
+      "kind": "lab_test",
+      "name": "RBC",
+      "value": "4.51",
+      "unit": "cells/cumm",
+      "ref_low": "4.5",
+      "ref_high": "5.5",
+      "box": [103, 403, 856, 432],
+      "confidence": 0.98,
+      "raw_text": "RBC 4.51 cells/cumm 4.5 - 5.5"
+    },
+    {
+      "kind": "lab_test",
+      "name": "PCV",
+      "value": "42.6",
+      "unit": "%",
+      "ref_low": "40.0",
+      "ref_high": "50.0",
+      "box": [102, 434, 870, 461],
+      "confidence": 0.98,
+      "raw_text": "PCV 42.6 % 40.0 - 50.0"
+    },
+    {
+      "kind": "lab_test",
+      "name": "MCV",
+      "value": "94.4",
+      "unit": "fl",
+      "ref_low": "83.0",
+      "ref_high": "101.0",
+      "box": [100, 464, 876, 501],
+      "confidence": 0.98,
+      "raw_text": "MCV 94.4 fl 83.0 - 101.0"
+    },
+    {
+      "kind": "lab_test",
+      "name": "MCH",
+      "value": "30.4",
+      "unit": "pg",
+      "ref_low": "27.0",
+      "ref_high": "32.0",
+      "box": [99, 503, 868, 532],
+      "confidence": 0.98,
+      "raw_text": "MCH 30.4 pg 27.0 - 32.0"
+    },
+    {
+      "kind": "lab_test",
+      "name": "MCHC",
+      "value": "32.2",
+      "unit": "g/dl",
+      "ref_low": "31.5",
+      "ref_high": "34.5",
+      "box": [99, 533, 867, 563],
+      "confidence": 0.98,
+      "raw_text": "MCHC 32.2 g/dl 31.5 - 34.5"
+    },
+    {
+      "kind": "lab_test",
+      "name": "RDW",
+      "value": "12.8",
+      "unit": "%",
+      "ref_low": "11.6",
+      "ref_high": "14",
+      "box": [98, 564, 856, 592],
+      "confidence": 0.98,
+      "raw_text": "RDW 12.8 % 11.6 - 14"
+    },
+    {
+      "kind": "lab_test",
+      "name": "TOTAL WBC",
+      "value": "8120",
+      "unit": "cells/cumm",
+      "ref_low": "4000",
+      "ref_high": "10000",
+      "box": [98, 593, 880, 631],
+      "confidence": 0.98,
+      "raw_text": "TOTAL WBC 8120 cells/cumm 4000 - 10000"
+    },
+    {
+      "kind": "lab_test",
+      "name": "NEUTROPHILS",
+      "value": "76.8",
+      "unit": "%",
+      "ref_low": "40",
+      "ref_high": "80",
+      "box": [97, 656, 843, 687],
+      "confidence": 0.98,
+      "raw_text": "NEUTROPHILS 76.8 % 40 - 80"
+    },
+    {
+      "kind": "lab_test",
+      "name": "LYMPHOCYTES",
+      "value": "13.3",
+      "unit": "%",
+      "ref_low": "20",
+      "ref_high": "40",
+      "box": [95, 693, 842, 730],
+      "confidence": 0.98,
+      "raw_text": "LYMPHOCYTES 13.3 ▼ (L) % 20 - 40"
+    },
+    {
+      "kind": "lab_test",
+      "name": "EOSINOPHILS",
+      "value": "0.3",
+      "unit": "%",
+      "ref_low": "1.0",
+      "ref_high": "6.0",
+      "box": [93, 734, 850, 772],
+      "confidence": 0.98,
+      "raw_text": "EOSINOPHILS 0.3 ▼ (L) % 1.0 - 6.0"
+    },
+    {
+      "kind": "lab_test",
+      "name": "MONOCYTES",
+      "value": "9.5",
+      "unit": "%",
+      "ref_low": "2.0",
+      "ref_high": "10.0",
+      "box": [92, 775, 855, 810],
+      "confidence": 0.98,
+      "raw_text": "MONOCYTES 9.5 % 2.0 - 10.0"
+    },
+    {
+      "kind": "lab_test",
+      "name": "BASOPHILS",
+      "value": "0.1",
+      "unit": "%",
+      "ref_low": "0",
+      "ref_high": "2.0",
+      "box": [92, 817, 835, 846],
+      "confidence": 0.98,
+      "raw_text": "BASOPHILS 0.1 % 0 - 2.0"
+    }
+  ],
+  "item_count_claimed": 13,
+  "warnings": []
+}

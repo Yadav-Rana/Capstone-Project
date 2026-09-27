@@ -1,0 +1,397 @@
+{
+  "contract_version": "1.0",
+  "page": {
+    "index": 1,
+    "source": "scan",
+    "lab_name": "Vedanta Path Labs",
+    "report_date": null
+  },
+  "items": [
+    {
+      "kind": "lab_test",
+      "name": "HAEMOGLOBIN",
+      "value": "10.0",
+      "unit": "gm%",
+      "ref_low": "13.0",
+      "ref_high": "18.0",
+      "box": [
+        98,
+        264,
+        293,
+        873
+      ],
+      "confidence": 0.95,
+      "raw_text": "HAEMOGLOBIN 10.0 gm% 13.0 - 18.0"
+    },
+    {
+      "kind": "lab_test",
+      "name": "TOTAL LEUCOYTE COUNT",
+      "value": "17200",
+      "unit": "/Cu mm",
+      "ref_low": "4000",
+      "ref_high": "11000",
+      "box": [
+        301,
+        98,
+        333,
+        885
+      ],
+      "confidence": 0.95,
+      "raw_text": "TOTAL LEUCOYTE COUNT 17200 /Cu mm 4000 - 11000"
+    },
+    {
+      "kind": "lab_test",
+      "name": "Neutrophils",
+      "value": "88",
+      "unit": "%.",
+      "ref_low": "45",
+      "ref_high": "75",
+      "box": [
+        356,
+        196,
+        384,
+        825
+      ],
+      "confidence": 0.95,
+      "raw_text": "Neutrophils 88 %. 45 -75"
+    },
+    {
+      "kind": "lab_test",
+      "name": "Lymphocytes",
+      "value": "08",
+      "unit": "%.",
+      "ref_low": "20",
+      "ref_high": "45",
+      "box": [
+        371,
+        196,
+        400,
+        825
+      ],
+      "confidence": 0.95,
+      "raw_text": "Lymphocytes 08 %. 20-45"
+    },
+    {
+      "kind": "lab_test",
+      "name": "Eosinophils",
+      "value": "02",
+      "unit": "%.",
+      "ref_low": "01",
+      "ref_high": "06",
+      "box": [
+        396,
+        190,
+        416,
+        825
+      ],
+      "confidence": 0.95,
+      "raw_text": "Eosinophils 02 %. 01-06"
+    },
+    {
+      "kind": "lab_test",
+      "name": "Monocytes",
+      "value": "02",
+      "unit": "%.",
+      "ref_low": "02",
+      "ref_high": "08",
+      "box": [
+        412,
+        189,
+        432,
+        825
+      ],
+      "confidence": 0.95,
+      "raw_text": "Monocytes 02 %. 02-08"
+    },
+    {
+      "kind": "lab_test",
+      "name": "Basophils",
+      "value": "00",
+      "unit": "%.",
+      "ref_low": "00",
+      "ref_high": "02",
+      "box": [
+        431,
+        189,
+        451,
+        825
+      ],
+      "confidence": 0.95,
+      "raw_text": "Basophils 00 %. 00-02"
+    },
+    {
+      "kind": "lab_test",
+      "name": "-in First hour",
+      "value": "70",
+      "unit": "mm",
+      "ref_low": "0",
+      "ref_high": "15",
+      "box": [
+        450,
+        95,
+        493,
+        825
+      ],
+      "confidence": 0.9,
+      "raw_text": "E.S.R. (Westergren Method) -in First hour 70 mm 0-15"
+    },
+    {
+      "kind": "lab_test",
+      "name": "PLATELET COUNT",
+      "value": "2.20",
+      "unit": "Lakh/cumm",
+      "ref_low": "1.5",
+      "ref_high": "4.0",
+      "box": [
+        505,
+        93,
+        531,
+        831
+      ],
+      "confidence": 0.95,
+      "raw_text": "PLATELET COUNT 2.20 Lakh/cumm 1.5-4.0"
+    },
+    {
+      "kind": "lab_test",
+      "name": "TOTAL R.B.C. COUNT",
+      "value": "3.15",
+      "unit": "Million/Cu mm",
+      "ref_low": "4.2",
+      "ref_high": "5.4",
+      "box": [
+        541,
+        91,
+        565,
+        840
+      ],
+      "confidence": 0.95,
+      "raw_text": "TOTAL R.B.C. COUNT 3.15 Million/Cu mm 4.2 - 5.4"
+    },
+    {
+      "kind": "lab_test",
+      "name": "P.C.V./ Haematocrit Value",
+      "value": "29.8",
+      "unit": "%.",
+      "ref_low": "36",
+      "ref_high": "48",
+      "box": [
+        559,
+        89,
+        583,
+        829
+      ],
+      "confidence": 0.95,
+      "raw_text": "P.C.V./ Haematocrit Value 29.8 %. 36 - 48"
+    },
+    {
+      "kind": "lab_test",
+      "name": "MCV",
+      "value": "94.60",
+      "unit": "fL",
+      "ref_low": "77",
+      "ref_high": "93",
+      "box": [
+        578,
+        89,
+        600,
+        829
+      ],
+      "confidence": 0.95,
+      "raw_text": "MCV 94.60 fL 77 - 93"
+    },
+    {
+      "kind": "lab_test",
+      "name": "M C H",
+      "value": "31.75",
+      "unit": "pg",
+      "ref_low": "27",
+      "ref_high": "32",
+      "box": [
+        596,
+        88,
+        618,
+        828
+      ],
+      "confidence": 0.95,
+      "raw_text": "M C H 31.75 pg 27-32"
+    },
+    {
+      "kind": "lab_test",
+      "name": "M C H C",
+      "value": "33.56",
+      "unit": "g/dl",
+      "ref_low": "32",
+      "ref_high": "36",
+      "box": [
+        615,
+        87,
+        638,
+        826
+      ],
+      "confidence": 0.95,
+      "raw_text": "M C H C 33.56 g/dl 32 - 36"
+    },
+    {
+      "kind": "lab_test",
+      "name": "C.R.P. (Quantitative)",
+      "value": "62",
+      "unit": "mg/dl",
+      "ref_low": null,
+      "ref_high": "6.0",
+      "box": [
+        686,
+        90,
+        710,
+        860
+      ],
+      "confidence": 0.95,
+      "raw_text": "C.R.P. (Quantitative) 62 mg/dl < 6.0 mg/dl"
+    },
+    {
+      "kind": "lab_test",
+      "name": "TOTAL",
+      "value": "1.5",
+      "unit": "mg/dL.",
+      "ref_low": "0.2",
+      "ref_high": "1.2",
+      "box": [
+        739,
+        108,
+        763,
+        822
+      ],
+      "confidence": 0.95,
+      "raw_text": "TOTAL 1.5 mg/dL. 0.2-1.2"
+    },
+    {
+      "kind": "lab_test",
+      "name": "DIRECT",
+      "value": "0.5",
+      "unit": "mg/dL.",
+      "ref_low": null,
+      "ref_high": "0.2",
+      "box": [
+        757,
+        108,
+        781,
+        835
+      ],
+      "confidence": 0.95,
+      "raw_text": "DIRECT 0.5 mg/dL. up to 0.2"
+    },
+    {
+      "kind": "lab_test",
+      "name": "INDIRECT",
+      "value": "1",
+      "unit": "mg/dL.",
+      "ref_low": "0.2",
+      "ref_high": "0.6",
+      "box": [
+        776,
+        108,
+        799,
+        820
+      ],
+      "confidence": 0.95,
+      "raw_text": "INDIRECT 1 mg/dL. 0.2-0.6"
+    },
+    {
+      "kind": "lab_test",
+      "name": "S.G.O.T.",
+      "value": "162",
+      "unit": "U/L",
+      "ref_low": "0",
+      "ref_high": "45",
+      "box": [
+        794,
+        79,
+        817,
+        810
+      ],
+      "confidence": 0.95,
+      "raw_text": "S.G.O.T. 162 U/L 0-45"
+    },
+    {
+      "kind": "lab_test",
+      "name": "S.G.P.T.",
+      "value": "168",
+      "unit": "U/L",
+      "ref_low": "0",
+      "ref_high": "49",
+      "box": [
+        812,
+        79,
+        835,
+        810
+      ],
+      "confidence": 0.95,
+      "raw_text": "S.G.P.T. 168 U/L 0-49"
+    },
+    {
+      "kind": "lab_test",
+      "name": "SERUM ALKALINE PHOSPHATASE",
+      "value": "145",
+      "unit": "IU/L.",
+      "ref_low": "100",
+      "ref_high": "250",
+      "box": [
+        831,
+        78,
+        854,
+        825
+      ],
+      "confidence": 0.95,
+      "raw_text": "SERUM ALKALINE PHOSPHATASE 145 IU/L. 100-250"
+    },
+    {
+      "kind": "lab_test",
+      "name": "TOTAL PROTEINS",
+      "value": "5.5",
+      "unit": "Gm/dL.",
+      "ref_low": "6.0",
+      "ref_high": "8.3",
+      "box": [
+        849,
+        78,
+        872,
+        817
+      ],
+      "confidence": 0.95,
+      "raw_text": "TOTAL PROTEINS 5.5 Gm/dL. 6.0-8.3"
+    },
+    {
+      "kind": "lab_test",
+      "name": "ALBUMIN",
+      "value": "2.6",
+      "unit": "Gm/dL.",
+      "ref_low": "3.2",
+      "ref_high": "5.0",
+      "box": [
+        867,
+        77,
+        890,
+        817
+      ],
+      "confidence": 0.95,
+      "raw_text": "ALBUMIN 2.6 Gm/dL. 3.2-5.0"
+    },
+    {
+      "kind": "lab_test",
+      "name": "GLOBULIN",
+      "value": "2.9",
+      "unit": "Gm/dL.",
+      "ref_low": null,
+      "ref_high": null,
+      "box": [
+        885,
+        77,
+        903,
+        709
+      ],
+      "confidence": 0.9,
+      "raw_text": "GLOBULIN 2.9 Gm/dL."
+    }
+  ],
+  "item_count_claimed": 24,
+  "warnings": []
+}

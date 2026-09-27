@@ -1,0 +1,57 @@
+{
+  "contract_version": "1.0",
+  "page": {
+    "index": 1,
+    "source": "scan",
+    "lab_name": "AIG HOSPITALS",
+    "report_date": "03:33"
+  },
+  "items": [
+    {
+      "kind": "lab_test",
+      "name": "PROTHROMBIN TIME",
+      "value": "12.3",
+      "unit": "Seconds",
+      "ref_low": "10.8",
+      "ref_high": "13.3",
+      "box": [149, 339, 363, 811],
+      "confidence": 0.95,
+      "raw_text": "PROTHROMBIN TIME 12.3 Seconds 10.8 - 13.3"
+    },
+    {
+      "kind": "lab_test",
+      "name": "MEAN NORMAL PROTHROMBIN TIME",
+      "value": "12.1",
+      "unit": "Seconds",
+      "ref_low": null,
+      "ref_high": null,
+      "box": [368, 149, 391, 721],
+      "confidence": 0.95,
+      "raw_text": "MEAN NORMAL PROTHROMBIN TIME 12.1 Seconds"
+    },
+    {
+      "kind": "lab_test",
+      "name": "INR",
+      "value": "1.02",
+      "unit": null,
+      "ref_low": null,
+      "ref_high": "1.3",
+      "box": [395, 149, 439, 894],
+      "confidence": 0.95,
+      "raw_text": "INR 1.02 - Normal <1.3 Therapeutic Range 2.0-3.5 Critical Alert >4.0"
+    },
+    {
+      "kind": "note",
+      "name": "Comments",
+      "value": null,
+      "unit": null,
+      "ref_low": null,
+      "ref_high": null,
+      "box": [432, 128, 576, 915],
+      "confidence": 0.9,
+      "raw_text": "Comments: Prothrombin time measures the extrinsic coagulation pathway which consists of activated Factor VII (VIIa), tissue factor and proteins of the common pathway (Factors X, V, II & Fibrinogen). Prolonged PT Administration of oral anticoagulant drugs Liver disease, particularly obstructive jaundice Vitamin K deficiency Disseminated intravascular coagulation Inherited deficiency of factors in extrinsic pathway (VII) and common pathway (V, X, prothrombin and fibrinogen)International Normalized Ratio \\endash Is used for defining the therapeutic ranges for anticoagulant therapy. Appropriate therapeutic range varies with the disease and treatment intensity. Recommended Therapeutic range for Oral Anticoagulant therapy INR 2.0-3.5:Treatment of Venous thrombosis & Pulmonary embolism, Prophylaxis of Venous thrombosis (High risk surgery), Prevention of systemic embolism in tissue heart valves, AMI, Valvular heart disease & Atrial fibrillation, Bileaflet mechanical valve in aortic position. Note: 1. Results should be clinically correlated 2. Test done on citrated plasma."
+    }
+  ],
+  "item_count_claimed": 4,
+  "warnings": []
+}

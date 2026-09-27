@@ -1,0 +1,233 @@
+{
+  "contract_version": "1.0",
+  "page": {
+    "index": 1,
+    "source": "scan",
+    "lab_name": "METROPOLIS The Pathology Specialist",
+    "report_date": null
+  },
+  "items": [
+    {
+      "kind": "lab_test",
+      "name": "Haemoglobin (Hb)",
+      "value": "9.6",
+      "unit": "gm%",
+      "ref_low": "11.5",
+      "ref_high": "16.5",
+      "box": [48, 219, 725, 248],
+      "confidence": 0.95,
+      "raw_text": "Haemoglobin (Hb) (Photometric measurement) 9.6 gm% 11.5-16.5"
+    },
+    {
+      "kind": "lab_test",
+      "name": "MCV (Mean Corpuscular Volume)",
+      "value": "79.7",
+      "unit": "fL",
+      "ref_low": "76",
+      "ref_high": "96",
+      "box": [48, 252, 701, 281],
+      "confidence": 0.95,
+      "raw_text": "MCV (Mean Corpuscular Volume) (Derived from RBC Histogram) 79.7 fL 76-96"
+    },
+    {
+      "kind": "lab_test",
+      "name": "MCH (Mean Corpuscular Hb)",
+      "value": "26.4",
+      "unit": "pg",
+      "ref_low": "27",
+      "ref_high": "32",
+      "box": [48, 283, 700, 310],
+      "confidence": 0.95,
+      "raw_text": "MCH (Mean Corpuscular Hb) (Calculated) 26.4 pg 27-32"
+    },
+    {
+      "kind": "lab_test",
+      "name": "MCHC (Mean Corpuscular Hb Concn.)",
+      "value": "33.1",
+      "unit": "%",
+      "ref_low": "30",
+      "ref_high": "35",
+      "box": [48, 311, 702, 345],
+      "confidence": 0.95,
+      "raw_text": "MCHC (Mean Corpuscular Hb Concn.) (Calculated) 33.1 % 30-35"
+    },
+    {
+      "kind": "lab_test",
+      "name": "RDW (Red Cell Distribution Width)",
+      "value": "14.5",
+      "unit": "%",
+      "ref_low": null,
+      "ref_high": "15",
+      "box": [48, 352, 690, 383],
+      "confidence": 0.95,
+      "raw_text": "RDW (Red Cell Distribution Width) (Derived from RBC Histogram) 14.5 % < 15"
+    },
+    {
+      "kind": "lab_test",
+      "name": "Absolute Lymphocyte Count",
+      "value": "2894.6",
+      "unit": "cells/cu.mm",
+      "ref_low": null,
+      "ref_high": "4600",
+      "box": [48, 385, 730, 413],
+      "confidence": 0.95,
+      "raw_text": "Absolute Lymphocyte Count (Calculated) 2894.6 cells/cu.mm Upto 4600"
+    },
+    {
+      "kind": "lab_test",
+      "name": "Absolute Monocyte Count",
+      "value": "451.0",
+      "unit": "cells/cu.mm",
+      "ref_low": null,
+      "ref_high": "1380",
+      "box": [48, 414, 728, 442],
+      "confidence": 0.95,
+      "raw_text": "Absolute Monocyte Count (Calculated) 451.0 cells/cu.mm Upto 1380"
+    },
+    {
+      "kind": "lab_test",
+      "name": "Absolute Neutrophils Count",
+      "value": "4698.6",
+      "unit": "cells/cu.mm",
+      "ref_low": null,
+      "ref_high": "8625",
+      "box": [48, 447, 726, 471],
+      "confidence": 0.95,
+      "raw_text": "Absolute Neutrophils Count (Calculated) 4698.6 cells/cu.mm Upto 8625"
+    },
+    {
+      "kind": "lab_test",
+      "name": "Absolute Eosinophil Count",
+      "value": "106.6",
+      "unit": "cells/cu.mm",
+      "ref_low": null,
+      "ref_high": "444",
+      "box": [48, 474, 718, 502],
+      "confidence": 0.95,
+      "raw_text": "Absolute Eosinophil Count (Calculated) 106.6 cells/cu.mm Upto 444"
+    },
+    {
+      "kind": "lab_test",
+      "name": "Absolute Basophil Count",
+      "value": "49.2",
+      "unit": "cells/cu.mm",
+      "ref_low": null,
+      "ref_high": "110",
+      "box": [48, 508, 717, 532],
+      "confidence": 0.95,
+      "raw_text": "Absolute Basophil Count (Calculated) 49.2 cells/cu.mm Upto 110"
+    },
+    {
+      "kind": "lab_test",
+      "name": "Neutrophils",
+      "value": "57.3",
+      "unit": "%",
+      "ref_low": "40",
+      "ref_high": "75",
+      "box": [48, 536, 694, 563],
+      "confidence": 0.95,
+      "raw_text": "Neutrophils (Electric Impedance method) 57.3 % 40-75"
+    },
+    {
+      "kind": "lab_test",
+      "name": "Lymphocytes",
+      "value": "35.3",
+      "unit": "%",
+      "ref_low": "20",
+      "ref_high": "40",
+      "box": [48, 567, 694, 594],
+      "confidence": 0.95,
+      "raw_text": "Lymphocytes (Electric Impedance method) 35.3 % 20-40"
+    },
+    {
+      "kind": "lab_test",
+      "name": "Monocytes",
+      "value": "5.5",
+      "unit": "%",
+      "ref_low": "2",
+      "ref_high": "12",
+      "box": [48, 597, 686, 624],
+      "confidence": 0.95,
+      "raw_text": "Monocytes (Electric Impedance method) 5.5 % 2-12"
+    },
+    {
+      "kind": "lab_test",
+      "name": "Eosinophils",
+      "value": "1.3",
+      "unit": "%",
+      "ref_low": "3",
+      "ref_high": "8",
+      "box": [48, 626, 678, 654],
+      "confidence": 0.95,
+      "raw_text": "Eosinophils (Electric Impedance method) 1.3 % 3-8"
+    },
+    {
+      "kind": "lab_test",
+      "name": "Basophils",
+      "value": "0.6",
+      "unit": "%",
+      "ref_low": "0",
+      "ref_high": "2",
+      "box": [48, 656, 678, 683],
+      "confidence": 0.95,
+      "raw_text": "Basophils (Electric Impedance method) 0.6 % 0-2"
+    },
+    {
+      "kind": "note",
+      "name": "PERIPHERAL BLOOD SMEAR (Microscopy)",
+      "value": null,
+      "unit": null,
+      "ref_low": null,
+      "ref_high": null,
+      "box": [74, 684, 856, 712],
+      "confidence": 0.92,
+      "raw_text": "PERIPHERAL BLOOD SMEAR (Microscopy) RBCs: predominantly normocytic normochromic/normocytic hypochromic. No immature RBCs seen. No evidence of haemolysis seen."
+    },
+    {
+      "kind": "note",
+      "name": "WBCs",
+      "value": null,
+      "unit": null,
+      "ref_low": null,
+      "ref_high": null,
+      "box": [347, 720, 728, 737],
+      "confidence": 0.92,
+      "raw_text": "WBCs: normal in number; distribution and morphology."
+    },
+    {
+      "kind": "note",
+      "name": "Platelets",
+      "value": null,
+      "unit": null,
+      "ref_low": null,
+      "ref_high": null,
+      "box": [347, 742, 684, 759],
+      "confidence": 0.92,
+      "raw_text": "Platelets: count is at upper limit of normal range."
+    },
+    {
+      "kind": "note",
+      "name": "IMPRESSION",
+      "value": null,
+      "unit": null,
+      "ref_low": null,
+      "ref_high": null,
+      "box": [347, 765, 768, 780],
+      "confidence": 0.95,
+      "raw_text": "IMPRESSION: NORMOCYTIC HYPOCHROMIC ANAEMIA."
+    },
+    {
+      "kind": "note",
+      "name": "Suggested",
+      "value": null,
+      "unit": null,
+      "ref_low": null,
+      "ref_high": null,
+      "box": [348, 789, 562, 802],
+      "confidence": 0.95,
+      "raw_text": "Suggested: Clinical correlation"
+    }
+  ],
+  "item_count_claimed": 20,
+  "warnings": []
+}
