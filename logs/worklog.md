@@ -1700,3 +1700,7 @@ STUB_FALLBACK_MODEL) ALL OK; e2e_api phases A B C D G 48/48 on the fix;
 full regression before it: e2e_api 103/103, review, trends, prediction,
 glossary, consent, delete_plausibility ALL OK. Same provider and key on
 purpose: no new data processor, so the consent notice is unchanged.
+
+2026-09-27 - Committed the backup-model benchmark runs (vlm/eval/results/
+bench-gemini-v2-3.5-flash, -3.8-flash) that back the vlm/README.md 5c table.
+Part A (product) is complete; the rest is owner work and parts B-E.
