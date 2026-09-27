@@ -135,7 +135,7 @@ PROJECT_OVERVIEW §6 risk 5 (DPDP Act: health data is sensitive, the Gemini free
 ## Open items
 
 - [ ] README.md
-- [ ] Final call: feature-driven vs DDD structure (at scaffold time)
+- [x] Structure: feature-driven — `frontend/src/features/`, backend modules by concern under `backend/app/` (settled in practice)
 - [x] ~~Verify Clerk free tier~~ — Neon Auth instead (see §2)
 - [ ] VLM deploy: build the ZeroGPU Space once local pipeline is stable (HF account must be 30+ days old — create/verify the account NOW so the clock runs)
 - [ ] Pick object storage for report files (Cloudflare R2 vs Supabase Storage) at build time

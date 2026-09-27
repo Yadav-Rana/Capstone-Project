@@ -1721,3 +1721,9 @@ ambiguous (ਛਿਆੀ = 86 or 46) comes out as 100/100, which the plausibility
 check flags so the user records again. prediction_cases 142 OK (13 new),
 plausibility_cases OK, live Bhashini smoke ALL OK (the pa clip now also
 yields BP 130/85 and pulse 76, both actually spoken).
+
+## 2026-09-27 - PLAN open items
+
+Marked the structure decision done: the code is feature-driven
+(frontend/src/features/, backend/app/ modules by concern). Remaining open
+items (README, VLM deploy, object storage) belong to parts B-E.
