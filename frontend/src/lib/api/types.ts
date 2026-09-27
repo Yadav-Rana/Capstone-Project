@@ -112,11 +112,21 @@ export interface Item {
   unit: string | null;
   ref_low: string | null;
   ref_high: string | null;
-  box: [number, number, number, number]; // x0,y0,x1,y1 in 0-1000 of the page image
+  box: [number, number, number, number] | null; // x0,y0,x1,y1 in 0-1000 of the page image; null = added by the user
   confidence: number | null;
   raw_text: string | null;
   loinc_code: string | null;
+  added_by_user: boolean; // typed in by the user: a value the reader missed
   review: Review;
+}
+
+export interface AddItemIn {
+  name: string;
+  value: string;
+  unit?: string;
+  ref_low?: string;
+  ref_high?: string;
+  keep_unusual?: boolean;
 }
 
 /** The answer to the consent notice. The screen is due whenever `version`

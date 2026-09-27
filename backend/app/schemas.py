@@ -99,6 +99,17 @@ class ReviewIn(BaseModel):
     keep_unusual: bool = False
 
 
+class AddItemIn(BaseModel):
+    """POST /reports/{id}/pages/{index}/items - a value the reader missed.
+    It is saved as checked (the user typed it from the page)."""
+    name: str = Field(min_length=1, max_length=200)
+    value: str = Field(min_length=1, max_length=64)
+    unit: str | None = Field(None, max_length=64)
+    ref_low: str | None = Field(None, max_length=64)
+    ref_high: str | None = Field(None, max_length=64)
+    keep_unusual: bool = False   # same rule as a review: see ReviewIn
+
+
 class ConfirmPageOut(BaseModel):
     confirmed: int           # values that were unreviewed and are now confirmed
     needs_look: int = 0      # unreviewed values left alone: they cannot be real as read
@@ -115,10 +126,11 @@ class ItemOut(BaseModel):
     unit: str | None
     ref_low: str | None
     ref_high: str | None
-    box: list[int]           # [x0,y0,x1,y1] contract space 0-1000
+    box: list[int] | None    # [x0,y0,x1,y1] contract space 0-1000; null = added by the user
     confidence: float | None
     raw_text: str | None
     loinc_code: str | None   # from the checked name (app/loinc.py); None = not grouped yet
+    added_by_user: bool = False
     review: ReviewOut = Field(
         default_factory=lambda: ReviewOut(status="unreviewed"))
 

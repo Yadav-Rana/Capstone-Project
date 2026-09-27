@@ -167,6 +167,16 @@ export const en = {
       nameRequired: "The test name can't be empty.",
     },
     stale: "This page was read again. The new values are shown - please check them.",
+    add: {
+      open: "Add a value the list missed",
+      title: "Add a value from this page",
+      lead: "Type it exactly as the page prints it. It is saved as checked.",
+      save: "Add value",
+      valueRequired: "The value can't be empty.",
+      badge: "Added by you",
+      noEvidence: "Added by you - there is no box for it on the page.",
+      done: (name: string) => `${name} added.`,
+    },
     check: {
       badge: "Can't be right",
       impossible: (low: string, high: string, unit: string) =>

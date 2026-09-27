@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { AlertTriangle, BookOpen, Check, Pencil, RotateCcw, X } from "lucide-react";
+import { AlertTriangle, BookOpen, Check, Pencil, Plus, RotateCcw, UserPen, X } from "lucide-react";
 import { Badge, type Tone } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useLocale, useT } from "@/i18n/client";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { ApiError } from "@/lib/api/client";
-import { implausibleCheck, useConfirmPage, usePageImage, useReviewItem } from "@/lib/api/reports";
+import { implausibleCheck, useAddItem, useConfirmPage, usePageImage, useReviewItem } from "@/lib/api/reports";
 import type { Check as ValueCheck, Item, Page, PageItems, ReviewAction, ReviewStatus } from "@/lib/api/types";
 import { confidenceLevel, printedRange, rangeStatus } from "@/lib/format";
 import { cn } from "@/lib/cn";
@@ -50,7 +50,7 @@ function SourceLine({ page }: { page: PageItems }) {
 /** The page image cropped to one value's evidence box (with a little
  * margin), so the value is checked against the actual pixels, not memory.
  * Fixed height; a wide row scrolls sideways instead of shrinking unreadably. */
-function EvidenceCrop({ reportId, page, box }: { reportId: string; page: Page; box: Item["box"] }) {
+function EvidenceCrop({ reportId, page, box }: { reportId: string; page: Page; box: NonNullable<Item["box"]> }) {
   const t = useT();
   const image = usePageImage(reportId, page.page_index, page.width != null);
   if (!image.data || !page.width || !page.height) return null;
@@ -246,6 +246,11 @@ function ItemRow({
         ) : (
           <span className="text-muted">{t.detail.range.none}</span>
         )}
+        {item.added_by_user && (
+          <Badge tone="info" data-testid="added-badge">
+            <UserPen className="size-3.5" aria-hidden /> {t.review.add.badge}
+          </Badge>
+        )}
         {flagged && (
           <Badge tone="bad" data-testid="check-badge">
             <AlertTriangle className="size-3.5" aria-hidden /> {t.review.check.badge}
@@ -295,8 +300,14 @@ function ItemRow({
 
       {(open || editing) && (
         <div className="mt-3">
-          <p className="mb-1 text-xs font-semibold text-fg/80">{t.review.form.evidence}</p>
-          <EvidenceCrop reportId={reportId} page={page} box={item.box} />
+          {item.box ? (
+            <>
+              <p className="mb-1 text-xs font-semibold text-fg/80">{t.review.form.evidence}</p>
+              <EvidenceCrop reportId={reportId} page={page} box={item.box} />
+            </>
+          ) : (
+            <p className="text-xs text-muted">{t.review.add.noEvidence}</p>
+          )}
         </div>
       )}
 
@@ -387,6 +398,142 @@ function ItemRow({
   );
 }
 
+/** "Add a value the reader missed": the same fields as a correction. The
+ * value is saved as checked; one that cannot be real asks first, like a
+ * correction does. */
+function AddValue({ reportId, pageIndex }: { reportId: string; pageIndex: number }) {
+  const t = useT();
+  const locale = useLocale();
+  const f = t.review.form;
+  const add = useAddItem(reportId, pageIndex);
+  const empty: Draft = { name: "", value: "", unit: "", ref_low: "", ref_high: "" };
+  const [open, setOpen] = useState(false);
+  const [draft, setDraft] = useState<Draft>(empty);
+  const [problem, setProblem] = useState<string | null>(null);
+  const [refused, setRefused] = useState<ValueCheck | null>(null);
+  const [done, setDone] = useState<string | null>(null);
+  const field = "min-h-11 w-full rounded-xl border border-border bg-surface px-3 text-base font-normal focus:border-accent";
+
+  async function save(keep = false) {
+    if (!draft.name.trim()) return setProblem(f.nameRequired);
+    if (!draft.value.trim()) return setProblem(t.review.add.valueRequired);
+    setProblem(null);
+    try {
+      const item = await add.mutateAsync({ ...draft, ...(keep ? { keep_unusual: true } : {}) });
+      setDone(item.name);
+      setDraft(empty);
+      setRefused(null);
+      setOpen(false);
+    } catch (e) {
+      const check = implausibleCheck(e);
+      if (check) setRefused(check);
+    }
+  }
+
+  if (!open) {
+    return (
+      <div className="flex flex-col gap-1">
+        <Button
+          type="button"
+          variant="ghost"
+          onClick={() => {
+            setOpen(true);
+            setDone(null);
+          }}
+          className="min-h-11 px-3 text-sm self-start"
+          data-testid="add-value"
+        >
+          <Plus className="size-4" aria-hidden /> {t.review.add.open}
+        </Button>
+        {done && (
+          <p role="status" className="text-xs font-medium text-accent-strong" data-testid="add-done">
+            {t.review.add.done(done)}
+          </p>
+        )}
+      </div>
+    );
+  }
+  const input = (key: keyof Draft, label: string, wide = false) => (
+    <label className={cn("flex flex-col gap-1 text-xs font-semibold text-fg/80", wide && "col-span-2")}>
+      {label}
+      <input
+        name={key}
+        autoComplete="off"
+        className={field}
+        value={draft[key]}
+        onChange={(e) => {
+          setDraft((d) => ({ ...d, [key]: e.target.value }));
+          setRefused(null);
+        }}
+      />
+    </label>
+  );
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        save();
+      }}
+      className="flex flex-col gap-3 rounded-2xl border border-border bg-surface-2/60 px-4 py-3"
+      data-testid="add-form"
+    >
+      <div>
+        <p className="font-semibold">{t.review.add.title}</p>
+        <p className="text-xs text-muted">{t.review.add.lead}</p>
+      </div>
+      <div className="grid grid-cols-2 gap-2">
+        {input("name", f.name, true)}
+        {input("value", f.value)}
+        {input("unit", f.unit)}
+        {input("ref_low", f.refLow)}
+        {input("ref_high", f.refHigh)}
+      </div>
+      {problem && (
+        <p role="alert" className="text-sm font-medium text-bad">
+          {problem}
+        </p>
+      )}
+      {refused && (
+        <div role="alert" className="flex flex-col gap-2 rounded-2xl bg-bad-soft px-4 py-3" data-testid="check-ask">
+          <p className="text-sm font-semibold text-bad">{t.review.check.ask}</p>
+          <p className="text-sm text-fg/90">{checkMessage(refused, t, locale)}</p>
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={() => save(true)}
+            disabled={add.isPending}
+            className="min-h-11 px-4 text-sm self-start"
+            data-testid="check-keep"
+          >
+            {t.review.check.keep}
+          </Button>
+        </div>
+      )}
+      {add.error != null && !implausibleCheck(add.error) && <ErrorNote error={add.error} />}
+      <div className="flex flex-wrap gap-2">
+        <Button type="submit" disabled={add.isPending} className="min-h-11 px-4 text-sm">
+          {t.review.add.save}
+        </Button>
+        <Button
+          type="button"
+          variant="ghost"
+          onClick={() => {
+            setOpen(false);
+            setDraft(empty);
+            setProblem(null);
+            setRefused(null);
+            add.reset();
+          }}
+          disabled={add.isPending}
+          className="min-h-11 px-4 text-sm"
+        >
+          {f.cancel}
+        </Button>
+      </div>
+    </form>
+  );
+}
+
 /** The verify-and-correct list for one page: every value with its verdict,
  * a progress bar, and "confirm the rest" for values already compared. */
 export function ItemsList({
@@ -428,7 +575,10 @@ export function ItemsList({
         <SourceLine page={page} />
       </div>
       {total === 0 ? (
-        <p className="text-muted">{t.detail.noItems}</p>
+        <>
+          <p className="text-muted">{t.detail.noItems}</p>
+          <AddValue reportId={reportId} pageIndex={page.page_index} />
+        </>
       ) : (
         <>
           <div className="flex flex-col gap-2 rounded-2xl bg-accent-soft/40 px-4 py-3" data-testid="review-summary">
@@ -483,6 +633,7 @@ export function ItemsList({
               />
             ))}
           </ul>
+          <AddValue reportId={reportId} pageIndex={page.page_index} />
         </>
       )}
       <p className="text-xs text-muted">{t.detail.disclaimer}</p>

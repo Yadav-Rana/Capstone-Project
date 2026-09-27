@@ -26,7 +26,7 @@ from ..extract import (digital_pages_needing_parse, extract_report,
 from ..ingest import ingest_report
 from ..models import ExtractedItem, Extraction, ItemReview, Page, Report
 from ..review import FIELDS, current_extraction_id, effective, latest_reviews
-from ..schemas import (CheckOut, ConfirmPageOut, ExplanationOut,
+from ..schemas import (AddItemIn, CheckOut, ConfirmPageOut, ExplanationOut,
                        ExplanationResultOut, ExtractQueued, ItemOut, Locale,
                        PageItemsOut, ReportDetail, ReportOut, ReviewIn,
                        ReviewOut)
@@ -361,12 +361,7 @@ async def review_item(
         if check is not None and not body.keep_unusual:
             # the frontend asks the user to look again and can resend with
             # keep_unusual; the detail carries what it needs to say why
-            raise HTTPException(422, {
-                "code": "implausible",
-                "message": ("this value cannot be real as it reads - check "
-                            "it against the paper, or send keep_unusual to "
-                            "keep it as printed"),
-                "check": check.as_dict()})
+            raise _implausible(check)
         kept = check is not None
 
     review = ItemReview(item_id=item.id, user_id=user_id, action=action,
@@ -375,6 +370,76 @@ async def review_item(
     await session.commit()
     await session.refresh(review)
     return _review_out(item, review)
+
+
+def _implausible(check) -> HTTPException:
+    """The refusal the frontend turns into "check it / keep it as printed"."""
+    return HTTPException(422, {
+        "code": "implausible",
+        "message": ("this value cannot be real as it reads - check it "
+                    "against the paper, or send keep_unusual to keep it as "
+                    "printed"),
+        "check": check.as_dict()})
+
+
+@router.post("/{report_id}/pages/{page_index}/items", response_model=ItemOut,
+             status_code=201)
+async def add_item(
+    report_id: uuid.UUID,
+    page_index: int,
+    body: AddItemIn,
+    session: AsyncSession = Depends(get_session),
+    user_id: str = Depends(current_user_id),
+) -> ItemOut:
+    """Add a value the reader missed. It joins the page's current read (the
+    same extraction its other values come from) as a user-added row with no
+    evidence box, checked on the spot - a confirmed review is written with
+    it - so trends, precautions, explanations and the doctor summary use it
+    like any checked value, and Fix / Remove / Undo work on it as usual.
+    The same impossible-value rule applies (422 unless keep_unusual).
+    409 when the page has not been read yet: the list to add to does not
+    exist. A page read again later starts a new list, like every value."""
+    page = await session.scalar(
+        select(Page)
+        .join(Report, Page.report_id == Report.id)
+        .where(Report.id == report_id, Report.user_id == user_id, Report.is_deleted.is_(False),
+               Page.page_index == page_index))
+    if page is None:
+        raise HTTPException(404, "page not found")
+    # the row lock serialises two adds on one page (item_index is unique)
+    extraction = await session.scalar(
+        select(Extraction)
+        .where(Extraction.page_id == page.id, Extraction.is_valid.is_(True))
+        .order_by(Extraction.created_at.desc()).limit(1)
+        .with_for_update())
+    if extraction is None:
+        raise HTTPException(409, "this page has not been read yet - read it "
+                                 "first, then add what it missed")
+    fields = {f: _clean(getattr(body, f)) for f in FIELDS}
+    if not fields["name"] or not fields["value"]:
+        raise HTTPException(422, "a value needs a test name and a value")
+    check = plausibility.check_item(kind="lab_test", **fields)
+    if check is not None and not body.keep_unusual:
+        raise _implausible(check)
+
+    last = await session.scalar(
+        select(func.max(ExtractedItem.item_index))
+        .where(ExtractedItem.extraction_id == extraction.id))
+    item = ExtractedItem(
+        extraction_id=extraction.id,
+        item_index=0 if last is None else last + 1,
+        kind="lab_test", box=None, confidence=None, raw_text=None,
+        loinc_code=loinc.code_for(fields["name"], fields["unit"]),
+        added_by_user=True, **fields)
+    session.add(item)
+    await session.flush()
+    review = ItemReview(item_id=item.id, user_id=user_id, action="confirmed",
+                        kept_unusual=check is not None, **fields)
+    session.add(review)
+    await session.commit()
+    await session.refresh(item)
+    await session.refresh(review)
+    return _item_out(item, review)
 
 
 @router.post("/{report_id}/pages/{page_index}/confirm",

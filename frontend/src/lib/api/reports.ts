@@ -4,7 +4,19 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ApiError, apiBlob, apiJson, apiRequest } from "./client";
 import { keys as predictionKeys } from "./predictions";
 import { keys as trendKeys } from "./trends";
-import type { Check, ConfirmPageResult, ExtractQueued, ImplausibleDetail, PageItems, Report, ReportDetail, Review, ReviewIn } from "./types";
+import type {
+  AddItemIn,
+  Check,
+  ConfirmPageResult,
+  ExtractQueued,
+  ImplausibleDetail,
+  Item,
+  PageItems,
+  Report,
+  ReportDetail,
+  Review,
+  ReviewIn,
+} from "./types";
 
 export const keys = {
   reports: ["reports"] as const,
@@ -103,8 +115,6 @@ export function useUploadReport() {
   });
 }
 
-const itemsPrefix = (reportId: string) => [...keys.report(reportId), "items"] as const;
-
 /** Verify-and-correct one value. The answer (the new verdict) is written
  * straight into the cached items so the row updates without a refetch. */
 export function useReviewItem(reportId: string) {
@@ -132,6 +142,29 @@ export function useReviewItem(reportId: string) {
         qc.invalidateQueries({ queryKey: keys.report(reportId), exact: true });
         qc.invalidateQueries({ queryKey: itemsPrefix(reportId) });
       }
+    },
+  });
+}
+
+const itemsPrefix = (reportId: string) => [...keys.report(reportId), "items"] as const;
+
+/** Add a value the reader missed to one page. It comes back checked, so it
+ * is appended straight into the cached list; the views it feeds refetch. */
+export function useAddItem(reportId: string, pageIndex: number) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (body: AddItemIn) =>
+      apiJson<Item>(`/reports/${reportId}/pages/${pageIndex}/items`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      }),
+    onSuccess: (item) => {
+      qc.setQueriesData<PageItems[]>({ queryKey: itemsPrefix(reportId) }, (pages) =>
+        pages?.map((p) => (p.page_index === pageIndex ? { ...p, items: [...p.items, item] } : p)),
+      );
+      qc.invalidateQueries({ queryKey: predictionKeys.predictions });
+      qc.invalidateQueries({ queryKey: trendKeys.trends });
     },
   });
 }

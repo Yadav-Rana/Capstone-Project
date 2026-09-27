@@ -191,6 +191,15 @@ deterministic via the naming convention in `app/models/base.py`).
   `detail: {code: "implausible", message, check}` unless `keep_unusual:
   true` (the page is the record and a lab can misprint); the override is
   stored on the row (`kept_unusual`).
+- `POST /reports/{id}/pages/{index}/items` — add a value the reader missed:
+  `{name, value, unit?, ref_low?, ref_high?, keep_unusual?}` → `201` item.
+  It joins the page's current read as a row with `added_by_user: true` and
+  no box, checked on the spot (a `confirmed` review is written with it), so
+  trends, predictions, explanations and the doctor summary use it and Fix /
+  Remove / Undo work as usual. Same impossible-value rule (`422` unless
+  `keep_unusual`); `409` when the page has not been read yet. It is never
+  in the extraction payload, so a cache-by-hash copy for another user never
+  carries it; a page read again starts a new list, like every value.
 - `POST /reports/{id}/pages/{index}/confirm` — confirm every still-unreviewed
   value on a page (existing verdicts are kept); `409` if the page has no
   values yet. Values that cannot be real are left unreviewed and counted:

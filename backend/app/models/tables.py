@@ -160,10 +160,16 @@ class ExtractedItem(Base):
     unit: Mapped[str | None] = mapped_column(String(64))
     ref_low: Mapped[str | None] = mapped_column(String(64))
     ref_high: Mapped[str | None] = mapped_column(String(64))
-    box: Mapped[list] = mapped_column(JSONB)  # [x0,y0,x1,y1] contract 0-1000
+    # [x0,y0,x1,y1] contract 0-1000; null only for a value the user added
+    box: Mapped[list | None] = mapped_column(JSONB)
     confidence: Mapped[float | None] = mapped_column(Float)
     raw_text: Mapped[str | None] = mapped_column(Text)
     loinc_code: Mapped[str | None] = mapped_column(String(16), index=True)
+    # a value the reader missed, typed in by the user (POST .../items): it
+    # sits beside the read values of the same extraction, never in its
+    # payload, so cache-by-hash copies can never carry it to another user
+    added_by_user: Mapped[bool] = mapped_column(
+        Boolean, server_default=sql("false"), nullable=False)
 
     extraction: Mapped[Extraction] = relationship(back_populates="items")
 

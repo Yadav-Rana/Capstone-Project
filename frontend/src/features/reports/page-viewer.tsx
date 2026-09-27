@@ -51,6 +51,7 @@ export function PageViewer({
         <Skeleton className="absolute inset-0 rounded-none" />
       )}
       {items.map((it) => {
+        if (!it.box) return null; // added by the user: nothing to point at
         const [x0, y0, x1, y1] = it.box;
         const active = it.item_index === activeIndex;
         const r = it.review;
