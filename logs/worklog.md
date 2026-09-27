@@ -1704,3 +1704,20 @@ purpose: no new data processor, so the consent notice is unchanged.
 2026-09-27 - Committed the backup-model benchmark runs (vlm/eval/results/
 bench-gemini-v2-3.5-flash, -3.8-flash) that back the vlm/README.md 5c table.
 Part A (product) is complete; the rest is owner work and parts B-E.
+
+2026-09-27 - Owner: deleted reports must never come back from the API (checked:
+every report, item, trend, prediction and recovery query already filters
+is_deleted; risk_assessments audit rows are never returned). Consent notice
+v2 (consent-v2): deleting a report removes it from the app; erasing all data
+is an account-deletion request to us - every user is asked again.
+Voice in Hindi/Punjabi found nothing or the wrong thing (owner live tests):
+"बीबी" and "ਬੀ ਪਿਹੜਾ" were not BP keywords, "100 ਛਿਆਸੀ" (half-ITN) was
+not 186, and the BP numbers had words between them ("ਥੱਲੇ ਵਾਲਾ"). Parser now:
+BP spellings as Bhashini writes them; Hindi/Punjabi number words 0-99 +
+सौ/ਸੌ/डेढ़/ढाई compounds -> digits, a unique one-letter near miss counted
+(ਛੇਹਤਰ = 76), a number glued to ਬਟਾ un-glued (ਤੀਹਟਾ); a BP keyword takes the
+next two numbers after it up to the next vital keyword. A garble that stays
+ambiguous (ਛਿਆੀ = 86 or 46) comes out as 100/100, which the plausibility
+check flags so the user records again. prediction_cases 142 OK (13 new),
+plausibility_cases OK, live Bhashini smoke ALL OK (the pa clip now also
+yields BP 130/85 and pulse 76, both actually spoken).
