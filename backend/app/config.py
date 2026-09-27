@@ -54,6 +54,14 @@ class Settings(BaseSettings):
     # which engine POST /reports/{id}/extract runs. "stub" is the canned
     # no-network engine for dev/E2E testing - never spends real quota.
     extract_engine: Literal["gemini", "stub"] = "gemini"
+    # the backup model (app/extract.py): a page the main model could not
+    # read - down after its retries, an unusable answer, or its daily quota
+    # spent - goes to this one, on its own daily quota. Same provider and
+    # key, a different model (so a per-model overload or quota does not hit
+    # both). Empty = no backup. Benchmarked on the same 12 pages as the main
+    # model before being chosen (vlm/README.md).
+    extract_fallback_model: str = "gemini-3.5-flash"
+    extract_fallback_daily_limit: int = 20
     # run extraction automatically when ingestion finishes (default off so
     # test uploads don't silently burn the 20/day precision quota)
     auto_extract: bool = False
@@ -66,6 +74,10 @@ class Settings(BaseSettings):
     # fresh quota_ledger row, keeping quota tests repeatable within one day
     stub_model: str = "stub-v1"
     stub_daily_limit: int = 1_000_000
+    # test knobs for the backup path: the main stub fails every call
+    # (as if the service were down), and the backup stub's model name
+    stub_fail: bool = False
+    stub_fallback_model: str = ""
     # Neon Auth (app/auth.py). One auth server PER BRANCH, so it follows
     # APP_ENV like the DB URL; derived from the DB endpoint unless set.
     neon_auth_url: str = ""

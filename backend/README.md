@@ -266,6 +266,20 @@ the step-6 bench runner (12/12 contract-valid): v2 prompt verbatim,
 `gemini-3.7-flash`, norm1000 boxes. Raw model text is kept on disk next to
 the page image as evidence (`<index>.<engine>.raw.txt`).
 
+**Backup model** (`EXTRACT_FALLBACK_MODEL`, default `gemini-3.5-flash`,
+chosen on the same 12-page benchmark - vlm/README.md 5c): a scanned page the
+main model could not read - an error after its own retries (an outage, a
+timeout), an answer that fails the contract, or its daily quota spent -
+goes to the backup, on its own quota_ledger row
+(`EXTRACT_FALLBACK_DAILY_LIMIT`, 20). The page is masked once and the same
+masked copy goes to both; a masking failure sends nothing anywhere. The read
+records the model that produced it (`model_id`), which the report page
+shows. Only when every model is at its daily limit does the page wait
+(`pending`); when every model it reached failed, it is `failed` and "Try
+again" re-runs the ladder. Empty `EXTRACT_FALLBACK_MODEL` = no backup. Tests
+use `STUB_FAIL` (the main stub fails like an outage) and
+`STUB_FALLBACK_MODEL`.
+
 ### Recovery sweep (`app/recovery.py`)
 
 Two states are written before slow work and cleared after it, so a crash

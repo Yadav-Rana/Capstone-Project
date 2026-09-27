@@ -222,13 +222,17 @@ def main() -> int:
     ap.add_argument("--thinking-budget", type=int, default=0,
                     help="Gemini thinking token budget; 0 = off, for parity with "
                          "the greedy no-thinking Qwen engines")
+    ap.add_argument("--tag", default="",
+                    help="results folder suffix, so another model does not "
+                         "overwrite the pinned model's results")
     ap.add_argument("--sleep", type=float, default=7.0,
                     help="seconds between calls, keeps under the ~10 RPM free tier")
     args = ap.parse_args()
 
     key = api_key()
     prompt = (VLM_DIR / "prompts" / f"extract_{args.prompt}.md").read_text(encoding="utf-8")
-    results_dir = VLM_DIR / "eval" / "results" / f"bench-gemini-{args.prompt}"
+    suffix = f"-{args.tag}" if args.tag else ""
+    results_dir = VLM_DIR / "eval" / "results" / f"bench-gemini-{args.prompt}{suffix}"
     results_dir.mkdir(parents=True, exist_ok=True)
     selection = select_pages(args.pages)
 

@@ -83,10 +83,12 @@ class GeminiEngine:
     provider = "gemini"
     prompt_version = "v2"
 
-    def __init__(self) -> None:
+    def __init__(self, model_id: str | None = None,
+                 daily_limit: int | None = None) -> None:
         settings = get_settings()
-        self.model_id = settings.gemini_model
-        self.daily_limit = settings.gemini_daily_limit
+        self.model_id = model_id or settings.gemini_model
+        self.daily_limit = (settings.gemini_daily_limit if daily_limit is None
+                            else daily_limit)
         self._prompt = _load_prompt(self.prompt_version)
 
     async def _post(self, client: httpx.AsyncClient, payload: dict,
@@ -196,13 +198,18 @@ class StubEngine:
     provider = "stub"
     prompt_version = "v2"
 
-    def __init__(self) -> None:
+    def __init__(self, model_id: str | None = None,
+                 daily_limit: int | None = None, fail: bool = False) -> None:
         settings = get_settings()
-        self.model_id = settings.stub_model
-        self.daily_limit = settings.stub_daily_limit
+        self.model_id = model_id or settings.stub_model
+        self.daily_limit = (settings.stub_daily_limit if daily_limit is None
+                            else daily_limit)
+        self.fail = fail
 
     async def extract(self, image_bytes: bytes, mime_type: str,
                       width: int, height: int) -> EngineResult:
+        if self.fail:   # STUB_FAIL: stands in for a provider outage
+            raise RuntimeError("stub engine: simulated 503 Service Unavailable")
         doc = copy.deepcopy(_STUB_DOC)
         audit = normalize_boxes(doc, 1000, 1000)
         return EngineResult(raw=json.dumps(doc), parsed=doc, parse_error=None,
@@ -210,7 +217,22 @@ class StubEngine:
 
 
 def get_engine() -> Engine:
-    """The engine POST /reports/{id}/extract runs, per EXTRACT_ENGINE."""
-    if get_settings().extract_engine == "stub":
-        return StubEngine()
-    return GeminiEngine()
+    """The main engine POST /reports/{id}/extract runs, per EXTRACT_ENGINE."""
+    return get_engines()[0]
+
+
+def get_engines() -> list[Engine]:
+    """The main engine, then the backup (EXTRACT_FALLBACK_MODEL) when one is
+    set and differs - the order app/extract.py tries them in."""
+    s = get_settings()
+    if s.extract_engine == "stub":
+        engines: list[Engine] = [StubEngine(fail=s.stub_fail)]
+        if s.stub_fallback_model and s.stub_fallback_model != s.stub_model:
+            engines.append(StubEngine(s.stub_fallback_model,
+                                      s.extract_fallback_daily_limit))
+        return engines
+    engines = [GeminiEngine()]
+    if s.extract_fallback_model and s.extract_fallback_model != s.gemini_model:
+        engines.append(GeminiEngine(s.extract_fallback_model,
+                                    s.extract_fallback_daily_limit))
+    return engines

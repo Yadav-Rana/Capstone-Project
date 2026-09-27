@@ -222,7 +222,26 @@ Gotchas that cost a run each (2026-08-15):
   in meta as `thoughts_tokens`).
 
 The runner is resumable exactly like the others: rate-limited pages get no
-meta file and are picked up by re-running the same command.
+meta file and are picked up by re-running the same command. `--model` with
+`--tag` writes another model's run to its own folder
+(`bench-gemini-v2-<tag>`), leaving the pinned model's results alone.
+
+**Choosing the backup model (2026-09-27)** - the app's second engine when
+3.7 is down or out of quota (backend `EXTRACT_FALLBACK_MODEL`). Same 12
+pages, prompt v2, norm1000, same scorer:
+
+| model | pages | contract-valid | pair recall | pair grounded | name grounded | median s/page |
+|---|---|---|---|---|---|---|
+| gemini-3.7-flash (main) | 12 | 12 | 0.992 | 0.985 | 0.986 | 7.2 |
+| **gemini-3.5-flash** (backup) | 11 | 11 | 0.992 | 1.000 | 1.000 | 32.2 |
+| gemini-3.8-flash | 6 | 6 | 0.982 | 0.966 | 0.969 | 24.5 |
+
+3.8 hit 429 after 6 pages (a smaller free allowance - a poor backup); 3.5
+matches 3.7 on every metric, 4x slower. One page of 3.5 was not scored (rate
+limited on the last call). A live call through the backend engine returned
+a reversed box on one item, which the contract rejects exactly as it would
+for 3.7 - the backup raises the odds of a read, it does not bypass the
+referee.
 
 ## 6. Eyeball the boxes
 

@@ -43,7 +43,7 @@ from .db import SessionLocal
 from .models import ExtractedItem, Extraction, Page, Report
 from .storage import MIME_SUFFIX, page_image_path, page_raw_path, upload_path
 from .vlm.contract import CONTRACT_VERSION, validate
-from .vlm.engines import Engine, EngineResult, QuotaExhaustedError, get_engine
+from .vlm.engines import Engine, EngineResult, QuotaExhaustedError, get_engines
 from .vlm.quota import try_acquire
 
 log = logging.getLogger(__name__)
@@ -182,9 +182,11 @@ async def _persist_result(session, page: Page, engine: Engine,
     return is_valid
 
 
-async def _extract_page(session, page: Page, engine: Engine) -> None:
+async def _extract_page(session, page: Page, engines: list[Engine]) -> None:
     """One page through the cost ladder. Raises QuotaExhaustedError with the
-    page left pending; any other engine failure marks the page failed."""
+    page left pending when every model is out of quota; when every model it
+    reached failed, the page is marked failed."""
+    engine = engines[0]   # the idempotence and cache checks key on it
     # Re-check status right before working: a second queued task (double
     # POST /extract) must not re-spend quota on a page another task already
     # picked up. (A crash mid-call can strand a page in 'extracting' - a
@@ -213,55 +215,95 @@ async def _extract_page(session, page: Page, engine: Engine) -> None:
         await session.commit()
         return
 
-    if not await try_acquire(session, engine.provider, engine.model_id,
-                             engine.daily_limit):
-        await session.rollback()  # drop the unspent upsert attempt
-        raise QuotaExhaustedError(
-            f"{engine.provider}/{engine.model_id} ledger at daily limit "
-            f"{engine.daily_limit}")
-    # spend + status land together BEFORE the slow model call
-    page.status = "extracting"
-    await session.commit()
-
+    # Then the models, main first: each is tried only when the one before
+    # could not produce a valid read - an error after its own retries (an
+    # outage, a timeout), an answer that fails the contract, or its daily
+    # quota spent. Each spends from its own quota_ledger row. The page is
+    # masked once and the same masked copy goes to every model.
     image_path = page_image_path(str(page.report_id), page.page_index)
-    try:
-        # the engine only ever sees the MASKED copy (app/redact.py); a
-        # redaction failure is caught below and never falls back to the
-        # original bytes
-        image_bytes, audit = await redact.for_sending(image_path,
-                                                      page.image_sha256)
-        page.redaction = audit
+    image_bytes = None
+    for n, eng in enumerate(engines):
+        last = n == len(engines) - 1
+        if not await try_acquire(session, eng.provider, eng.model_id,
+                                 eng.daily_limit):
+            await session.rollback()  # drop the unspent upsert attempt
+            # the rollback expired every loaded object: reload the page
+            # before touching it again (async sessions cannot lazy-load)
+            await session.refresh(page)
+            log.info("page %s: %s/%s at its daily limit%s", page.id,
+                     eng.provider, eng.model_id, "" if last else ", next model")
+            continue
+        # spend + status land together BEFORE the slow model call
+        page.status = "extracting"
         await session.commit()
-        result = await engine.extract(image_bytes, "image/png",
-                                      page.width or 0, page.height or 0)
-    except QuotaExhaustedError:
-        page.status = "pending"  # provider knows better than our ledger
-        await session.commit()
-        raise
-    except FileNotFoundError as e:
-        # not an engine problem: the data dir is gone (container recreated
-        # without its volume). Re-uploading the same file rebuilds it.
-        log.error("page %s: image missing on disk (%s) - data dir lost? "
-                  "re-uploading the same file restores it", page.id, e.filename)
-        page.status = "failed"
-        await session.commit()
-        return
-    except Exception:
-        log.exception("engine %s failed on page %s", engine.name, page.id)
-        page.status = "failed"
-        await session.commit()
-        return
 
-    is_valid = await _persist_result(session, page, engine, result)
-    page.status = "extracted" if is_valid else "failed"
+        if image_bytes is None:
+            try:
+                # the engine only ever sees the MASKED copy (app/redact.py);
+                # a redaction failure never falls back to the original
+                # bytes, and is not a model problem - no other model is tried
+                image_bytes, audit = await redact.for_sending(
+                    image_path, page.image_sha256)
+                page.redaction = audit
+                await session.commit()
+            except FileNotFoundError as e:
+                # the data dir is gone (container recreated without its
+                # volume). Re-uploading the same file rebuilds it.
+                log.error("page %s: image missing on disk (%s) - data dir "
+                          "lost? re-uploading the same file restores it",
+                          page.id, e.filename)
+                page.status = "failed"
+                await session.commit()
+                return
+            except Exception:
+                log.exception("masking failed on page %s - nothing sent",
+                              page.id)
+                page.status = "failed"
+                await session.commit()
+                return
+
+        try:
+            result = await eng.extract(image_bytes, "image/png",
+                                       page.width or 0, page.height or 0)
+        except QuotaExhaustedError:
+            # the provider knows better than our ledger
+            log.info("page %s: %s says its daily quota is spent", page.id,
+                     eng.model_id)
+            continue
+        except Exception:
+            log.exception("engine %s/%s failed on page %s%s", eng.name,
+                          eng.model_id, page.id,
+                          "" if last else " - trying the next model")
+            if last:
+                page.status = "failed"
+                await session.commit()
+                return
+            continue
+
+        if await _persist_result(session, page, eng, result):
+            page.status = "extracted"
+            await session.commit()
+            return
+        log.warning("page %s: %s/%s answer failed the contract%s", page.id,
+                    eng.name, eng.model_id,
+                    "" if last else " - trying the next model")
+        if last:
+            page.status = "failed"
+            await session.commit()
+            return
+        await session.commit()   # keep the invalid row: the audit trail
+
+    # every model was at its daily limit: the page waits for the reset
+    page.status = "pending"
     await session.commit()
+    raise QuotaExhaustedError("every extraction model is at its daily limit")
 
 
 async def extract_report(report_id, engine: Engine | None = None) -> None:
     """Background task: re-parse digital pages that need it (zero cost),
-    then run every eligible scanned page through the engine. Failed pages
-    are re-eligible (append-only makes re-runs safe)."""
-    engine = engine or get_engine()
+    then run every eligible scanned page through the engines (main, then the
+    backup). Failed pages are re-eligible (append-only makes re-runs safe)."""
+    engines = [engine] if engine is not None else get_engines()
     async with SessionLocal() as session:
         digital_pages = list(await session.scalars(
             digital_pages_needing_parse(report_id)))
@@ -283,7 +325,7 @@ async def extract_report(report_id, engine: Engine | None = None) -> None:
             return
         for page in pages:
             try:
-                await _extract_page(session, page, engine)
+                await _extract_page(session, page, engines)
             except QuotaExhaustedError as e:
                 log.warning("stopping extraction of report %s: %s",
                             report_id, e)

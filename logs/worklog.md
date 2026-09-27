@@ -1668,3 +1668,35 @@ after delete, rows/files kept, re-upload makes a new report beside the
 deleted one, a third upload finds the live copy) ALL OK; e2e_api 103/103;
 review, trends, prediction, glossary, consent ALL OK; browser checks spec
 2/2 (mobile + desktop).
+
+## 2026-09-27 - Adding a missed value; backup extraction model
+
+Owner: finish the remaining product items (A) one by one, committing as we
+go. Docs, deploy, evaluation and thesis (B-E) stay with the owner.
+
+Adding a missed value (bc1e03b): POST /reports/{id}/pages/{index}/items
+appends a user-typed row to the page's current read (added_by_user, box
+null - migration 2f6a8c4d1e57, applied to dev and prod) with a confirmed
+review, so every consumer handles it unchanged; same impossible-value rule;
+409 on an unread page; never in the payload, so cache-by-hash copies never
+carry it (tested with a second user). UI: "Add a value the list missed"
+under each page's values, "Added by you" badge, no box on the page.
+add_value_api (new) ALL OK; browser add-value spec 2/2 (mobile + desktop).
+
+Backup extraction model: app/extract.py tries gemini-3.7-flash, then
+gemini-3.5-flash (EXTRACT_FALLBACK_MODEL) when the one before errors after
+its retries, fails the contract, or is out of daily quota; own ledger rows,
+masked once, the read records its model. Benchmark (same 12 pages, v2,
+norm1000; vlm/run_bench.py gained --tag): 3.5 recall 0.992 / grounded
+1.000 / 11 of 11 valid / 32 s a page; 3.8 recall 0.982 and a 429 after 6
+pages; 3.7 unchanged 0.992 / 0.985 / 12 of 12 / 7 s. One live call through
+the backend engine: 22 s, one reversed box that the contract rejects - the
+backup raises the odds, it does not bypass the referee. Found by the new
+fallback_api test: a rollback after a spent quota expired the page and the
+next log line crashed the task (MissingGreenlet), so "every model out of
+quota" only looked right by accident; the page is reloaded now and no
+server log shows the crash. fallback_api (new, stub engines: STUB_FAIL,
+STUB_FALLBACK_MODEL) ALL OK; e2e_api phases A B C D G 48/48 on the fix;
+full regression before it: e2e_api 103/103, review, trends, prediction,
+glossary, consent, delete_plausibility ALL OK. Same provider and key on
+purpose: no new data processor, so the consent notice is unchanged.
