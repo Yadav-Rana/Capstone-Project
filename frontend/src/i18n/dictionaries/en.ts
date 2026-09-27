@@ -451,6 +451,7 @@ export const en = {
     rights: {
       title: "Your choice, any time",
       body: "You can say no now and still use text-layer PDFs and typed readings; photos and scans will wait unread. You can change your answer any time from Profile. Withdrawing stops any further sending, but what was already sent cannot be recalled.",
+      deletion: "You can delete any report from its page; it is removed from the app and never shown again. To have all your data erased, ask us to delete your account.",
     },
     agree: "I agree",
     decline: "Not now",

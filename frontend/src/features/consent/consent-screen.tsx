@@ -116,6 +116,7 @@ export function ConsentScreen({ next }: { next: string }) {
           </Section>
           <Section icon={UserCheck} title={t.consent.rights.title}>
             <p className={p}>{t.consent.rights.body}</p>
+            <p className={p}>{t.consent.rights.deletion}</p>
           </Section>
         </div>
 

@@ -23,7 +23,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from .models import UserPreference
 
 # Bump when the notice text changes in a way the user must see again.
-CONSENT_VERSION = "consent-v1"
+# v2 (2026-09-27): says how deletion works - a deleted report is gone
+# from the app; erasing everything is an account deletion request.
+CONSENT_VERSION = "consent-v2"
 
 # The services named on the notice - what the user is agreeing to.
 EXTERNAL_SERVICES = ("gemini", "bhashini")
