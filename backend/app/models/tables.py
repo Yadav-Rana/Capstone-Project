@@ -327,6 +327,42 @@ class UserPreference(TimestampMixin, Base):
     )
 
 
+class DeletionRequest(TimestampMixin, Base):
+    """A user asking for their whole account to be erased (app/account.py).
+    The app never erases on its own: the request is the record, the owner
+    is emailed, and the erasure itself is done by hand. One open request
+    per account (partial unique index). email is the account's address
+    when it was made, so the owner can still reply after the erasure.
+    notified_status is what the owner was last told ("open", then
+    "withdrawn" if the user changes their mind); the sweep resends while
+    it lags behind status."""
+    __tablename__ = "deletion_requests"
+
+    id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), primary_key=True,
+        server_default=sql("gen_random_uuid()"))
+    user_id: Mapped[str] = mapped_column(String(64), index=True)
+    email: Mapped[str | None] = mapped_column(Text)
+    reason: Mapped[str] = mapped_column(String(24))
+    note: Mapped[str | None] = mapped_column(Text)
+    status: Mapped[str] = mapped_column(
+        String(16), server_default=sql("'open'"), nullable=False)
+    notified_status: Mapped[str | None] = mapped_column(String(16))
+    notify_attempts: Mapped[int] = mapped_column(
+        Integer, server_default=sql("0"), nullable=False)
+    notify_error: Mapped[str | None] = mapped_column(Text)
+
+    __table_args__ = (
+        Index("uq_deletion_requests_open", "user_id", unique=True,
+              postgresql_where=sql("status = 'open'")),
+        CheckConstraint("status in ('open','withdrawn','done')",
+                        name="status"),
+        CheckConstraint(
+            "reason in ('privacy','not_useful','hard_to_use','other_app',"
+            "'other')", name="reason"),
+    )
+
+
 class QuotaLedger(Base):
     """Daily request counter per provider model - the 20-requests/day/model
     Gemini free tier makes this load-bearing, not bookkeeping. quota_date is

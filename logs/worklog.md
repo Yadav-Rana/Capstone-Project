@@ -1727,3 +1727,18 @@ yields BP 130/85 and pulse 76, both actually spoken).
 Marked the structure decision done: the code is feature-driven
 (frontend/src/features/, backend/app/ modules by concern). Remaining open
 items (README, VLM deploy, object storage) belong to parts B-E.
+
+## 2026-10-02 - Account deletion requests
+
+Owner asked for a form behind the consent notice's "ask us to delete your
+account", with reasons, mailed through a free provider to the GitHub email.
+Built: `deletion_requests` table (migration 5d1c9e7a3b20, applied to dev),
+`app/account.py` (Resend free tier mail to OWNER_EMAIL; row first, mail
+after; sweep retries; withdrawal mails too), `GET/POST/DELETE
+/account/deletion-request` (one open per account, 3/day), and the Profile
+card under a new "Your data and account" heading, linked from the consent
+notice once answered (en/hi/pa). Checked: local API cases (create, double
+tap, withdraw, failed-mail retry, nothing to retract, 429, 422) and a
+Playwright run on mobile + desktop (reason required, survives reload,
+reply address shown, withdraw). RESEND_API_KEY still to be created by the
+owner; prod migration not run yet.

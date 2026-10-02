@@ -143,6 +143,18 @@ export interface Preferences {
   consent: Consent;
 }
 
+export type DeletionReason = "privacy" | "not_useful" | "hard_to_use" | "other_app" | "other";
+
+/** An open request to erase the whole account (done by hand). */
+export interface DeletionRequest {
+  id: string;
+  reason: DeletionReason;
+  note: string | null;
+  email: string | null; // where the reply will go
+  status: "open";
+  created_at: string;
+}
+
 // -- prediction & precaution layer + vitals ---------------------------------
 
 export interface Profile {

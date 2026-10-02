@@ -38,6 +38,12 @@ component owns its env file: `frontend/.env.local`, `vlm/.env`, this one):
 - `AUTH_MODE` — `jwt` (default: verify Neon Auth bearer tokens) or `header`
   (trust `X-User-Id`, for local curl/Swagger poking only — the app refuses
   to start with it under `APP_ENV=prod`)
+- `OWNER_EMAIL`, `RESEND_API_KEY` — where account-deletion requests are
+  mailed, through Resend's free tier (`app/account.py`). Without a verified
+  domain Resend sends only from `onboarding@resend.dev` and only to the
+  address the Resend account was opened with, so open it with
+  `OWNER_EMAIL`. No key = requests are stored but not mailed; the recovery
+  sweep mails them once a key is set. `MAIL_FROM` overrides the sender.
 
 Identity is **Neon Auth** (managed `neon_auth` schema — `user`, `session`,
 `jwks`, …). App tables reference `neon_auth."user".id` as plain indexed text,
@@ -231,6 +237,17 @@ deterministic via the naming convention in `app/models/base.py`).
   consent notice (`app/consent.py`). `version` must be the current one
   (`409` otherwise); `given: false` is an answer too (declined, or
   withdrawn later from Profile).
+- `GET / POST / DELETE /account/deletion-request` — asking for the whole
+  account to be erased (`app/account.py`, table `deletion_requests`,
+  migration `5d1c9e7a3b20`). POST `{reason, note?}` (`reason` one of
+  privacy / not_useful / hard_to_use / other_app / other; note <= 1000
+  chars) stores the request with the account's email from `neon_auth."user"`
+  and mails the owner; with one already open it returns that one (`200`, a
+  partial unique index keeps it to one). At most 3 a day (`429`). GET
+  returns the open request or `null`; DELETE withdraws it (`204`, `404` when
+  none) and mails the owner that it was withdrawn - unless the first mail
+  never went. Nothing is erased automatically: the owner does it by hand.
+  A mail that fails is retried by the recovery sweep (up to 8 attempts).
 - `GET /glossary?locale=` — the vetted plain-language glossary
   (`app/glossary/`, PLAN §10): one entry per LOINC code in the catalogue,
   six fields (name, what, why, high, low, affects) written from the

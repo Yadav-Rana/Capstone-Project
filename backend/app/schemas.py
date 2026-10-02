@@ -248,6 +248,28 @@ class ConsentIn(BaseModel):
     given: bool
 
 
+DeletionReason = Literal["privacy", "not_useful", "hard_to_use", "other_app",
+                         "other"]
+
+
+class DeletionRequestIn(BaseModel):
+    reason: DeletionReason
+    note: str | None = Field(None, max_length=1000)
+
+
+class DeletionRequestOut(BaseModel):
+    """The account's open deletion request (app/account.py). The erasure
+    is done by hand; `email` is where the owner will reply."""
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    reason: DeletionReason
+    note: str | None
+    email: str | None
+    status: str
+    created_at: datetime
+
+
 class PreferencesOut(BaseModel):
     locale: Locale | None = None   # null = not chosen yet (first login)
     consent: ConsentOut

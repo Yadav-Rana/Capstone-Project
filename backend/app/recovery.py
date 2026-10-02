@@ -31,6 +31,7 @@ from datetime import timedelta
 
 from sqlalchemy import delete, func, select, update
 
+from . import account
 from .config import get_settings
 from .db import SessionLocal
 from .ingest import ingest_report
@@ -100,7 +101,11 @@ async def sweep(report_id=None) -> dict:
     async with SessionLocal() as session:
         pages = await release_stale_pages(session, report_id)
         reports = await requeue_stale_reports(session, report_id)
-    return {"pages_released": pages, "reports_requeued": reports}
+    result = {"pages_released": pages, "reports_requeued": reports}
+    if report_id is None:
+        # deletion-request mails that failed or waited for a key
+        result["deletion_mails_sent"] = await account.notify_pending()
+    return result
 
 
 async def periodic_sweep() -> None:

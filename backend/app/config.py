@@ -119,6 +119,16 @@ class Settings(BaseSettings):
     # and stalls ~45 s per connection before falling back; forcing the A
     # record keeps connects at ~2 s. TLS still verifies the hostname.
     db_prefer_ipv4: bool = True
+    # account-deletion requests (app/account.py) are emailed to the owner
+    # through Resend's free tier (3,000 mails/month). Without a verified
+    # domain Resend sends only from onboarding@resend.dev and only to the
+    # address the Resend account was made with - which is exactly the
+    # owner's inbox here. No key = requests are still stored and listed,
+    # just not mailed; the sweep mails them once a key is set.
+    resend_api_key: str = ""
+    resend_url: str = "https://api.resend.com/emails"
+    owner_email: str = ""
+    mail_from: str = "Sehat Sathi <onboarding@resend.dev>"
     # local file storage root (uploads + rendered page images); swap to a
     # volume/object store at deploy time by pointing DATA_DIR elsewhere
     data_dir: Path = BACKEND_DIR / "data"

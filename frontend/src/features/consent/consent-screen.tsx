@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { EyeOff, Lock, Send, Stethoscope, UserCheck } from "lucide-react";
 import { LogoMark } from "@/components/logo";
@@ -117,6 +118,16 @@ export function ConsentScreen({ next }: { next: string }) {
           <Section icon={UserCheck} title={t.consent.rights.title}>
             <p className={p}>{t.consent.rights.body}</p>
             <p className={p}>{t.consent.rights.deletion}</p>
+            {/* only once answered: before that, the gate would bring the
+                user straight back here */}
+            {consent?.version != null && (
+              <Link
+                href="/profile#delete-account"
+                className="self-start text-sm font-semibold text-accent-strong underline underline-offset-4 min-h-11 inline-flex items-center"
+              >
+                {t.consent.rights.deletionLink}
+              </Link>
+            )}
           </Section>
         </div>
 
