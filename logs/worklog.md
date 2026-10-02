@@ -1742,3 +1742,9 @@ tap, withdraw, failed-mail retry, nothing to retract, 429, 422) and a
 Playwright run on mobile + desktop (reason required, survives reload,
 reply address shown, withdraw). RESEND_API_KEY still to be created by the
 owner; prod migration not run yet.
+
+## 2026-10-02 - Prod migration
+
+Owner approved: prod migrated 2f6a8c4d1e57 -> 5d1c9e7a3b20
+(deletion_requests); prod head is now 5d1c9e7a3b20. RESEND_API_KEY still
+to be created by the owner.
