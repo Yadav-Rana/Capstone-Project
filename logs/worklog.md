@@ -1748,3 +1748,22 @@ owner; prod migration not run yet.
 Owner approved: prod migrated 2f6a8c4d1e57 -> 5d1c9e7a3b20
 (deletion_requests); prod head is now 5d1c9e7a3b20. RESEND_API_KEY still
 to be created by the owner.
+
+## 2026-10-20 - Walkthrough video: script and storyboard
+
+Owner asked for a 15-20 min captioned walkthrough video (no voiceover,
+no music), demo plus code explanation, desktop and mobile. Decisions:
+recorded on the local setup only (Next :3000 -> FastAPI :8000 -> Neon dev
+branch) with a fresh Playwright Chromium profile; demo accounts seeded on
+dev from the invented `demo/reports` (persona Ramesh Kumar: 01 and 02
+pre-checked, 03 and the 08 phone photo uploaded on camera, 1-2 Gemini
+requests); voice clips made with neural TTS in Hindi, Punjabi and English
+and fed to Chromium as the microphone, captions romanized as spoken.
+Voice lines use vitals only, because voice logging does not handle
+medicines (the Home tile copy "sugar, BP or medicine" overstates it -
+raised with the owner). Style baseline: Screen Studio/capptivo-like inset
+footage with click-driven zoom, composed in Remotion, finished with
+ffmpeg. Script v1 (~18:30, 11 chapters incl. 11 code scenes and the
+benchmark numbers) is in `video/SCRIPT.md`; `video/` is kept out of git
+(.git/info/exclude) for now. Waiting on owner approval and title-card
+details.
