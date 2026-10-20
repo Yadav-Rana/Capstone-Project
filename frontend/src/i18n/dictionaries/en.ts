@@ -17,7 +17,7 @@ export const en = {
     greeting: (name?: string | null) => (name ? `Namaste, ${name.split(" ")[0]}` : "Namaste"),
     prompt: "What would you like to do?",
     upload: { title: "Upload a report", hint: "PDF or photo of a lab report" },
-    speak: { title: "Speak to log", hint: "Say your sugar, BP or medicine" },
+    speak: { title: "Speak to log", hint: "Say your sugar, BP, weight or pulse" },
     trends: { title: "My trends", hint: "See how values change over time" },
     doctor: { title: "For the doctor", hint: "A one-page summary to carry" },
     glossary: { title: "Understand your tests", hint: "Plain-language notes on common lab tests" },
