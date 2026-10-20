@@ -17,10 +17,13 @@ import { formatValue } from "@/features/trends/trend-card";
 
 const outside = (p: TrendPoint) => p.flag === "low" || p.flag === "high";
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+// short sections never split across pages; a long one (the test history)
+// must be allowed to, or the browser pushes it whole onto the next page and
+// leaves the first one mostly blank - its rows still never split
+function Section({ title, long = false, children }: { title: string; long?: boolean; children: React.ReactNode }) {
   return (
-    <section className="flex flex-col gap-2 break-inside-avoid">
-      <h2 className="text-base font-bold border-b border-border pb-1">{title}</h2>
+    <section className={`flex flex-col gap-2 ${long ? "" : "break-inside-avoid"}`}>
+      <h2 className="text-base font-bold border-b border-border pb-1 break-after-avoid">{title}</h2>
       {children}
     </section>
   );
@@ -138,7 +141,7 @@ export function DoctorSummary() {
               )}
             </Section>
 
-            <Section title={s.history}>
+            <Section title={s.history} long>
               <div className="overflow-x-auto">
                 <table className="w-full text-sm" data-testid="doctor-history">
                   <thead>
