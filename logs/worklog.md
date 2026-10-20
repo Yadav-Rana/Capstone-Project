@@ -1767,3 +1767,33 @@ ffmpeg. Script v1 (~18:30, 11 chapters incl. 11 code scenes and the
 benchmark numbers) is in `video/SCRIPT.md`; `video/` is kept out of git
 (.git/info/exclude) for now. Waiting on owner approval and title-card
 details.
+
+## 2026-10-20 - Walkthrough video: production setup and app fixes found by rehearsal
+
+Owner approved script v1 with changes: title-card details from the
+submitted synopsis (Yadav Kumar Rana, GU-2022-3004, guide Mr. Deepak
+Kumar, SCS, GNA University), numerals in captions, app fixes allowed
+before recording. Script v2 adds a coverage matrix against the synopsis'
+11 objectives and a risk table.
+
+Pipeline (all local, under `video/`, out of git): demo accounts seeded on
+the Neon dev branch through the real auth chain and API (`seed/seed.py`,
+`seed/reset.py`); voice clips from Bhashini TTS, each round-tripped through
+the app's own BhashiniEngine + parse_vitals before use (4/4 exact:
+hi 140 + 130/85, pa 128/82 + 84 kg, en 132 + 138/88, en 300/20 + 110);
+Playwright takes in a fresh headless Chromium on a `next build`
+production server, captured with the CDP screencast at true 2x
+(`--force-device-scale-factor` is needed, or frames come out 1x) plus an
+event log driving the edit; Remotion 4.0.537 for the composition.
+
+Findings from the dress rehearsals, fixed and pushed:
+- Speak tile promised medicine logging (76633cc).
+- A duplicate upload never told the user: the note was set and the page
+  navigated away in the same tick; the activity bar now says it (841a1f1).
+- The doctor summary printed with page 1 mostly blank because every
+  section was break-inside: avoid and the test history is longer than a
+  page (e3bcd70). PDF generation dropped from 228 s to 0.25 s with it.
+Noted, not changed: no header link to Profile once the profile is full.
+Chrome's fake microphone loops its file, so mic clips are padded with
+silence; Gemini 3.7 Flash hit an httpx ReadError once and the backup
+model read the photo (35/35 values, 15 details masked).
