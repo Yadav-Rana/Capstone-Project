@@ -494,6 +494,7 @@ export const hi: Dictionary = {
   activity: {
     uploading: (name: string) => `${name} अपलोड हो रही है…`,
     uploaded: (name: string) => `${name} अपलोड हो गई।`,
+    duplicate: (name: string) => `${name} पहले ही अपलोड हो चुकी है - यह वही रिपोर्ट है।`,
     open: "खोलें",
   },
   theme: { toDark: "डार्क मोड चालू करें", toLight: "लाइट मोड चालू करें" },

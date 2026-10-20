@@ -494,6 +494,7 @@ export const pa: Dictionary = {
   activity: {
     uploading: (name: string) => `${name} ਅੱਪਲੋਡ ਹੋ ਰਹੀ ਹੈ…`,
     uploaded: (name: string) => `${name} ਅੱਪਲੋਡ ਹੋ ਗਈ।`,
+    duplicate: (name: string) => `${name} ਪਹਿਲਾਂ ਹੀ ਅੱਪਲੋਡ ਹੋ ਚੁੱਕੀ ਹੈ - ਇਹ ਉਹੀ ਰਿਪੋਰਟ ਹੈ।`,
     open: "ਖੋਲ੍ਹੋ",
   },
   theme: { toDark: "ਡਾਰਕ ਮੋਡ ਚਾਲੂ ਕਰੋ", toLight: "ਲਾਈਟ ਮੋਡ ਚਾਲੂ ਕਰੋ" },

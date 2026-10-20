@@ -496,6 +496,7 @@ export const en = {
   activity: {
     uploading: (name: string) => `Uploading ${name}…`,
     uploaded: (name: string) => `${name} uploaded.`,
+    duplicate: (name: string) => `${name} was already uploaded - this is the same report.`,
     open: "Open",
   },
   theme: { toDark: "Switch to dark mode", toLight: "Switch to light mode" },

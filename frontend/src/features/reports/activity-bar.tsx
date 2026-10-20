@@ -10,7 +10,7 @@ import type { Report } from "@/lib/api/types";
 
 const SHOW_DONE_MS = 8_000;
 
-type Upload = { status: string; file: string; report?: Report; submittedAt: number };
+type Upload = { status: string; file: string; report?: Report; duplicate?: boolean; submittedAt: number };
 
 /**
  * A slim strip under the header for work that outlives its screen: an
@@ -26,6 +26,9 @@ export function ActivityBar() {
       status: m.state.status,
       file: (m.state.variables as File | undefined)?.name ?? "",
       report: (m.state.data as { report: Report } | undefined)?.report,
+      // identical bytes: the API returned the existing report, so say so here -
+      // the upload screen is already gone by the time this is shown
+      duplicate: (m.state.data as { duplicate?: boolean } | undefined)?.duplicate,
       submittedAt: m.state.submittedAt,
     }),
   });
@@ -54,7 +57,9 @@ export function ActivityBar() {
         {recent.map((u, i) => (
           <li key={`d${i}`} className="flex items-center gap-2 min-h-8">
             <CheckCircle2 className="size-4 shrink-0 text-accent-strong" aria-hidden />
-            <span className="truncate">{t.activity.uploaded(u.file)}</span>
+            <span className="truncate" data-testid={u.duplicate ? "activity-duplicate" : undefined}>
+              {u.duplicate ? t.activity.duplicate(u.file) : t.activity.uploaded(u.file)}
+            </span>
             <Link href={`/reports/${u.report!.id}`} className="font-semibold text-accent-strong underline underline-offset-2 shrink-0">
               {t.activity.open}
             </Link>
