@@ -1797,3 +1797,16 @@ Noted, not changed: no header link to Profile once the profile is full.
 Chrome's fake microphone loops its file, so mic clips are padded with
 silence; Gemini 3.7 Flash hit an httpx ReadError once and the backup
 model read the photo (35/35 values, 15 details masked).
+
+## 2026-10-21 - Walkthrough video: final recording and render
+
+All 9 takes recorded on the demo account in one run (exit 0). The photo
+take spent 223.8 s waiting on Gemini; the cut removes it. The take's
+delete step left a pending deletion request on the demo account, withdrawn
+afterwards (204); final demo state is reports 01-03 with waist 92.
+Final render: Remotion at 1920x1080, CRF 18, 5 workers (6 risked running
+out of RAM with ~3 GB free), 47 min. Output `video/out/sehat-sathi-walkthrough.mp4`:
+15:38.7, 28,161 frames at 30 fps, 311 MB, no audio content by design;
+captions also as `sehat-sathi-walkthrough.srt` (85 cues). Contact sheet
+at 30 s steps checked: title, problem, architecture, all demo chapters,
+11 code scenes, benchmark and limits cards render as in the draft.
