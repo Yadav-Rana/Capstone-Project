@@ -1810,3 +1810,20 @@ out of RAM with ~3 GB free), 47 min. Output `video/out/sehat-sathi-walkthrough.m
 captions also as `sehat-sathi-walkthrough.srt` (85 cues). Contact sheet
 at 30 s steps checked: title, problem, architecture, all demo chapters,
 11 code scenes, benchmark and limits cards render as in the draft.
+
+## 2026-12-03 - Health check and one-click launchers
+
+Checked the project still runs: `uv sync` clean, backend `/health` 200
+(env dev, auth jwt), Neon dev DB reachable (21 reports, alembic at head
+5d1c9e7a3b20), frontend on Next 16.3.4 serves `/auth/sign-in` (200) and
+redirects signed-out `/` there; protected API answers 401 without a token.
+Added launchers at the repo root, modelled on CyberShield's:
+`run_windows.bat` (double-click) and `run_mac.command` (macOS Finder /
+Linux). Both check for uv, npm, `backend/.env` and `frontend/.env.local`,
+refuse if 8000/3000 are already taken (stale-server trap from the backend
+README), run `uv sync` and a first-run `npm install`, start both servers,
+wait for health, and open http://localhost:3000. Windows opens one window
+per server; macOS runs both in one Terminal and stops them on Ctrl+C or
+close. `.gitattributes` pins CRLF for .bat and LF for .command/.sh.
+Verified on Windows end to end (both 200, launcher exit 0) and the busy-port
+guard (exit 1); the macOS script is syntax-checked only (`bash -n`).
