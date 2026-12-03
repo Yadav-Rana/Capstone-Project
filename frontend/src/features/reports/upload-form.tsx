@@ -27,9 +27,14 @@ export function UploadForm() {
   const consented = useConsentGiven();
   // leaving mid-upload must not yank the user to the report later: the
   // upload itself carries on (keyed mutation, shown in the activity bar)
+  // set true in the effect body too: dev Strict Mode runs mount -> cleanup ->
+  // mount, and a ref left false there skipped the navigation after upload
   const mounted = useRef(true);
-  useEffect(() => () => {
-    mounted.current = false;
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
   }, []);
 
   function choose(f: File | null) {

@@ -1827,3 +1827,25 @@ per server; macOS runs both in one Terminal and stops them on Ctrl+C or
 close. `.gitattributes` pins CRLF for .bat and LF for .command/.sh.
 Verified on Windows end to end (both 200, launcher exit 0) and the busy-port
 guard (exit 1); the macOS script is syntax-checked only (`bash -n`).
+
+## 2026-12-03 - Full local test run; upload never opened the report in dev
+
+Ran every local suite against current main. Offline cases: parser 72/72,
+redact 86/86, loinc, plausibility, prediction, deletion-request all OK.
+API suites (own servers on :8123, real Neon Auth users, stub engine):
+e2e_api 103/103, review, trends, glossary, consent, prediction, add_value,
+delete_plausibility, fallback all OK. Frontend lint 0 errors (2 known
+warnings, both deliberate), `tsc --noEmit` clean.
+Browser suite (`frontend/tests/run.py`, backend swapped to stub for the
+run): auth chain 12/12, but 6 of 10 Playwright tests failed - every one
+that uploads. POST /reports answered 201, the page stayed on
+/reports/upload. Cause: the `mounted` ref in upload-form.tsx (b427a65)
+was cleared in the effect cleanup and never set back, so under dev Strict
+Mode (mount -> cleanup -> mount) it stayed false and the post-upload
+`router.push` was skipped. Production builds were unaffected, but the
+launchers run `next dev`, so it hit every local user. Fix: set it true in
+the effect body. Rerun: 10/10 Playwright on mobile + desktop, run.py
+13/13, cleanup removed every e2e user/report.
+Runner notes (test harness, not app): the backend case scripts need
+`PYTHONPATH=.` and `PYTHONIOENCODING=utf-8` on Windows, and
+deletion_request_cases.py needs a selector event loop (psycopg async).
