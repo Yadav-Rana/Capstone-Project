@@ -293,7 +293,11 @@ masked copy goes to both; a masking failure sends nothing anywhere. The read
 records the model that produced it (`model_id`), which the report page
 shows. Only when every model is at its daily limit does the page wait
 (`pending`); when every model it reached failed, it is `failed` and "Try
-again" re-runs the ladder. Empty `EXTRACT_FALLBACK_MODEL` = no backup. Tests
+again" re-runs the ladder. Empty `EXTRACT_FALLBACK_MODEL` = no backup. It also
+takes a comma-separated list, tried in order, each model on its own daily
+quota row - the default is `gemini-3.5-flash,gemini-3.8-flash,gemini-3.6-flash`
+since 2026-12-04, when 3.7 and 3.5 both answered 503 "high demand" for an
+hour (3.6 is not benchmarked; the contract still judges its reads). Tests
 use `STUB_FAIL` (the main stub fails like an outage) and
 `STUB_FALLBACK_MODEL`.
 

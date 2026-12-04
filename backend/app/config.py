@@ -60,7 +60,12 @@ class Settings(BaseSettings):
     # key, a different model (so a per-model overload or quota does not hit
     # both). Empty = no backup. Benchmarked on the same 12 pages as the main
     # model before being chosen (vlm/README.md).
-    extract_fallback_model: str = "gemini-3.5-flash"
+    # A comma-separated list makes a ladder, tried in order, each model on
+    # its own free daily quota: 2026-12-04 both 3.7 and 3.5 answered 503
+    # "high demand" for an hour, so one backup was not enough. 3.5 and 3.8
+    # are benchmarked (vlm/README.md 5c); 3.6 is not - the contract and the
+    # user's check still judge every read, whichever model made it.
+    extract_fallback_model: str = "gemini-3.5-flash,gemini-3.8-flash,gemini-3.6-flash"
     extract_fallback_daily_limit: int = 20
     # run extraction automatically when ingestion finishes (default off so
     # test uploads don't silently burn the 20/day precision quota)

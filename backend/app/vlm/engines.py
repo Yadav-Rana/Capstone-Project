@@ -222,8 +222,9 @@ def get_engine() -> Engine:
 
 
 def get_engines() -> list[Engine]:
-    """The main engine, then the backup (EXTRACT_FALLBACK_MODEL) when one is
-    set and differs - the order app/extract.py tries them in."""
+    """The main engine, then each backup in EXTRACT_FALLBACK_MODEL (one model
+    or a comma-separated ladder; duplicates and the main model skipped) -
+    the order app/extract.py tries them in."""
     s = get_settings()
     if s.extract_engine == "stub":
         engines: list[Engine] = [StubEngine(fail=s.stub_fail)]
@@ -232,7 +233,9 @@ def get_engines() -> list[Engine]:
                                       s.extract_fallback_daily_limit))
         return engines
     engines = [GeminiEngine()]
-    if s.extract_fallback_model and s.extract_fallback_model != s.gemini_model:
-        engines.append(GeminiEngine(s.extract_fallback_model,
-                                    s.extract_fallback_daily_limit))
+    seen = {s.gemini_model}
+    for model in (m.strip() for m in s.extract_fallback_model.split(",")):
+        if model and model not in seen:
+            seen.add(model)
+            engines.append(GeminiEngine(model, s.extract_fallback_daily_limit))
     return engines

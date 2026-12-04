@@ -1,6 +1,6 @@
 # Demo reports
 
-Nine lab reports for demos, screenshots and walkthroughs. **Every person,
+Nine lab reports (plus a second phone photo) for demos, screenshots and walkthroughs. **Every person,
 lab, doctor, ID, phone number and address is invented** - no real report
 was used. Numbers are plausible for the story each patient tells.
 
@@ -21,6 +21,7 @@ found and mapped to a LOINC code (the last run: 9/9 files, 100 % of rows).
 | 07 | `07_harjeet-singh_2026-07-30_citycare.pdf` | Harjeet Singh | Worsening kidney values plus a new finding: HbA1c 7.2. Feeds the heart and sugar precaution cards once the profile is filled. |
 | 08 | `08_ramesh-kumar_2026-09-10_phone-photo.jpg` | Ramesh Kumar | **A phone photo** of report 03 (tilted, warm, JPEG). No text layer, so it goes through consent -> masking -> Gemini. "Show what was sent" shows the name, age, UHID, doctor, mobile and address painted over. |
 | 09 | `09_aarav-mehta_2026-09-02_punjab-diagnostic_dengue.pdf` | Aarav Mehta, 27 M | Dengue panel: platelets 82,000 (Indian grouping), WBC 3,200, NS1 **POSITIVE** as a qualitative row - the parser's stated limit (not read as a value), never a wrong number. |
+| 10 | `10_harjeet-singh_2026-07-30_phone-photo.jpg` | Harjeet Singh | **A phone photo** of report 07 (same tilt/warm/JPEG treatment as 08), for a live AI read on an account that has never seen it. First read 2026-12-04: 18/18 values exact via the backup model. Made with `phone_photo()` from `make_reports.py`; not produced by `write_all()`. |
 
 ## A demo that tells the story (about ten minutes)
 

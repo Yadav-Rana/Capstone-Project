@@ -1849,3 +1849,29 @@ the effect body. Rerun: 10/10 Playwright on mobile + desktop, run.py
 Runner notes (test harness, not app): the backend case scripts need
 `PYTHONPATH=.` and `PYTHONIOENCODING=utf-8` on Windows, and
 deletion_request_cases.py needs a selector event loop (psycopg async).
+
+## 2026-12-04 - Demo accounts, a live Gemini read, the model ladder, demo guide
+
+Demo accounts: only ramesh.demo / ramesh.rehearsal carried data (one story).
+Seeded three more on the dev branch through the real auth chain and API
+(`video/seed/seed_personas.py`, local): simran (anaemia, 2 reports, 29
+values, 12 vitals, pa), harjeet (kidney + new diabetes, 37 values, 18
+vitals, hi), aarav (dengue, 8 values, 6 vitals). Harjeet's 2nd report is a
+new phone photo of report 07 (`demo/reports/10_...jpg`) so the AI path
+runs for real on an image the hash cache has never seen.
+Live read: the first attempt failed on both models - gemini-3.7-flash and
+3.5-flash answered 503 "high demand" (also on a 5-token text prompt) or
+dropped the connection (httpx ReadError); key and model list fine. The page
+went `failed`, nothing guessed. ~1 h later: 3.7 failed again, 3.5 read the
+masked page (16 regions masked) in 62 s: 19 items, contract-valid, all 18
+lab values equal to the PDF's text layer, 0 missed, 0 invented, remark as
+a note. Two seeding-script races fixed (old `failed` status read before
+the worker picked the page up).
+Model ladder: `EXTRACT_FALLBACK_MODEL` now takes a comma-separated list,
+default 3.5 -> 3.8 -> 3.6 after the 3.7 main, each on its own 20/day
+ledger row (3.6 unbenchmarked; the contract still judges it). Probe at
+the time: 3.6/3.8 timed out, 3.5-flash-lite rejected our request (400,
+likely thinkingConfig) so it is not on the ladder. fallback_api green.
+Demo guide PDF (5 pages: start, accounts, VLM, tuning/challenges, fallback,
+capability, differences, Q&A) built from `demo-guide/` (local only - it
+carries the demo passwords).
